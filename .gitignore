@@ -485,3 +485,4 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+/MediCare.Web/appsettings.json
