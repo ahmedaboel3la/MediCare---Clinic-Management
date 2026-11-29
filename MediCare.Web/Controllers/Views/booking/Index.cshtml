@@ -1,0 +1,660 @@
+﻿@{
+    ViewData["Title"] = "Book Appointment";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.css" rel="stylesheet" />
+
+<style>
+    .booking-page {
+        background: #f5f7fa;
+        min-height: 100vh;
+        padding: 35px 0;
+        color: #172b4d;
+    }
+
+    .booking-container {
+        max-width: 1200px;
+        margin: auto;
+    }
+
+    .booking-steps {
+        display: flex;
+        justify-content: center;
+        gap: 35px;
+        margin-bottom: 30px;
+        color: #8a96a8;
+        font-size: 14px;
+    }
+
+    .booking-step {
+        transition: color .2s ease, font-weight .2s ease;
+    }
+
+        .booking-step.active,
+        .booking-step.completed {
+            color: #087e8b;
+            font-weight: 700;
+        }
+
+    .booking-card {
+        background: white;
+        border-radius: 14px;
+        padding: 25px;
+        box-shadow: 0 3px 15px rgba(20, 40, 70, .06);
+        margin-bottom: 20px;
+    }
+
+    .back-link {
+        color: #087e8b;
+        text-decoration: none;
+        display: inline-block;
+        margin-bottom: 20px;
+        font-weight: 600;
+    }
+
+    .doctor-info {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .doctor-avatar {
+        width: 58px;
+        height: 58px;
+        border-radius: 12px;
+        background: #e1f3f3;
+        color: #087e8b;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 20px;
+    }
+
+    .doctor-info h3 {
+        font-size: 20px;
+        margin: 0 0 5px;
+    }
+
+    .doctor-info p {
+        color: #758196;
+        margin: 0;
+        font-size: 14px;
+    }
+
+    .section-heading {
+        font-size: 17px;
+        font-weight: 700;
+        margin-bottom: 18px;
+    }
+
+    #bookingCalendar {
+        font-size: 13px;
+    }
+
+    .fc .fc-button-primary {
+        background: #087e8b;
+        border-color: #087e8b;
+    }
+
+        .fc .fc-button-primary:hover,
+        .fc .fc-button-primary:focus {
+            background: #066873;
+            border-color: #066873;
+        }
+
+    .fc .fc-daygrid-day-number {
+        color: #34445c;
+        text-decoration: none;
+        padding: 8px;
+    }
+
+    .fc .fc-day-today {
+        background: #eaf7f7 !important;
+    }
+
+    .fc-event {
+        border: 0 !important;
+        background: transparent !important;
+        color: #087e8b !important;
+        font-size: 10px;
+        text-align: center;
+    }
+
+    .calendar-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px;
+        margin-top: 18px;
+        font-size: 12px;
+        color: #68758a;
+    }
+
+    .legend-dot {
+        display: inline-block;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        margin-right: 5px;
+    }
+
+    .available-dot {
+        background: #16a085;
+    }
+
+    .few-dot {
+        background: #e5a000;
+    }
+
+    .vacation-dot {
+        background: #b9c1cc;
+    }
+
+    .time-slots {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 15px;
+    }
+
+    .time-slot {
+        border: 1px solid #dce3eb;
+        background: white;
+        color: #34445c;
+        border-radius: 8px;
+        padding: 10px 15px;
+        cursor: pointer;
+        font-size: 13px;
+        transition: .2s;
+    }
+
+        .time-slot:hover,
+        .time-slot.selected {
+            border-color: #087e8b;
+            background: #eaf7f7;
+            color: #087e8b;
+            font-weight: 700;
+        }
+
+        .time-slot.booked {
+            text-decoration: line-through;
+            color: #aab2bf;
+            background: #f1f3f6;
+            cursor: not-allowed;
+        }
+
+    .visit-option {
+        display: block;
+        border: 1px solid #e0e6ed;
+        border-radius: 9px;
+        padding: 13px;
+        margin-bottom: 10px;
+        cursor: pointer;
+    }
+
+        .visit-option:has(input:checked) {
+            border-color: #087e8b;
+            background: #f0fafa;
+        }
+
+        .visit-option strong {
+            display: block;
+            font-size: 14px;
+        }
+
+        .visit-option small {
+            color: #7c8798;
+        }
+
+    .summary-label {
+        color: #8a96a8;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: .7px;
+        margin: 22px 0 8px;
+    }
+
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        margin: 12px 0;
+        font-size: 14px;
+    }
+
+        .summary-row span:first-child {
+            color: #7b8798;
+        }
+
+        .summary-row strong {
+            text-align: right;
+        }
+
+    .form-control:focus {
+        border-color: #087e8b;
+        box-shadow: 0 0 0 .2rem rgba(8, 126, 139, .12);
+    }
+
+    .reminder-option {
+        margin-right: 18px;
+        font-size: 14px;
+    }
+
+    .request-button {
+        background: #087e8b;
+        color: white;
+        border: 0;
+        border-radius: 9px;
+        width: 100%;
+        padding: 13px;
+        font-weight: 700;
+        margin-top: 20px;
+    }
+
+        .request-button:hover {
+            background: #066873;
+        }
+
+    .note-text {
+        color: #8490a0;
+        font-size: 12px;
+        line-height: 1.6;
+        margin-top: 12px;
+    }
+
+    .fee-text {
+        font-size: 20px;
+        font-weight: 700;
+        color: #087e8b;
+    }
+</style>
+
+<div class="booking-page">
+    <div class="container booking-container">
+
+        <div class="booking-steps">
+            <span class="booking-step completed" id="stepDoctor">
+                1 · Doctor
+            </span>
+
+            <span class="booking-step active" id="stepDateTime">
+                2 · Date &amp; time
+            </span>
+
+            <span class="booking-step" id="stepConfirm">
+                3 · Confirm
+            </span>
+        </div>
+
+        <div class="row">
+
+            <div class="col-lg-8">
+
+                <div class="booking-card">
+
+                    <a href="/Home/Index" class="back-link">
+                        ← Back to doctors
+                    </a>
+
+                    <div class="doctor-info">
+                        <div class="doctor-avatar">SM</div>
+
+                        <div>
+                            <h3>Dr. Sara Mansour</h3>
+                            <p>Cardiology · Downtown branch · 14 yrs experience</p>
+                        </div>
+                    </div>
+
+                    <h4 class="section-heading">Choose a date</h4>
+
+                    <div id="bookingCalendar"></div>
+
+                    <div class="calendar-legend">
+                        <span><i class="legend-dot available-dot"></i>Available</span>
+                        <span><i class="legend-dot few-dot"></i>Few slots left</span>
+                        <span><i class="legend-dot vacation-dot"></i>Doctor off / vacation</span>
+                    </div>
+
+                </div>
+
+                <div class="booking-card">
+
+                    <h4 class="section-heading">
+                        Available times · <span id="selectedDateLabel">Wed, Dec 9</span>
+                    </h4>
+
+                    <div class="time-slots" id="timeSlots">
+                        <button type="button" class="time-slot">9:00 AM</button>
+                        <button type="button" class="time-slot">9:30 AM</button>
+                        <button type="button" class="time-slot">10:00 AM</button>
+                        <button type="button" class="time-slot selected">10:30 AM</button>
+                        <button type="button" class="time-slot">11:00 AM</button>
+                        <button type="button" class="time-slot">11:30 AM</button>
+                        <button type="button" class="time-slot">1:00 PM</button>
+                        <button type="button" class="time-slot">1:30 PM</button>
+                        <button type="button" class="time-slot">2:00 PM</button>
+                        <button type="button" class="time-slot">4:30 PM</button>
+                        <button type="button" class="time-slot">5:00 PM</button>
+                        <button type="button" class="time-slot">5:30 PM</button>
+                    </div>
+
+                    <p class="note-text">
+                        Struck-through times are already booked — the system blocks double bookings.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="col-lg-4">
+
+                <div class="booking-card">
+
+                    <h4 class="section-heading">Appointment summary</h4>
+
+                    <div class="summary-label">VISIT TYPE</div>
+                    <div class="fee-text">[FEE]</div>
+                    <p class="text-muted small mb-3">Consultation fee</p>
+
+                    <label class="visit-option">
+                        <input type="radio" name="visitType" value="In-clinic visit" checked />
+                        <strong>In-clinic visit</strong>
+                        <small>Face-to-face at the branch</small>
+                    </label>
+
+                    <label class="visit-option">
+                        <input type="radio" name="visitType" value="Video consultation" />
+                        <strong>Video consultation</strong>
+                        <small>Join from your phone or laptop</small>
+                    </label>
+
+                    <label class="visit-option">
+                        <input type="radio" name="visitType" value="Follow-up" />
+                        <strong>Follow-up</strong>
+                        <small>Review results from a past visit</small>
+                    </label>
+
+                    <div class="summary-label">APPOINTMENT DETAILS</div>
+
+                    <div class="summary-row">
+                        <span>Doctor</span>
+                        <strong>Dr. Sara Mansour</strong>
+                    </div>
+
+                    <div class="summary-row">
+                        <span>Date</span>
+                        <strong id="summaryDate">Wed, Dec 9</strong>
+                    </div>
+
+                    <div class="summary-row">
+                        <span>Time</span>
+                        <strong id="summaryTime">10:30 AM</strong>
+                    </div>
+
+                    <div class="summary-row">
+                        <span>Fee</span>
+                        <strong>[FEE]</strong>
+                    </div>
+
+                    <hr />
+
+                    <label for="visitReason" class="section-heading">
+                        Reason for visit (optional)
+                    </label>
+
+                    <textarea id="visitReason"
+                              class="form-control"
+                              rows="3"
+                              placeholder="Tell us briefly why you're booking..."></textarea>
+
+                    <div class="summary-label">REMIND ME 24H BEFORE</div>
+
+                    <label class="reminder-option">
+                        <input type="checkbox" id="smsReminder" checked />
+                        SMS
+                    </label>
+
+                    <label class="reminder-option">
+                        <input type="checkbox" id="emailReminder" checked />
+                        Email
+                    </label>
+
+                    <button type="button" class="request-button" id="requestAppointment">
+                        Request appointment
+                    </button>
+
+                    <p class="note-text text-center">
+                        You'll get a notification once the doctor confirms.
+                    </p>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+
+        let selectedDate = '2026-12-09';
+        let selectedTime = '10:30 AM';
+
+        const selectedDateLabel = document.getElementById('selectedDateLabel');
+        const summaryDate = document.getElementById('summaryDate');
+        const summaryTime = document.getElementById('summaryTime');
+        const timeSlots = document.getElementById('timeSlots');
+
+        const stepDoctor = document.getElementById('stepDoctor');
+        const stepDateTime = document.getElementById('stepDateTime');
+        const stepConfirm = document.getElementById('stepConfirm');
+
+        function updateBookingSteps(currentStep) {
+
+            stepDoctor.classList.remove('active', 'completed');
+            stepDateTime.classList.remove('active', 'completed');
+            stepConfirm.classList.remove('active', 'completed');
+
+            if (currentStep === 2) {
+                stepDoctor.classList.add('completed');
+                stepDateTime.classList.add('active');
+            }
+
+            if (currentStep === 3) {
+                stepDoctor.classList.add('completed');
+                stepDateTime.classList.add('completed');
+                stepConfirm.classList.add('active');
+            }
+        }
+
+        const vacationDates = [
+            '2026-12-24',
+            '2026-12-25',
+            '2026-12-26'
+        ];
+
+        function formatDate(dateString) {
+            const date = new Date(dateString + 'T00:00:00');
+
+            return date.toLocaleDateString('en-US', {
+                weekday: 'short',
+                month: 'short',
+                day: 'numeric'
+            });
+        }
+
+        function updateSelectedDate(dateString) {
+
+            selectedDate = dateString;
+
+            const formattedDate = formatDate(dateString);
+
+            selectedDateLabel.textContent = formattedDate;
+            summaryDate.textContent = formattedDate;
+
+            timeSlots.querySelectorAll('.time-slot').forEach(function (button) {
+                button.classList.remove('selected');
+            });
+
+            selectedTime = '';
+            summaryTime.textContent = 'Not selected';
+
+            updateBookingSteps(2);
+        }
+
+        timeSlots.addEventListener('click', function (event) {
+
+            const button = event.target.closest('.time-slot');
+
+            if (!button || button.classList.contains('booked')) {
+                return;
+            }
+
+            timeSlots.querySelectorAll('.time-slot').forEach(function (slot) {
+                slot.classList.remove('selected');
+            });
+
+            button.classList.add('selected');
+
+            selectedTime = button.textContent.trim();
+            summaryTime.textContent = selectedTime;
+
+            updateBookingSteps(2);
+        });
+
+        const calendarElement = document.getElementById('bookingCalendar');
+
+        const calendar = new FullCalendar.Calendar(calendarElement, {
+
+            initialView: 'dayGridMonth',
+            initialDate: '2026-12-01',
+
+            headerToolbar: {
+                left: 'title',
+                center: '',
+                right: 'prev,next'
+            },
+
+            height: 'auto',
+            fixedWeekCount: false,
+
+            validRange: {
+                start: '2026-12-01',
+                end: '2027-01-01'
+            },
+
+            events: [
+                {
+                    start: '2026-12-09',
+                    title: 'Few left',
+                    display: 'list-item'
+                },
+                {
+                    start: '2026-12-16',
+                    title: 'Few left',
+                    display: 'list-item'
+                },
+                {
+                    start: '2026-12-23',
+                    title: 'Few left',
+                    display: 'list-item'
+                },
+                {
+                    start: '2026-12-24',
+                    title: 'Vacation',
+                    display: 'list-item',
+                    color: '#b9c1cc'
+                },
+                {
+                    start: '2026-12-25',
+                    title: 'Vacation',
+                    display: 'list-item',
+                    color: '#b9c1cc'
+                },
+                {
+                    start: '2026-12-26',
+                    title: 'Vacation',
+                    display: 'list-item',
+                    color: '#b9c1cc'
+                }
+            ],
+
+            dateClick: function (info) {
+
+                if (vacationDates.includes(info.dateStr)) {
+                    alert('The doctor is on vacation on this date. Please choose another date.');
+                    return;
+                }
+
+                updateSelectedDate(info.dateStr);
+            }
+        });
+
+        calendar.render();
+
+        // Save appointment and open Patient Profile
+        document.getElementById('requestAppointment').addEventListener('click', function () {
+
+            if (!selectedTime) {
+                alert('Please select an available time first.');
+                updateBookingSteps(2);
+                return;
+            }
+
+            const visitTypeElement = document.querySelector('input[name="visitType"]:checked');
+
+            if (!visitTypeElement) {
+                alert('Please select a visit type first.');
+                return;
+            }
+
+            const appointment = {
+                id: Date.now(),
+                doctor: 'Dr. Sara Mansour',
+                specialization: 'Cardiology',
+                branch: 'Downtown branch',
+                date: selectedDate,
+                time: selectedTime,
+                visitType: visitTypeElement.value,
+                reason: document.getElementById('visitReason').value,
+                smsReminder: document.getElementById('smsReminder').checked,
+                emailReminder: document.getElementById('emailReminder').checked,
+                status: 'Pending'
+            };
+
+            let appointments = [];
+
+            try {
+                appointments = JSON.parse(
+                    localStorage.getItem('mediCareAppointments') || '[]'
+                );
+
+                if (!Array.isArray(appointments)) {
+                    appointments = [];
+                }
+
+            } catch (error) {
+                appointments = [];
+            }
+
+            appointments.push(appointment);
+
+            localStorage.setItem(
+                'mediCareAppointments',
+                JSON.stringify(appointments)
+            );
+
+            updateBookingSteps(3);
+
+            alert('Your appointment has been saved successfully.');
+
+            window.location.href = '/Patient/Index';
+        });
+
+        updateBookingSteps(2);
+
+    });
+</script>
