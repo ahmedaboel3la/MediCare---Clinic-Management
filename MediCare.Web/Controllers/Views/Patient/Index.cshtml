@@ -1,0 +1,1121 @@
+﻿@{
+    ViewData["Title"] = "Patient Profile";
+}
+
+<style>
+    .patient-page {
+        background: #f5f7fa;
+        min-height: 100vh;
+        padding: 30px 0;
+        color: #172b4d;
+    }
+
+    .patient-container {
+        max-width: 1200px;
+        margin: auto;
+    }
+
+    .patient-card {
+        background: #fff;
+        border-radius: 14px;
+        padding: 22px;
+        box-shadow: 0 3px 15px rgba(20, 40, 70, .05);
+        margin-bottom: 18px;
+    }
+
+    .patient-profile-header {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        margin-bottom: 22px;
+    }
+
+    .patient-avatar {
+        width: 54px;
+        height: 54px;
+        border-radius: 50%;
+        background: #172b3b;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 17px;
+    }
+
+    .patient-profile-header h3 {
+        font-size: 17px;
+        font-weight: 700;
+        margin: 0 0 4px;
+    }
+
+    .patient-id {
+        color: #8490a0;
+        font-size: 12px;
+        margin: 0;
+    }
+
+    .patient-info-list {
+        margin: 0;
+    }
+
+    .patient-info-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 13px;
+        font-size: 13px;
+    }
+
+        .patient-info-row span {
+            color: #8490a0;
+        }
+
+        .patient-info-row strong {
+            text-align: right;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+    .empty-value {
+        color: #aab3bf;
+        font-weight: 400 !important;
+    }
+
+    .outline-button {
+        width: 100%;
+        background: white;
+        border: 1px solid #dce3eb;
+        border-radius: 8px;
+        padding: 9px;
+        font-size: 13px;
+        font-weight: 600;
+        margin-top: 8px;
+        transition: .2s;
+    }
+
+        .outline-button:hover {
+            border-color: #087e8b;
+            color: #087e8b;
+        }
+
+    .patient-section-title {
+        font-size: 16px;
+        font-weight: 700;
+        margin-bottom: 17px;
+    }
+
+    .allergy-tag {
+        display: inline-block;
+        background: #fdebec;
+        color: #a94448;
+        border-radius: 6px;
+        padding: 5px 9px;
+        font-size: 12px;
+        font-weight: 600;
+        margin: 0 5px 7px 0;
+    }
+
+    .condition-tag {
+        display: inline-block;
+        background: #edf1f5;
+        color: #596579;
+        border-radius: 6px;
+        padding: 5px 9px;
+        font-size: 12px;
+        font-weight: 600;
+        margin-top: 4px;
+    }
+
+    .notification-option {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 13px;
+        margin-bottom: 12px;
+    }
+
+        .notification-option input {
+            accent-color: #087e8b;
+            width: 15px;
+            height: 15px;
+        }
+
+    .patient-select {
+        width: 100%;
+        border: 1px solid #dce3eb;
+        border-radius: 8px;
+        padding: 9px;
+        font-size: 13px;
+        color: #34445c;
+        margin-top: 8px;
+    }
+
+    .appointment-card {
+        border: 1px solid #e4e9ef;
+        border-radius: 11px;
+        padding: 15px;
+        height: 100%;
+    }
+
+        .appointment-card.pending {
+            background: #f2f9f8;
+            border-color: #d7eae7;
+        }
+
+    .appointment-date {
+        font-size: 13px;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .appointment-doctor {
+        font-size: 12px;
+        color: #758196;
+        margin: 10px 0 13px;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 4px 7px;
+        border-radius: 5px;
+        font-size: 10px;
+        font-weight: 700;
+    }
+
+    .status-pending {
+        color: #a36b27;
+        background: #fff0dc;
+    }
+
+    .status-confirmed {
+        color: #087e8b;
+        background: #e0f3f1;
+    }
+
+    .status-cancelled {
+        color: #a94448;
+        background: #fdebec;
+    }
+
+    .appointment-actions {
+        display: flex;
+        gap: 9px;
+    }
+
+    .small-action {
+        background: white;
+        border: 1px solid #dce3eb;
+        border-radius: 7px;
+        padding: 6px 10px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+        .small-action:hover {
+            border-color: #087e8b;
+            color: #087e8b;
+        }
+
+    .cancel-action {
+        border: 0;
+        background: transparent;
+        color: #a94448;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .history-item {
+        position: relative;
+        padding: 0 0 22px 18px;
+        border-left: 2px solid #e1e8ee;
+        margin-left: 4px;
+    }
+
+        .history-item:last-child {
+            padding-bottom: 0;
+        }
+
+        .history-item::before {
+            content: "";
+            position: absolute;
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #087e8b;
+            left: -5.5px;
+            top: 4px;
+        }
+
+    .history-date {
+        color: #8490a0;
+        font-size: 11px;
+        margin-bottom: 5px;
+    }
+
+    .history-item h5 {
+        font-size: 13px;
+        font-weight: 700;
+        margin-bottom: 6px;
+    }
+
+    .history-item p {
+        color: #758196;
+        font-size: 12px;
+        line-height: 1.6;
+        margin-bottom: 9px;
+    }
+
+    .attachment-link {
+        display: inline-block;
+        background: #eef8f7;
+        color: #087e8b;
+        text-decoration: none;
+        border-radius: 6px;
+        padding: 5px 9px;
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+        border: 0;
+    }
+
+        .attachment-link:hover {
+            background: #dff1ef;
+            color: #065f68;
+        }
+
+    .prescription-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .prescription-code {
+        color: #758196;
+        font-size: 11px;
+        margin-top: -10px;
+        margin-bottom: 15px;
+    }
+
+    .prescription-symbol {
+        color: #087e8b;
+        font-size: 27px;
+        font-weight: 700;
+    }
+
+    .diagnosis-text {
+        font-size: 12px;
+        color: #758196;
+        padding: 12px 0;
+        border-top: 1px solid #e5eaf0;
+        border-bottom: 1px solid #e5eaf0;
+        margin-bottom: 12px;
+    }
+
+    .prescription-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 11px;
+    }
+
+        .prescription-table th {
+            color: #758196;
+            font-weight: 600;
+            padding: 10px 5px;
+            text-align: left;
+            border-bottom: 1px solid #e5eaf0;
+        }
+
+        .prescription-table td {
+            padding: 11px 5px;
+            border-bottom: 1px solid #eef1f4;
+            vertical-align: top;
+        }
+
+            .prescription-table td:first-child {
+                font-weight: 700;
+            }
+
+    .prescription-notes {
+        background: #f5f7fa;
+        border-radius: 8px;
+        padding: 12px;
+        color: #758196;
+        font-size: 11px;
+        line-height: 1.6;
+        margin-top: 14px;
+    }
+
+    .prescription-actions {
+        display: flex;
+        gap: 8px;
+        margin-top: 13px;
+    }
+
+        .prescription-actions button {
+            flex: 1;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+    .print-button {
+        background: #172b3b;
+        color: white;
+        border: 1px solid #172b3b;
+    }
+
+    .download-button {
+        background: white;
+        color: #34445c;
+        border: 1px solid #dce3eb;
+    }
+
+    .print-button:hover {
+        background: #087e8b;
+        border-color: #087e8b;
+    }
+
+    .download-button:hover {
+        border-color: #087e8b;
+        color: #087e8b;
+    }
+
+    /* Personal information modal */
+    .personal-modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 2000;
+        background: rgba(15, 32, 48, .58);
+        align-items: center;
+        justify-content: center;
+        padding: 18px;
+        overflow-y: auto;
+    }
+
+        .personal-modal.show {
+            display: flex;
+        }
+
+    .personal-modal-box {
+        background: #fff;
+        width: 100%;
+        max-width: 520px;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 18px 55px rgba(10, 30, 45, .22);
+        animation: modalAppear .22s ease-out;
+    }
+
+    @@keyframes modalAppear {
+        from {
+            opacity: 0;
+            transform: translateY(12px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .personal-modal-header {
+        background: #172b3b;
+        color: white;
+        padding: 22px 25px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+        .personal-modal-header h4 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .personal-modal-header p {
+            margin: 5px 0 0;
+            color: #c6d3dc;
+            font-size: 12px;
+        }
+
+    .modal-close {
+        background: transparent;
+        border: 0;
+        color: white;
+        font-size: 25px;
+        line-height: 1;
+        cursor: pointer;
+    }
+
+    .personal-modal-body {
+        padding: 24px 25px;
+    }
+
+    .personal-form-group {
+        margin-bottom: 15px;
+    }
+
+        .personal-form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: #34445c;
+            margin-bottom: 7px;
+        }
+
+        .personal-form-group input,
+        .personal-form-group select {
+            width: 100%;
+            border: 1px solid #dce3eb;
+            border-radius: 8px;
+            padding: 11px 12px;
+            font-size: 13px;
+            color: #172b4d;
+            outline: none;
+            background: #fff;
+        }
+
+            .personal-form-group input:focus,
+            .personal-form-group select:focus {
+                border-color: #087e8b;
+                box-shadow: 0 0 0 3px rgba(8, 126, 139, .10);
+            }
+
+    .personal-modal-footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        padding: 0 25px 24px;
+    }
+
+    .modal-cancel-btn,
+    .modal-save-btn {
+        border-radius: 8px;
+        padding: 10px 19px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .modal-cancel-btn {
+        background: white;
+        border: 1px solid #dce3eb;
+        color: #596579;
+    }
+
+    .modal-save-btn {
+        background: #087e8b;
+        border: 1px solid #087e8b;
+        color: white;
+    }
+
+        .modal-save-btn:hover {
+            background: #066873;
+        }
+
+    @@media (max-width: 991px) {
+        .patient-page {
+            padding: 20px 0;
+        }
+    }
+
+    @@media (max-width: 575px) {
+        .personal-modal-body {
+            padding: 20px;
+        }
+
+        .personal-modal-header {
+            padding: 19px 20px;
+        }
+
+        .personal-modal-footer {
+            padding: 0 20px 20px;
+        }
+    }
+
+    @@media print {
+        .patient-page {
+            background: white;
+        }
+
+        .no-print, .back-link, .personal-modal {
+            display: none !important;
+        }
+
+        .patient-card {
+            box-shadow: none;
+            border: 1px solid #ddd;
+            break-inside: avoid;
+        }
+    }
+</style>
+
+<div class="patient-page">
+    <div class="container patient-container">
+        <div class="row">
+
+            <!-- Left column -->
+            <div class="col-lg-3">
+
+                <div class="patient-card">
+                    <div class="patient-profile-header">
+                        <div class="patient-avatar" id="patientAvatar">?</div>
+                        <div>
+                            <h3 id="patientName">Your name</h3>
+                            <p class="patient-id">Patient ID · MC-20481</p>
+                        </div>
+                    </div>
+
+                    <div class="patient-info-list">
+                        <div class="patient-info-row">
+                            <span>Age</span>
+                            <strong id="patientAge" class="empty-value">—</strong>
+                        </div>
+                        <div class="patient-info-row">
+                            <span>Blood type</span>
+                            <strong id="patientBloodType" class="empty-value">—</strong>
+                        </div>
+                        <div class="patient-info-row">
+                            <span>Phone</span>
+                            <strong id="patientPhone" class="empty-value">—</strong>
+                        </div>
+                        <div class="patient-info-row">
+                            <span>Email</span>
+                            <strong id="patientEmail" class="empty-value">—</strong>
+                        </div>
+                    </div>
+
+                    <button type="button" class="outline-button no-print" id="editPatientInfo">
+                        Personal Info
+                    </button>
+                </div>
+
+                <!-- Allergies and conditions -->
+                <div class="patient-card">
+                    <h4 class="patient-section-title">Allergies &amp; conditions</h4>
+                    <div>
+                        <span class="allergy-tag">Penicillin</span>
+                        <span class="allergy-tag">Peanuts</span>
+                        <br />
+                        <span class="condition-tag">Mild asthma</span>
+                    </div>
+                </div>
+
+                <!-- Notification preferences -->
+                <div class="patient-card">
+                    <h4 class="patient-section-title">Notification preferences</h4>
+
+                    <label class="notification-option">
+                        <span>SMS reminders</span>
+                        <input type="checkbox" checked />
+                    </label>
+
+                    <label class="notification-option">
+                        <span>Email updates</span>
+                        <input type="checkbox" checked />
+                    </label>
+
+                    <label class="notification-option">
+                        <span>In-app alerts</span>
+                        <input type="checkbox" checked />
+                    </label>
+
+                    <label class="d-block mt-3">
+                        <span class="small text-muted">Remind me</span>
+                        <select class="patient-select">
+                            <option>24 hours before</option>
+                            <option>12 hours before</option>
+                            <option>1 hour before</option>
+                        </select>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Right column -->
+            <div class="col-lg-9">
+
+                <!-- Upcoming appointments -->
+                <div class="patient-card">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="patient-section-title mb-0">Upcoming appointments</h4>
+                        <a href="/Booking/Index" class="small text-decoration-none" style="color:#087e8b;">
+                            Book appointment
+                        </a>
+                    </div>
+
+                    <div class="row g-3" id="appointmentsContainer">
+                        <div class="col-12 text-center text-muted py-3">
+                            Loading appointments...
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Medical history and prescription -->
+                <div class="row">
+
+                    <div class="col-md-6">
+                        <div class="patient-card h-100">
+                            <h4 class="patient-section-title">Medical history</h4>
+
+                            <div class="history-item">
+                                <div class="history-date">18 Nov 2026 · Dr. Sara Mansour</div>
+                                <h5>Stage 1 hypertension</h5>
+                                <p>
+                                    Symptoms: headaches, fatigue. BP 142/91.
+                                    Started medication and lifestyle plan.
+                                </p>
+                                <a href="#" class="attachment-link file-preview" data-file="ECG_report.pdf">
+                                    ↓ ECG_report.pdf
+                                </a>
+                            </div>
+
+                            <div class="history-item">
+                                <div class="history-date">02 Sep 2026 · Dr. Karim Adel</div>
+                                <h5>Contact dermatitis</h5>
+                                <p>
+                                    Rash on forearms after new detergent.
+                                    Topical treatment, avoid trigger.
+                                </p>
+                                <a href="#" class="attachment-link file-preview" data-file="Skin_photo.jpg">
+                                    ↓ Skin_photo.jpg
+                                </a>
+                            </div>
+
+                            <div class="history-item">
+                                <div class="history-date">14 May 2026 · Dr. Laila Ragab</div>
+                                <h5>Tension headache</h5>
+                                <p>
+                                    MRI clear. Advised posture correction
+                                    and sleep routine.
+                                </p>
+                                <a href="#" class="attachment-link file-preview" data-file="MRI_brain.pdf">
+                                    ↓ MRI_brain.pdf
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Prescription -->
+                    <div class="col-md-6">
+                        <div class="patient-card h-100">
+                            <div class="prescription-header">
+                                <h4 class="patient-section-title">Prescription</h4>
+                                <span class="prescription-symbol">℞</span>
+                            </div>
+
+                            <p class="prescription-code">
+                                RX-7741 · 18 Nov 2026 · Dr. Sara Mansour
+                            </p>
+
+                            <div class="diagnosis-text">
+                                <strong>Diagnosis:</strong>
+                                Stage 1 hypertension
+                            </div>
+
+                            <div class="table-responsive">
+                                <table class="prescription-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Medication</th>
+                                            <th>Dosage</th>
+                                            <th>Frequency</th>
+                                            <th>Duration</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>Amlodipine</td>
+                                            <td>5 mg</td>
+                                            <td>Once daily, morning</td>
+                                            <td>30 days</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Aspirin</td>
+                                            <td>75 mg</td>
+                                            <td>Once daily, after food</td>
+                                            <td>30 days</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Vitamin D3</td>
+                                            <td>1000 IU</td>
+                                            <td>Once daily</td>
+                                            <td>60 days</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="prescription-notes">
+                                Notes: Reduce salt intake, walk 30 minutes daily,
+                                re-check blood pressure in 4 weeks.
+                            </div>
+
+                            <div class="prescription-actions no-print">
+                                <button type="button" class="print-button" id="printPrescription">
+                                    Print
+                                </button>
+                                <button type="button" class="download-button" id="downloadPrescription">
+                                    Download PDF
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Personal information modal -->
+<div class="personal-modal" id="personalInfoModal" aria-hidden="true">
+    <div class="personal-modal-box">
+        <div class="personal-modal-header">
+            <div>
+                <h4>Personal Information</h4>
+                <p>Enter your details to complete your patient profile</p>
+            </div>
+            <button type="button" class="modal-close" id="closePersonalModal" aria-label="Close">&times;</button>
+        </div>
+
+        <form id="personalInfoForm">
+            <div class="personal-modal-body">
+                <div class="personal-form-group">
+                    <label for="inputPatientName">Full name</label>
+                    <input type="text" id="inputPatientName" placeholder="Enter your full name" />
+                </div>
+
+                <div class="row">
+                    <div class="col-sm-6">
+                        <div class="personal-form-group">
+                            <label for="inputPatientAge">Age</label>
+                            <input type="number" id="inputPatientAge" min="1" max="120" placeholder="Enter your age" />
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="personal-form-group">
+                            <label for="inputBloodType">Blood type</label>
+                            <select id="inputBloodType">
+                                <option value="">Select blood type</option>
+                                <option value="A+">A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB-</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O-</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="personal-form-group">
+                    <label for="inputPatientPhone">Phone number</label>
+                    <input type="tel" id="inputPatientPhone" placeholder="Enter your phone number" />
+                </div>
+
+                <div class="personal-form-group mb-0">
+                    <label for="inputPatientEmail">Email address</label>
+                    <input type="email" id="inputPatientEmail" placeholder="Enter your email address" />
+                </div>
+            </div>
+
+            <div class="personal-modal-footer">
+                <button type="button" class="modal-cancel-btn" id="cancelPersonalInfo">Cancel</button>
+                <button type="submit" class="modal-save-btn">Save information</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+
+        // Appointments storage
+        const storageKey = 'mediCareAppointments';
+        const container = document.getElementById('appointmentsContainer');
+
+        function getAppointments() {
+            try {
+                const data = JSON.parse(localStorage.getItem(storageKey) || '[]');
+                return Array.isArray(data) ? data : [];
+            } catch (error) {
+                console.error('Could not read appointments:', error);
+                return [];
+            }
+        }
+
+        function saveAppointments(appointments) {
+            localStorage.setItem(storageKey, JSON.stringify(appointments));
+        }
+
+        function escapeHTML(value) {
+            return String(value ?? '').replace(/[&<>"']/g, function (char) {
+                return {
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    '"': '&quot;',
+                    "'": '&#039;'
+                }[char];
+            });
+        }
+
+        function formatDate(value) {
+            if (!value) return 'Date not specified';
+
+            const date = new Date(value + 'T00:00:00');
+
+            if (isNaN(date.getTime())) return escapeHTML(value);
+
+            return date.toLocaleDateString('en-GB', {
+                weekday: 'short',
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric'
+            });
+        }
+
+        function renderAppointments() {
+            const appointments = getAppointments();
+
+            if (!appointments.length) {
+                container.innerHTML = `
+                        <div class="col-12 text-center text-muted py-4">
+                            No appointments found. Book an appointment to see it here.
+                        </div>`;
+                return;
+            }
+
+            container.innerHTML = appointments.map(function (appointment, index) {
+                const status = appointment.status || 'Pending';
+                const cancelled = status.toLowerCase() === 'cancelled';
+
+                const statusClass = cancelled
+                    ? 'status-cancelled'
+                    : status.toLowerCase() === 'confirmed'
+                        ? 'status-confirmed'
+                        : 'status-pending';
+
+                return `
+                        <div class="col-md-6">
+                            <div class="appointment-card ${cancelled ? '' : 'pending'}">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <p class="appointment-date">
+                                        ${escapeHTML(formatDate(appointment.date))}
+                                        · ${escapeHTML(appointment.time || 'Time not specified')}
+                                    </p>
+                                    <span class="status-badge ${statusClass}">
+                                        ${escapeHTML(status)}
+                                    </span>
+                                </div>
+
+                                <p class="appointment-doctor">
+                                    ${escapeHTML(appointment.doctor || 'Doctor')}
+                                    · ${escapeHTML(appointment.specialization || 'Specialization')}
+                                    · ${escapeHTML(appointment.visitType || 'In-clinic')}
+                                </p>
+
+                                ${appointment.reason ? `
+                                    <p class="small text-muted mb-2">
+                                        Reason: ${escapeHTML(appointment.reason)}
+                                    </p>` : ''}
+
+                                ${!cancelled ? `
+                                    <div class="appointment-actions no-print">
+                                        <button type="button" class="small-action reschedule-btn" data-index="${index}">
+                                            Reschedule
+                                        </button>
+                                        <button type="button" class="cancel-action cancel-btn" data-index="${index}">
+                                            Cancel
+                                        </button>
+                                    </div>` : ''}
+                            </div>
+                        </div>`;
+            }).join('');
+        }
+
+        // Cancel and reschedule appointments
+        container.addEventListener('click', function (event) {
+            const cancelButton = event.target.closest('.cancel-btn');
+            const rescheduleButton = event.target.closest('.reschedule-btn');
+
+            if (cancelButton) {
+                const index = Number(cancelButton.dataset.index);
+                const appointments = getAppointments();
+
+                if (!appointments[index]) return;
+
+                if (confirm('Are you sure you want to cancel this appointment?')) {
+                    appointments[index].status = 'Cancelled';
+                    saveAppointments(appointments);
+                    renderAppointments();
+                    alert('Appointment cancelled successfully.');
+                }
+            }
+
+            if (rescheduleButton) {
+                const index = Number(rescheduleButton.dataset.index);
+                const appointments = getAppointments();
+
+                if (!appointments[index]) return;
+
+                const newDate = prompt(
+                    'Enter the new date (YYYY-MM-DD):',
+                    appointments[index].date || ''
+                );
+
+                if (newDate === null) return;
+
+                if (!/^\d{4}-\d{2}-\d{2}$/.test(newDate)) {
+                    alert('Please enter the date in YYYY-MM-DD format.');
+                    return;
+                }
+
+                const newTime = prompt(
+                    'Enter the new time:',
+                    appointments[index].time || ''
+                );
+
+                if (newTime === null || !newTime.trim()) return;
+
+                appointments[index].date = newDate;
+                appointments[index].time = newTime.trim();
+                appointments[index].status = 'Pending';
+
+                saveAppointments(appointments);
+                renderAppointments();
+                alert('Appointment rescheduled successfully.');
+            }
+        });
+
+        // Personal information
+        const patientInfoKey = 'mediCarePatientInfo';
+        const personalModal = document.getElementById('personalInfoModal');
+        const personalForm = document.getElementById('personalInfoForm');
+
+        const fields = {
+            name: document.getElementById('inputPatientName'),
+            age: document.getElementById('inputPatientAge'),
+            bloodType: document.getElementById('inputBloodType'),
+            phone: document.getElementById('inputPatientPhone'),
+            email: document.getElementById('inputPatientEmail')
+        };
+
+        function getPatientInfo() {
+            try {
+                return JSON.parse(localStorage.getItem(patientInfoKey) || '{}') || {};
+            } catch (error) {
+                return {};
+            }
+        }
+
+        function displayValue(elementId, value) {
+            const element = document.getElementById(elementId);
+            element.textContent = value || '—';
+            element.classList.toggle('empty-value', !value);
+        }
+
+        function renderPatientInfo() {
+            const info = getPatientInfo();
+
+            const name = info.name || '';
+            displayValue('patientName', name || 'Your name');
+            displayValue('patientAge', info.age || '');
+            displayValue('patientBloodType', info.bloodType || '');
+            displayValue('patientPhone', info.phone || '');
+            displayValue('patientEmail', info.email || '');
+
+            const initials = name.trim()
+                ? name.trim().split(/\s+/).slice(0, 2).map(part => part.charAt(0).toUpperCase()).join('')
+                : '?';
+
+            document.getElementById('patientAvatar').textContent = initials;
+        }
+
+        function openPersonalModal() {
+            const info = getPatientInfo();
+
+            fields.name.value = info.name || '';
+            fields.age.value = info.age || '';
+            fields.bloodType.value = info.bloodType || '';
+            fields.phone.value = info.phone || '';
+            fields.email.value = info.email || '';
+
+            personalModal.classList.add('show');
+            personalModal.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+            fields.name.focus();
+        }
+
+        function closePersonalModal() {
+            personalModal.classList.remove('show');
+            personalModal.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+        }
+
+        document.getElementById('editPatientInfo').addEventListener('click', openPersonalModal);
+        document.getElementById('closePersonalModal').addEventListener('click', closePersonalModal);
+        document.getElementById('cancelPersonalInfo').addEventListener('click', closePersonalModal);
+
+        personalModal.addEventListener('click', function (event) {
+            if (event.target === personalModal) closePersonalModal();
+        });
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && personalModal.classList.contains('show')) {
+                closePersonalModal();
+            }
+        });
+
+        personalForm.addEventListener('submit', function (event) {
+            event.preventDefault();
+
+            const info = {
+                name: fields.name.value.trim(),
+                age: fields.age.value.trim(),
+                bloodType: fields.bloodType.value,
+                phone: fields.phone.value.trim(),
+                email: fields.email.value.trim()
+            };
+
+            try {
+                localStorage.setItem(patientInfoKey, JSON.stringify(info));
+                renderPatientInfo();
+                closePersonalModal();
+                alert('Your personal information has been saved successfully.');
+            } catch (error) {
+                alert('Could not save your information. Please try again.');
+                console.error(error);
+            }
+        });
+
+        // Medical attachments are not uploaded yet
+        document.querySelectorAll('.file-preview').forEach(function (link) {
+            link.addEventListener('click', function (event) {
+                event.preventDefault();
+
+                const fileName = link.dataset.file;
+                alert(fileName + ' is not available yet. The medical file has not been uploaded.');
+            });
+        });
+
+        // Print page
+        document.getElementById('printPrescription').addEventListener('click', function () {
+            window.print();
+        });
+
+        // Download PDF through browser print dialog
+        document.getElementById('downloadPrescription').addEventListener('click', function () {
+            window.print();
+        });
+
+        renderPatientInfo();
+        renderAppointments();
+    });
+</script>

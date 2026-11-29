@@ -1,0 +1,418 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - MediCare</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+
+    <style>
+            /* Header actions follow the original MediCare UI: white surfaces,
+                       soft grey borders, dark text and teal hover accents. */
+            .header-actions {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                flex-wrap: wrap;
+            }
+
+                .header-actions .sign-in-btn,
+                .header-actions .sign-up-btn {
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    min-height: 34px;
+                    padding: 8px 14px;
+                    border: 1px solid #dce4e8;
+                    border-radius: 8px;
+                    background: #ffffff;
+                    color: #142331;
+                    font-size: 11px;
+                    font-weight: 700;
+                    line-height: 1.2;
+                    text-decoration: none;
+                    white-space: nowrap;
+                    transition: color .2s ease, background .2s ease, border-color .2s ease, transform .2s ease;
+                }
+
+                    .header-actions .sign-in-btn:hover,
+                    .header-actions .sign-up-btn:hover {
+                        color: #087b78;
+                        background: #f2faf9;
+                        border-color: #a8d5d1;
+                        transform: translateY(-1px);
+                    }
+
+                    .header-actions .sign-in-btn:focus-visible,
+                    .header-actions .sign-up-btn:focus-visible {
+                        outline: 3px solid rgba(8, 123, 120, .18);
+                        outline-offset: 2px;
+                    }
+
+            .signin-overlay {
+                position: fixed;
+                inset: 0;
+                z-index: 2000;
+                display: none;
+                align-items: center;
+                justify-content: center;
+                padding: 20px;
+                background: rgba(16, 35, 48, .62);
+                backdrop-filter: blur(3px);
+            }
+
+                .signin-overlay.show {
+                    display: flex;
+                }
+
+            .signin-dialog {
+                position: relative;
+                width: 100%;
+                max-width: 440px;
+                max-height: calc(100vh - 40px);
+                overflow-y: auto;
+                padding: 32px;
+                border: 1px solid #e8edf0;
+                border-radius: 14px;
+                background: #ffffff;
+                color: #18252d;
+                box-shadow: 0 18px 55px rgba(16, 35, 48, .22);
+                font-family: 'Inter', sans-serif;
+            }
+
+                .signin-dialog::before {
+                    position: absolute;
+                    top: 0;
+                    left: 0;
+                    right: 0;
+                    height: 5px;
+                    border-radius: 14px 14px 0 0;
+                    background: #087b78;
+                    content: '';
+                }
+
+            .signin-close {
+                position: absolute;
+                top: 13px;
+                right: 16px;
+                width: 32px;
+                height: 32px;
+                border: 0;
+                border-radius: 8px;
+                background: #f4f6f8;
+                color: #71808a;
+                font-size: 23px;
+                line-height: 1;
+                cursor: pointer;
+                transition: .2s ease;
+            }
+
+                .signin-close:hover {
+                    background: #e8f4f2;
+                    color: #087b78;
+                }
+
+            .signin-brand {
+                display: inline-flex;
+                align-items: center;
+                gap: 7px;
+                margin-bottom: 8px;
+                color: #087b78;
+                font-size: 13px;
+                font-weight: 800;
+                letter-spacing: .07em;
+            }
+
+            .signin-dialog h2 {
+                margin: 8px 0 6px;
+                color: #18252d;
+                font-size: 25px;
+                font-weight: 800;
+                letter-spacing: -.5px;
+            }
+
+            .signin-dialog > p:not(.signin-switch) {
+                margin-bottom: 18px;
+                color: #71808a;
+                font-size: 13px;
+                line-height: 1.6;
+            }
+
+            .signin-dialog label {
+                display: block;
+                margin: 14px 0 6px;
+                color: #34434c;
+                font-size: 12px;
+                font-weight: 700;
+            }
+
+            .signin-dialog input {
+                width: 100%;
+                min-height: 42px;
+                padding: 10px 12px;
+                border: 1px solid #dce4e8;
+                border-radius: 8px;
+                outline: none;
+                background: #ffffff;
+                color: #18252d;
+                font: inherit;
+                font-size: 13px;
+                transition: border-color .2s ease, box-shadow .2s ease;
+            }
+
+                .signin-dialog input:focus {
+                    border-color: #087b78;
+                    box-shadow: 0 0 0 3px rgba(8, 123, 120, .12);
+                }
+
+            .signin-submit {
+                width: 100%;
+                min-height: 43px;
+                margin-top: 21px;
+                padding: 11px 16px;
+                border: 1px solid #087b78;
+                border-radius: 8px;
+                background: #087b78;
+                color: #ffffff;
+                font-size: 13px;
+                font-weight: 700;
+                transition: background .2s ease, transform .2s ease, box-shadow .2s ease;
+            }
+
+                .signin-submit:hover {
+                    background: #066966;
+                    border-color: #066966;
+                    box-shadow: 0 5px 14px rgba(8, 123, 120, .18);
+                    transform: translateY(-1px);
+                }
+
+            .signin-note {
+                margin-top: 14px;
+                padding: 10px 12px;
+                border: 1px solid #d9eeeb;
+                border-radius: 8px;
+                background: #f2faf9;
+                color: #58716f;
+                font-size: 11px;
+                line-height: 1.5;
+            }
+
+            .signin-status {
+                margin-top: 12px;
+                color: #087b78;
+                font-size: 12px;
+                line-height: 1.5;
+            }
+
+            .signin-switch {
+                margin: 17px 0 0 !important;
+                color: #71808a;
+                font-size: 12px;
+                text-align: center;
+            }
+
+                .signin-switch a {
+                    color: #087b78;
+                    font-weight: 800;
+                    text-decoration: none;
+                }
+
+                    .signin-switch a:hover {
+                        color: #066966;
+                        text-decoration: underline;
+                    }
+
+            @@media (max-width: 991.98px) {
+                .header-actions {
+                    padding: 12px 0 4px;
+                    justify-content: flex-start;
+                }
+            }
+
+            @@media (max-width: 575.98px) {
+                .signin-dialog {
+                    padding: 27px 22px 23px;
+                }
+
+                .header-actions .sign-in-btn,
+                .header-actions .sign-up-btn {
+                    padding: 8px 12px;
+                }
+            }
+    </style>
+</head>
+
+<body>
+    <header class="site-header">
+        <nav class="navbar navbar-expand-lg">
+            <div class="container">
+                <a class="navbar-brand medicare-logo" asp-controller="Home" asp-action="Index">
+                    <span class="logo-plus">+</span><span>MediCare</span>
+                </a>
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar"
+                        aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="mainNavbar">
+                    <ul class="navbar-nav mx-auto">
+                        <li class="nav-item"><a class="nav-link" href="/#doctors">Find doctors</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/#specializations">Specializations</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/#for-doctors">For doctors</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/#admin">Admin</a></li>
+                    </ul>
+                    <div class="header-actions">
+                        <a href="#" class="sign-in-btn" id="openSignIn">Sign in</a>
+                        <a href="#" class="sign-up-btn" id="openSignUp">Sign up</a>
+                        <a href="/#search" class="book-btn">Book appointment</a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer">
+        <div class="container d-flex justify-content-between flex-wrap gap-2">
+            <span>© MediCare Clinic</span>
+            <div>
+                <a href="#">Privacy</a><span> · </span>
+                <a href="#">Terms</a><span> · </span>
+                <a href="#">Accessibility</a><span> · </span>
+                <a href="#">Contact</a>
+            </div>
+        </div>
+    </footer>
+
+    <div class="signin-overlay" id="signInModal" aria-hidden="true">
+        <div class="signin-dialog" role="dialog" aria-modal="true" aria-labelledby="signInTitle">
+            <button type="button" class="signin-close" id="closeSignIn" aria-label="Close">&times;</button>
+            <div class="signin-brand">+ MEDICARE</div>
+            <h2 id="signInTitle">Welcome back</h2>
+            <p>Sign in interface preview</p>
+            <form id="signInForm">
+                <label for="signInEmail">Email address</label>
+                <input type="email" id="signInEmail" placeholder="name@example.com" required />
+                <label for="signInPassword">Password</label>
+                <input type="password" id="signInPassword" placeholder="Enter your password" required minlength="4" />
+                <button type="submit" class="signin-submit">Sign in</button>
+            </form>
+            <div id="signInStatus" class="signin-status" role="status" aria-live="polite"></div>
+            <div class="signin-note">Demo only: secure account authentication has not been connected to the backend yet.</div>
+            <p class="signin-switch">Don't have an account? <a href="#" id="switchToSignUp">Sign up</a></p>
+        </div>
+    </div>
+
+    <div class="signin-overlay" id="signUpModal" aria-hidden="true">
+        <div class="signin-dialog" role="dialog" aria-modal="true" aria-labelledby="signUpTitle">
+            <button type="button" class="signin-close" id="closeSignUp" aria-label="Close">&times;</button>
+            <div class="signin-brand">+ MEDICARE</div>
+            <h2 id="signUpTitle">Create your account</h2>
+            <p>Join MediCare to manage your appointments and health records.</p>
+            <form id="signUpForm">
+                <label for="signUpName">Full name</label>
+                <input type="text" id="signUpName" placeholder="Your full name" required />
+                <label for="signUpEmail">Email address</label>
+                <input type="email" id="signUpEmail" placeholder="name@example.com" required />
+                <label for="signUpPassword">Password</label>
+                <input type="password" id="signUpPassword" placeholder="At least 4 characters" required minlength="4" />
+                <label for="signUpConfirmPassword">Confirm password</label>
+                <input type="password" id="signUpConfirmPassword" placeholder="Repeat your password" required minlength="4" />
+                <button type="submit" class="signin-submit">Create account</button>
+            </form>
+            <div id="signUpStatus" class="signin-status" role="status" aria-live="polite"></div>
+            <div class="signin-note">Demo only: account creation will require backend registration to create a real secure account.</div>
+            <p class="signin-switch">Already have an account? <a href="#" id="switchToSignIn">Sign in</a></p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+            document.addEventListener("DOMContentLoaded", function () {
+                const signInModal = document.getElementById("signInModal");
+                const signUpModal = document.getElementById("signUpModal");
+                const signInStatus = document.getElementById("signInStatus");
+                const signUpStatus = document.getElementById("signUpStatus");
+
+                function showModal(modal, focusId) {
+                    modal.classList.add("show");
+                    modal.setAttribute("aria-hidden", "false");
+                    const focusElement = document.getElementById(focusId);
+                    if (focusElement) focusElement.focus();
+                }
+
+                function hideModal(modal) {
+                    modal.classList.remove("show");
+                    modal.setAttribute("aria-hidden", "true");
+                }
+
+                document.getElementById("openSignIn").addEventListener("click", function (event) {
+                    event.preventDefault();
+                    showModal(signInModal, "signInEmail");
+                });
+                document.getElementById("openSignUp").addEventListener("click", function (event) {
+                    event.preventDefault();
+                    showModal(signUpModal, "signUpName");
+                });
+                document.getElementById("closeSignIn").addEventListener("click", () => hideModal(signInModal));
+                document.getElementById("closeSignUp").addEventListener("click", () => hideModal(signUpModal));
+
+                document.getElementById("switchToSignUp").addEventListener("click", function (event) {
+                    event.preventDefault();
+                    hideModal(signInModal);
+                    showModal(signUpModal, "signUpName");
+                });
+                document.getElementById("switchToSignIn").addEventListener("click", function (event) {
+                    event.preventDefault();
+                    hideModal(signUpModal);
+                    showModal(signInModal, "signInEmail");
+                });
+
+                [signInModal, signUpModal].forEach(modal => {
+                    modal.addEventListener("click", function (event) {
+                        if (event.target === modal) hideModal(modal);
+                    });
+                });
+                document.addEventListener("keydown", function (event) {
+                    if (event.key === "Escape") {
+                        hideModal(signInModal);
+                        hideModal(signUpModal);
+                    }
+                });
+
+                document.getElementById("signInForm").addEventListener("submit", function (event) {
+                    event.preventDefault();
+                    if (!this.reportValidity()) return;
+                    signInStatus.textContent = "Your details were entered successfully. Real account sign-in needs backend authentication.";
+                    signInStatus.style.color = "#9a6700";
+                });
+
+                document.getElementById("signUpForm").addEventListener("submit", function (event) {
+                    event.preventDefault();
+                    if (!this.reportValidity()) return;
+                    const password = document.getElementById("signUpPassword").value;
+                    const confirmPassword = document.getElementById("signUpConfirmPassword").value;
+                    if (password !== confirmPassword) {
+                        signUpStatus.textContent = "Passwords do not match. Please try again.";
+                        signUpStatus.style.color = "#c0392b";
+                        document.getElementById("signUpConfirmPassword").focus();
+                        return;
+                    }
+                    signUpStatus.textContent = "The sign-up form is working. Saving a real account requires backend registration.";
+                    signUpStatus.style.color = "#9a6700";
+                });
+            });
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

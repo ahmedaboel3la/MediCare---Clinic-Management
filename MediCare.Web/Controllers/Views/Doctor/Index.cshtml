@@ -1,0 +1,1808 @@
+﻿@{
+    ViewData["Title"] = "Doctor Dashboard";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+<style>
+    .doc-app {
+        --navy: #102331;
+        --teal: #087e78;
+        --teal-light: #e2f1ef;
+        --muted: #788694;
+        --border: #e8edf1;
+        background: #f4f6f8;
+        min-height: 100vh;
+        color: #182a38;
+        font-family: Inter, Arial, sans-serif;
+        display: flex;
+        margin: -1px;
+    }
+
+    .doc-sidebar {
+        width: 172px;
+        min-width: 172px;
+        background: var(--navy);
+        color: #fff;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        padding: 18px 10px 14px;
+    }
+
+    .doc-logo {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 15px;
+        font-weight: 750;
+        padding: 0 8px 26px;
+    }
+
+    .doc-logo-icon {
+        background: var(--teal);
+        width: 24px;
+        height: 24px;
+        border-radius: 7px;
+        display: grid;
+        place-items: center;
+        font-size: 17px;
+    }
+
+    .doc-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+        .doc-nav button,
+        .doc-nav a {
+            display: block;
+            border: 0;
+            width: 100%;
+            text-align: left;
+            color: #c0ccd3;
+            text-decoration: none;
+            padding: 11px 10px;
+            border-radius: 8px;
+            font-size: 11px;
+            background: transparent;
+            transition: .2s;
+        }
+
+            .doc-nav button:hover,
+            .doc-nav a:hover,
+            .doc-nav button.active {
+                background: #1b3948;
+                color: #fff;
+            }
+
+    .doc-sidebar-profile {
+        margin-top: auto;
+        border-top: 1px solid #29404d;
+        padding: 15px 5px 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .doc-avatar {
+        width: 27px;
+        height: 27px;
+        background: #31505b;
+        color: #fff;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-size: 10px;
+        font-weight: 700;
+        flex-shrink: 0;
+    }
+
+    .doc-sidebar-profile strong {
+        display: block;
+        font-size: 10px;
+    }
+
+    .doc-sidebar-profile small {
+        color: #aebdc5;
+        font-size: 9px;
+    }
+
+    .doc-main {
+        flex: 1;
+        min-width: 0;
+        padding: 22px 23px 35px;
+        max-width: 1600px;
+        margin: 0 auto;
+    }
+
+    .doc-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 18px;
+    }
+
+        .doc-header h1 {
+            font-size: 22px;
+            font-weight: 750;
+            margin: 0 0 4px;
+            letter-spacing: -.5px;
+        }
+
+        .doc-header p {
+            color: var(--muted);
+            font-size: 11px;
+            margin: 0;
+        }
+
+    .doc-header-actions {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+    }
+
+    .doc-icon-btn {
+        border: 1px solid var(--border);
+        background: #fff;
+        border-radius: 9px;
+        width: 34px;
+        height: 34px;
+        color: #52616d;
+    }
+
+    .doc-primary-btn {
+        background: var(--teal);
+        color: #fff;
+        border: 1px solid var(--teal);
+        border-radius: 8px;
+        padding: 9px 13px;
+        font-size: 11px;
+        font-weight: 650;
+        cursor: pointer;
+    }
+
+        .doc-primary-btn:hover {
+            background: #066b66;
+            color: #fff;
+        }
+
+    .doc-outline-btn {
+        background: #fff;
+        color: #344652;
+        border: 1px solid #e0e5e9;
+        border-radius: 8px;
+        padding: 8px 12px;
+        font-size: 10px;
+        font-weight: 650;
+        cursor: pointer;
+    }
+
+        .doc-outline-btn:hover {
+            background: #f3f7f7;
+        }
+
+    .doc-alert {
+        background: var(--navy);
+        color: #fff;
+        padding: 10px 13px;
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 16px;
+        font-size: 10px;
+    }
+
+    .doc-alert-text {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+    }
+
+    .doc-alert-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #69d1c5;
+        flex-shrink: 0;
+    }
+
+    .doc-alert-actions {
+        display: flex;
+        gap: 6px;
+    }
+
+    .doc-alert .doc-primary-btn {
+        padding: 7px 12px;
+        font-size: 10px;
+        background: #8edbd1;
+        color: #153d40;
+        border-color: #8edbd1;
+    }
+
+    .doc-alert .doc-outline-btn {
+        background: transparent;
+        color: #fff;
+        border-color: #354a58;
+        padding: 7px 12px;
+    }
+
+    .doc-stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 11px;
+        margin-bottom: 17px;
+    }
+
+    .doc-stat {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 11px;
+        padding: 14px 13px;
+        min-height: 82px;
+    }
+
+    .doc-stat-label {
+        font-size: 10px;
+        color: #697783;
+        margin-bottom: 5px;
+    }
+
+    .doc-stat strong {
+        display: block;
+        font-size: 23px;
+        line-height: 1.2;
+        font-weight: 750;
+    }
+
+    .doc-stat small {
+        display: block;
+        color: var(--muted);
+        font-size: 9px;
+        margin-top: 4px;
+    }
+
+    .doc-dashboard-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.8fr) minmax(205px, .68fr);
+        gap: 13px;
+        align-items: start;
+    }
+
+    .doc-card {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 11px;
+        padding: 14px;
+        margin-bottom: 12px;
+        min-width: 0;
+    }
+
+    .doc-card-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 13px;
+    }
+
+        .doc-card-head h3 {
+            font-size: 13px;
+            font-weight: 750;
+            margin: 0;
+        }
+
+    .doc-muted {
+        color: var(--muted);
+        font-size: 10px;
+    }
+
+    .doc-view-switch {
+        display: flex;
+        background: #f3f5f7;
+        padding: 3px;
+        border-radius: 7px;
+        gap: 2px;
+    }
+
+        .doc-view-switch button {
+            border: 0;
+            background: transparent;
+            color: #73808b;
+            padding: 5px 9px;
+            border-radius: 5px;
+            font-size: 9px;
+        }
+
+            .doc-view-switch button.active {
+                background: #fff;
+                color: var(--navy);
+                box-shadow: 0 1px 3px #00000012;
+                font-weight: 700;
+            }
+
+    .doc-calendar {
+        overflow-x: auto;
+    }
+
+    .doc-calendar-grid {
+        display: grid;
+        grid-template-columns: 36px repeat(5, minmax(75px, 1fr));
+        min-width: 440px;
+    }
+
+    .doc-calendar-day {
+        text-align: center;
+        font-size: 9px;
+        color: #667681;
+        font-weight: 700;
+        padding: 8px 2px;
+        border-bottom: 1px solid #edf0f2;
+    }
+
+        .doc-calendar-day.today {
+            color: var(--teal);
+        }
+
+    .doc-time {
+        height: 65px;
+        color: #7b8993;
+        font-size: 9px;
+        padding-top: 7px;
+        border-bottom: 1px solid #f0f2f4;
+    }
+
+    .doc-calendar-cell {
+        height: 65px;
+        border-left: 1px solid #f0f2f4;
+        border-bottom: 1px solid #f0f2f4;
+        padding: 3px;
+        min-width: 0;
+    }
+
+    .doc-event {
+        background: #e3f1ef;
+        border-radius: 5px;
+        padding: 6px 5px;
+        font-size: 9px;
+        color: #245c59;
+        height: 100%;
+        overflow: hidden;
+        cursor: pointer;
+        border-left: 2px solid #8bc9c1;
+    }
+
+        .doc-event.pending {
+            background: #fff0df;
+            color: #93602b;
+            border-left-color: #e7b66f;
+        }
+
+        .doc-event.cancelled {
+            background: #fbe9e9;
+            color: #a34c4c;
+            border-left-color: #d88b8b;
+        }
+
+        .doc-event strong {
+            display: block;
+            font-size: 9px;
+            margin-bottom: 3px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .doc-event span {
+            font-size: 8px;
+            display: block;
+        }
+
+    .doc-blocked {
+        background: #fff2e3;
+        color: #94612d;
+        border-radius: 5px;
+        padding: 6px;
+        font-size: 9px;
+        height: 100%;
+    }
+
+    .doc-request {
+        padding: 10px 0;
+        border-bottom: 1px solid #edf0f2;
+    }
+
+        .doc-request:last-child {
+            border-bottom: 0;
+            padding-bottom: 0;
+        }
+
+    .doc-request-top {
+        display: flex;
+        justify-content: space-between;
+        gap: 5px;
+        align-items: center;
+    }
+
+        .doc-request-top strong {
+            font-size: 10px;
+        }
+
+        .doc-request-top small {
+            color: var(--muted);
+            font-size: 8px;
+            white-space: nowrap;
+        }
+
+    .doc-request p {
+        color: #687782;
+        font-size: 9px;
+        margin: 5px 0 9px;
+    }
+
+    .doc-request-actions {
+        display: flex;
+        gap: 5px;
+    }
+
+        .doc-request-actions button {
+            flex: 1;
+            padding: 6px 5px;
+            font-size: 9px;
+        }
+
+    .doc-working-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 5px 0;
+        font-size: 9px;
+        color: #667681;
+    }
+
+        .doc-working-row strong {
+            color: #263743;
+        }
+
+    .doc-vacation {
+        background: #fff1df;
+        color: #93602b;
+        border-radius: 6px;
+        padding: 8px;
+        font-size: 9px;
+        margin-top: 9px;
+    }
+
+    .doc-page {
+        display: none;
+    }
+
+        .doc-page.active {
+            display: block;
+        }
+
+    .doc-table-wrap {
+        overflow-x: auto;
+    }
+
+    .doc-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 620px;
+    }
+
+        .doc-table th {
+            color: #788692;
+            font-size: 9px;
+            font-weight: 650;
+            text-align: left;
+            padding: 11px 9px;
+            border-bottom: 1px solid #edf0f2;
+        }
+
+        .doc-table td {
+            padding: 12px 9px;
+            border-bottom: 1px solid #f0f2f4;
+            font-size: 10px;
+            vertical-align: middle;
+        }
+
+    .doc-person {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 650;
+    }
+
+    .doc-person-avatar {
+        width: 27px;
+        height: 27px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: #e6f1f0;
+        color: #236a65;
+        font-size: 9px;
+        flex-shrink: 0;
+    }
+
+    .doc-status {
+        display: inline-block;
+        border-radius: 20px;
+        padding: 4px 7px;
+        font-size: 8px;
+        font-weight: 700;
+        background: #fff0dc;
+        color: #99631f;
+    }
+
+        .doc-status.confirmed,
+        .doc-status.completed {
+            background: #e4f3e9;
+            color: #34784b;
+        }
+
+        .doc-status.cancelled {
+            background: #fbe9e9;
+            color: #a64b4b;
+        }
+
+    .doc-empty {
+        text-align: center;
+        padding: 27px 12px;
+        color: #7b8993;
+        font-size: 11px;
+    }
+
+    .doc-form-control {
+        border: 1px solid #dfe5e9;
+        border-radius: 7px;
+        padding: 9px 10px;
+        width: 100%;
+        font-size: 11px;
+        outline: none;
+        background: #fff;
+    }
+
+        .doc-form-control:focus {
+            border-color: var(--teal);
+            box-shadow: 0 0 0 3px #087e7812;
+        }
+
+    .doc-form-label {
+        display: block;
+        font-size: 10px;
+        color: #63717c;
+        font-weight: 650;
+        margin-bottom: 5px;
+    }
+
+    .doc-form-group {
+        margin-bottom: 13px;
+    }
+
+    .doc-modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 5000;
+        background: #10233180;
+        align-items: center;
+        justify-content: center;
+        padding: 15px;
+    }
+
+        .doc-modal.show {
+            display: flex;
+        }
+
+    .doc-modal-box {
+        width: 100%;
+        max-width: 490px;
+        max-height: 90vh;
+        overflow-y: auto;
+        background: #fff;
+        border-radius: 13px;
+        padding: 20px;
+        box-shadow: 0 15px 50px #10233130;
+    }
+
+    .doc-modal-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 18px;
+    }
+
+        .doc-modal-head h3 {
+            font-size: 15px;
+            font-weight: 750;
+            margin: 0;
+        }
+
+    .doc-close {
+        border: 0;
+        border-radius: 50%;
+        width: 28px;
+        height: 28px;
+        background: #f1f4f5;
+        color: #586772;
+        font-size: 18px;
+    }
+
+    .doc-toast {
+        display: none;
+        position: fixed;
+        right: 20px;
+        bottom: 20px;
+        z-index: 6000;
+        background: #102331;
+        color: #fff;
+        border-radius: 8px;
+        padding: 11px 16px;
+        font-size: 11px;
+        box-shadow: 0 5px 20px #0002;
+    }
+
+        .doc-toast.show {
+            display: block;
+        }
+
+    .doc-week-nav {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+        .doc-week-nav button {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            width: 25px;
+            height: 25px;
+            font-size: 12px;
+        }
+
+    .doc-week-label {
+        font-size: 10px;
+        font-weight: 700;
+        margin-right: 5px;
+    }
+
+    .doc-settings-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 13px;
+    }
+
+    @@media(max-width: 950px) {
+        .doc-sidebar {
+            width: 145px;
+            min-width: 145px;
+        }
+
+        .doc-dashboard-grid {
+            grid-template-columns: minmax(0, 1.5fr) minmax(190px, .8fr);
+        }
+    }
+
+    @@media(max-width: 720px) {
+        .doc-app {
+            display: block;
+        }
+
+        .doc-sidebar {
+            width: 100%;
+            min-width: 0;
+            min-height: 0;
+            padding: 10px;
+        }
+
+        .doc-logo {
+            padding: 0 5px 10px;
+        }
+
+        .doc-nav {
+            flex-direction: row;
+            overflow-x: auto;
+        }
+
+            .doc-nav button,
+            .doc-nav a {
+                white-space: nowrap;
+                width: auto;
+                padding: 9px 10px;
+            }
+
+        .doc-sidebar-profile {
+            display: none;
+        }
+
+        .doc-main {
+            padding: 18px 12px 30px;
+        }
+
+        .doc-dashboard-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @@media(max-width: 470px) {
+        .doc-stats {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .doc-header h1 {
+            font-size: 18px;
+        }
+
+        .doc-settings-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .doc-alert {
+            align-items: flex-start;
+        }
+    }
+</style>
+
+<div class="doc-app">
+
+    <aside class="doc-sidebar">
+        <div class="doc-logo">
+            <span class="doc-logo-icon">+</span>
+            <span>MediCare</span>
+        </div>
+
+        <nav class="doc-nav">
+            <button class="active" data-page="dashboard">▦ &nbsp; Dashboard</button>
+            <button data-page="appointments">▣ &nbsp; Appointments</button>
+            <button data-page="patients">♙ &nbsp; Patients</button>
+            <button data-page="prescriptions">✚ &nbsp; Prescriptions</button>
+            <button data-page="working">◷ &nbsp; Working hours</button>
+            <button data-page="settings">⚙ &nbsp; Settings</button>
+            <a href="/">← &nbsp; Back to website</a>
+        </nav>
+
+        <div class="doc-sidebar-profile">
+            <div class="doc-avatar">SM</div>
+            <div>
+                <strong>Dr. Sara Mansour</strong>
+                <small>Cardiology</small>
+            </div>
+        </div>
+    </aside>
+
+    <main class="doc-main">
+
+        <header class="doc-header">
+            <div>
+                <h1 id="docGreeting">Good morning, Dr. Sara</h1>
+                <p id="docDate">Doctor dashboard · MediCare</p>
+            </div>
+
+            <div class="doc-header-actions">
+                <button class="doc-icon-btn" type="button" title="Notifications" onclick="showDocNotifications()">♧</button>
+                <button class="doc-primary-btn" type="button" onclick="openPrescriptionModal()">+ New prescription</button>
+            </div>
+        </header>
+
+        <!-- DASHBOARD -->
+        <section class="doc-page active" id="page-dashboard">
+
+            <div class="doc-alert" id="newBookingAlert">
+                <div class="doc-alert-text">
+                    <span class="doc-alert-dot"></span>
+                    <strong>New booking request</strong>
+                    <span id="newBookingText">No new booking requests</span>
+                </div>
+                <div class="doc-alert-actions">
+                    <button class="doc-primary-btn" type="button" id="alertConfirm">Confirm</button>
+                    <button class="doc-outline-btn" type="button" id="alertView">View</button>
+                </div>
+            </div>
+
+            <div class="doc-stats">
+                <div class="doc-stat">
+                    <div class="doc-stat-label">Today's appointments</div>
+                    <strong id="todayCount">0</strong>
+                    <small id="todaySub">Appointments scheduled today</small>
+                </div>
+                <div class="doc-stat">
+                    <div class="doc-stat-label">Pending requests</div>
+                    <strong id="pendingCount">0</strong>
+                    <small>Awaiting your confirmation</small>
+                </div>
+                <div class="doc-stat">
+                    <div class="doc-stat-label">Patients this week</div>
+                    <strong id="weekPatients">0</strong>
+                    <small>Unique patients this week</small>
+                </div>
+                <div class="doc-stat">
+                    <div class="doc-stat-label">Prescriptions issued</div>
+                    <strong id="prescriptionCount">0</strong>
+                    <small>This week</small>
+                </div>
+            </div>
+
+            <div class="doc-dashboard-grid">
+                <div class="doc-card">
+                    <div class="doc-card-head">
+                        <div>
+                            <h3>This week</h3>
+                            <span class="doc-muted" id="calendarRange">Your appointment schedule</span>
+                        </div>
+                        <div class="doc-view-switch">
+                            <button type="button" data-calendar-view="day">Day</button>
+                            <button type="button" class="active" data-calendar-view="week">Week</button>
+                            <button type="button" data-calendar-view="list">List</button>
+                        </div>
+                    </div>
+
+                    <div class="doc-week-nav mb-2">
+                        <button type="button" id="prevWeek">‹</button>
+                        <button type="button" id="todayWeek">•</button>
+                        <button type="button" id="nextWeek">›</button>
+                        <span class="doc-week-label" id="calendarMonth"></span>
+                    </div>
+
+                    <div class="doc-calendar" id="calendarContent"></div>
+                </div>
+
+                <div>
+                    <div class="doc-card">
+                        <div class="doc-card-head">
+                            <h3>Pending requests</h3>
+                            <span class="doc-muted" id="pendingSideCount">0</span>
+                        </div>
+                        <div id="pendingRequests"></div>
+                    </div>
+
+                    <div class="doc-card">
+                        <div class="doc-card-head">
+                            <h3>Working hours</h3>
+                            <button class="doc-outline-btn" type="button" onclick="showDocPage('working')">Edit</button>
+                        </div>
+                        <div id="workingSummary"></div>
+                        <div class="doc-vacation">Vacation dates can be managed in Working hours.</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- APPOINTMENTS -->
+        <section class="doc-page" id="page-appointments">
+            <div class="doc-card">
+                <div class="doc-card-head">
+                    <div>
+                        <h3>Appointments</h3>
+                        <span class="doc-muted">Manage patient bookings and appointment status</span>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2 flex-wrap mb-3">
+                    <input class="doc-form-control" style="max-width:270px" id="appointmentSearch" placeholder="Search patient or date...">
+                    <select class="doc-form-control" style="max-width:170px" id="appointmentFilter">
+                        <option value="all">All appointments</option>
+                        <option value="pending">Pending</option>
+                        <option value="confirmed">Confirmed</option>
+                        <option value="completed">Completed</option>
+                        <option value="cancelled">Cancelled</option>
+                    </select>
+                </div>
+
+                <div id="appointmentsContent"></div>
+            </div>
+        </section>
+
+        <!-- PATIENTS -->
+        <section class="doc-page" id="page-patients">
+            <div class="doc-card">
+                <div class="doc-card-head">
+                    <div>
+                        <h3>Patients</h3>
+                        <span class="doc-muted">Patients associated with your appointments</span>
+                    </div>
+                </div>
+
+                <input class="doc-form-control mb-3" style="max-width:300px" id="patientSearch" placeholder="Search by patient name...">
+                <div id="patientsContent"></div>
+            </div>
+        </section>
+
+        <!-- PRESCRIPTIONS -->
+        <section class="doc-page" id="page-prescriptions">
+            <div class="doc-card">
+                <div class="doc-card-head">
+                    <div>
+                        <h3>Prescriptions</h3>
+                        <span class="doc-muted">Create and review patient prescriptions</span>
+                    </div>
+                    <button class="doc-primary-btn" type="button" onclick="openPrescriptionModal()">+ New prescription</button>
+                </div>
+                <div id="prescriptionsContent"></div>
+            </div>
+        </section>
+
+        <!-- WORKING HOURS -->
+        <section class="doc-page" id="page-working">
+            <div class="doc-card">
+                <div class="doc-card-head">
+                    <div>
+                        <h3>Working hours</h3>
+                        <span class="doc-muted">Manage your availability</span>
+                    </div>
+                </div>
+
+                <form id="workingForm">
+                    <div class="doc-settings-grid">
+                        <div class="doc-form-group">
+                            <label class="doc-form-label" for="workingStart">Start time</label>
+                            <input class="doc-form-control" type="time" id="workingStart" required>
+                        </div>
+                        <div class="doc-form-group">
+                            <label class="doc-form-label" for="workingEnd">End time</label>
+                            <input class="doc-form-control" type="time" id="workingEnd" required>
+                        </div>
+                    </div>
+
+                    <label class="doc-form-label mt-2">Working days</label>
+                    <div class="d-flex flex-wrap gap-3 mb-4">
+                        <label><input type="checkbox" name="workDay" value="Sunday"> Sun</label>
+                        <label><input type="checkbox" name="workDay" value="Monday"> Mon</label>
+                        <label><input type="checkbox" name="workDay" value="Tuesday"> Tue</label>
+                        <label><input type="checkbox" name="workDay" value="Wednesday"> Wed</label>
+                        <label><input type="checkbox" name="workDay" value="Thursday"> Thu</label>
+                        <label><input type="checkbox" name="workDay" value="Saturday"> Sat</label>
+                        <label><input type="checkbox" name="workDay" value="Friday"> Fri</label>
+                    </div>
+
+                    <hr style="border-color:#edf0f2">
+
+                    <h3 style="font-size:13px;font-weight:750;margin:18px 0 12px;">Vacation / blocked dates</h3>
+
+                    <div class="doc-settings-grid">
+                        <div class="doc-form-group">
+                            <label class="doc-form-label" for="vacationStart">From</label>
+                            <input class="doc-form-control" type="date" id="vacationStart">
+                        </div>
+                        <div class="doc-form-group">
+                            <label class="doc-form-label" for="vacationEnd">To</label>
+                            <input class="doc-form-control" type="date" id="vacationEnd">
+                        </div>
+                    </div>
+
+                    <button class="doc-primary-btn mt-2" type="submit">Save working hours</button>
+                </form>
+
+                <div id="workingSaved" class="mt-3"></div>
+            </div>
+        </section>
+
+        <!-- SETTINGS -->
+        <section class="doc-page" id="page-settings">
+            <div class="doc-card">
+                <div class="doc-card-head">
+                    <h3>Doctor settings</h3>
+                </div>
+
+                <form id="doctorSettingsForm">
+                    <div class="doc-settings-grid">
+                        <div class="doc-form-group">
+                            <label class="doc-form-label">Doctor name</label>
+                            <input class="doc-form-control" id="doctorName" value="Dr. Sara Mansour" required>
+                        </div>
+                        <div class="doc-form-group">
+                            <label class="doc-form-label">Specialization</label>
+                            <input class="doc-form-control" id="doctorSpecialty" value="Cardiology" required>
+                        </div>
+                        <div class="doc-form-group">
+                            <label class="doc-form-label">Clinic branch</label>
+                            <input class="doc-form-control" id="doctorBranch" value="Downtown branch">
+                        </div>
+                        <div class="doc-form-group">
+                            <label class="doc-form-label">Email</label>
+                            <input class="doc-form-control" type="email" id="doctorEmail" placeholder="doctor@example.com">
+                        </div>
+                    </div>
+                    <button class="doc-primary-btn" type="submit">Save changes</button>
+                </form>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<!-- DETAILS MODAL -->
+<div class="doc-modal" id="detailsModal">
+    <div class="doc-modal-box">
+        <div class="doc-modal-head">
+            <h3 id="detailsTitle">Details</h3>
+            <button class="doc-close" type="button" onclick="closeDocModal('detailsModal')">×</button>
+        </div>
+        <div id="detailsBody"></div>
+    </div>
+</div>
+
+<!-- PRESCRIPTION MODAL -->
+<div class="doc-modal" id="prescriptionModal">
+    <div class="doc-modal-box">
+        <div class="doc-modal-head">
+            <h3>New prescription</h3>
+            <button class="doc-close" type="button" onclick="closeDocModal('prescriptionModal')">×</button>
+        </div>
+
+        <form id="prescriptionForm">
+            <div class="doc-form-group">
+                <label class="doc-form-label">Patient</label>
+                <select class="doc-form-control" id="prescriptionPatient" required></select>
+            </div>
+            <div class="doc-form-group">
+                <label class="doc-form-label">Medication</label>
+                <input class="doc-form-control" id="prescriptionMedication" placeholder="Medication name" required>
+            </div>
+            <div class="doc-form-group">
+                <label class="doc-form-label">Dosage</label>
+                <input class="doc-form-control" id="prescriptionDosage" placeholder="e.g. 1 tablet twice daily" required>
+            </div>
+            <div class="doc-form-group">
+                <label class="doc-form-label">Instructions</label>
+                <textarea class="doc-form-control" id="prescriptionInstructions" rows="3" placeholder="Additional instructions"></textarea>
+            </div>
+            <button type="submit" class="doc-primary-btn w-100">Save prescription</button>
+        </form>
+    </div>
+</div>
+
+<div class="doc-toast" id="docToast"></div>
+
+<script>
+    (() => {
+        const APPOINTMENTS_KEY = "mediCareAppointments";
+        const PATIENT_KEY = "mediCarePatientInfo";
+        const SCHEDULE_KEY = "mediCareDoctorSchedule";
+        const PRESCRIPTIONS_KEY = "mediCarePrescriptions";
+        const SETTINGS_KEY = "mediCareDoctorSettings";
+
+        const $ = id => document.getElementById(id);
+
+        let calendarDate = new Date();
+        let calendarMode = "week";
+
+        function read(key, fallback) {
+            try {
+                const result = JSON.parse(localStorage.getItem(key));
+                return result ?? fallback;
+            } catch {
+                return fallback;
+            }
+        }
+
+        function appointments() {
+            const result = read(APPOINTMENTS_KEY, []);
+            return Array.isArray(result) ? result : [];
+        }
+
+        function prescriptions() {
+            const result = read(PRESCRIPTIONS_KEY, []);
+            return Array.isArray(result) ? result : [];
+        }
+
+        function schedule() {
+            return read(SCHEDULE_KEY, {
+                start: "09:00",
+                end: "18:00",
+                days: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"],
+                vacationStart: "",
+                vacationEnd: ""
+            });
+        }
+
+        function patientInfo() {
+            return read(PATIENT_KEY, {});
+        }
+
+        function safe(value) {
+            return String(value ?? "").replace(/[&<>"']/g, c => ({
+                "&": "&amp;", "<": "&lt;", ">": "&gt;",
+                '"': "&quot;", "'": "&#039;"
+            })[c]);
+        }
+
+        function getPatientName(item) {
+            const info = patientInfo();
+            return item.patientName || item.patient || info.fullName || info.name || "Patient";
+        }
+
+        function getPhone(item) {
+            return item.phone || patientInfo().phone || "Not provided";
+        }
+
+        function getEmail(item) {
+            return item.email || patientInfo().email || "Not provided";
+        }
+
+        function keyStatus(status) {
+            const s = String(status || "Pending").toLowerCase();
+            if (s.includes("cancel") || s.includes("reject")) return "cancelled";
+            if (s.includes("complete")) return "completed";
+            if (s.includes("confirm") || s.includes("accept")) return "confirmed";
+            return "pending";
+        }
+
+        function statusBadge(status) {
+            const s = keyStatus(status);
+            return `<span class="doc-status ${s}">${s[0].toUpperCase() + s.slice(1)}</span>`;
+        }
+
+        function initials(name) {
+            return String(name || "P").trim().split(/\s+/).slice(0, 2)
+                .map(x => x[0] || "").join("").toUpperCase();
+        }
+
+        function toast(message) {
+            $("docToast").textContent = message;
+            $("docToast").classList.add("show");
+            setTimeout(() => $("docToast").classList.remove("show"), 2600);
+        }
+
+        function dateKey(date) {
+            const d = new Date(date);
+            if (isNaN(d)) return "";
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+        }
+
+        function parseDate(value) {
+            if (!value) return null;
+            const d = new Date(value + "T12:00:00");
+            return isNaN(d) ? null : d;
+        }
+
+        function formatDate(value) {
+            const d = parseDate(value);
+            return d ? d.toLocaleDateString("en-US", { month: "short", day: "numeric" }) : (value || "—");
+        }
+
+        function sameDate(a, b) {
+            return dateKey(a) === dateKey(b);
+        }
+
+        function getPatients() {
+            const map = new Map();
+
+            appointments().forEach(item => {
+                const name = getPatientName(item);
+                const id = String(item.patientId || item.email || item.phone || name).toLowerCase();
+
+                if (!map.has(id)) {
+                    map.set(id, {
+                        id, name,
+                        phone: getPhone(item),
+                        email: getEmail(item),
+                        total: 0,
+                        lastDate: item.date || "",
+                        latest: item
+                    });
+                }
+
+                const p = map.get(id);
+                p.total++;
+
+                if (String(item.date || "") >= String(p.lastDate || "")) {
+                    p.lastDate = item.date || "";
+                    p.latest = item;
+                }
+            });
+
+            return Array.from(map.values());
+        }
+
+        function showDocPage(page) {
+            document.querySelectorAll(".doc-page").forEach(x => x.classList.remove("active"));
+            document.querySelectorAll(".doc-nav [data-page]").forEach(x => x.classList.remove("active"));
+
+            $("page-" + page)?.classList.add("active");
+            document.querySelector(`.doc-nav [data-page="${page}"]`)?.classList.add("active");
+
+            if (page === "dashboard") renderDashboard();
+            if (page === "appointments") renderAppointments();
+            if (page === "patients") renderPatients();
+            if (page === "prescriptions") renderPrescriptions();
+            if (page === "working") loadSchedule();
+            if (page === "settings") loadSettings();
+        }
+
+        function renderHeader() {
+            const now = new Date();
+            const hour = now.getHours();
+            const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+            const settings = read(SETTINGS_KEY, { name: "Dr. Sara Mansour", branch: "Downtown branch" });
+
+            $("docGreeting").textContent = `${greeting}, ${settings.name.replace(/^Dr\.\s*/i, "Dr. ")}`;
+            $("docDate").textContent = now.toLocaleDateString("en-US", {
+                weekday: "long", day: "numeric", month: "long"
+            }) + " · " + (settings.branch || "MediCare");
+        }
+
+        function renderStats() {
+            const all = appointments();
+            const today = dateKey(new Date());
+            const pending = all.filter(a => keyStatus(a.status) === "pending");
+            const todayItems = all.filter(a => a.date && dateKey(a.date) === today);
+            const start = new Date();
+            start.setDate(start.getDate() - start.getDay());
+            const end = new Date(start);
+            end.setDate(start.getDate() + 6);
+
+            const weekItems = all.filter(a => {
+                const d = parseDate(a.date);
+                return d && d >= start && d <= end;
+            });
+
+            const weekNames = new Set(weekItems.map(a => getPatientName(a)));
+
+            $("todayCount").textContent = todayItems.length;
+            $("todaySub").textContent = todayItems.length ? "Appointments scheduled today" : "No appointments scheduled today";
+            $("pendingCount").textContent = pending.length;
+            $("weekPatients").textContent = weekNames.size;
+            $("prescriptionCount").textContent = prescriptions().length;
+            $("pendingSideCount").textContent = pending.length;
+        }
+
+        function renderAlert() {
+            const pending = appointments().filter(a => keyStatus(a.status) === "pending");
+            const alert = $("newBookingAlert");
+
+            if (!pending.length) {
+                alert.style.display = "none";
+                return;
+            }
+
+            alert.style.display = "flex";
+            const first = pending[0];
+            $("newBookingText").textContent =
+                `— ${getPatientName(first)}, ${formatDate(first.date)} at ${first.time || "Time not set"}`;
+
+            $("alertConfirm").onclick = () => updateStatus(first, "Confirmed");
+            $("alertView").onclick = () => showAppointmentDetails(first);
+        }
+
+        function renderPending() {
+            const pending = appointments().filter(a => keyStatus(a.status) === "pending").slice(0, 4);
+
+            if (!pending.length) {
+                $("pendingRequests").innerHTML = `<div class="doc-empty">No pending requests right now.</div>`;
+                return;
+            }
+
+            $("pendingRequests").innerHTML = pending.map((item, index) => `
+                <div class="doc-request">
+                    <div class="doc-request-top">
+                        <strong>${safe(getPatientName(item))}</strong>
+                        <small>${safe(formatDate(item.date))} · ${safe(item.time || "—")}</small>
+                    </div>
+                    <p>${safe(item.reason || item.visitType || "Appointment request")}</p>
+                    <div class="doc-request-actions">
+                        <button class="doc-primary-btn" type="button" data-pending-action="confirm" data-index="${index}">Confirm</button>
+                        <button class="doc-outline-btn" type="button" data-pending-action="reject" data-index="${index}">Reject</button>
+                    </div>
+                </div>`).join("");
+
+            $("pendingRequests").querySelectorAll("[data-pending-action]").forEach(button => {
+                button.addEventListener("click", () => {
+                    const item = pending[Number(button.dataset.index)];
+                    if (!item) return;
+                    const action = button.dataset.pendingAction;
+                    if (action === "reject" && !confirm("Reject this appointment request?")) return;
+                    updateStatus(item, action === "confirm" ? "Confirmed" : "Cancelled");
+                });
+            });
+        }
+
+        function renderWorkingSummary() {
+            const s = schedule();
+            const days = s.days || [];
+
+            let dayText = "No working days";
+            if (days.length === 5 && days.includes("Sunday") && days.includes("Thursday")) {
+                dayText = "Sun – Thu";
+            } else if (days.length) {
+                dayText = days.map(x => x.slice(0, 3)).join(", ");
+            }
+
+            $("workingSummary").innerHTML = `
+                <div class="doc-working-row"><span>${safe(dayText)}</span><strong>${safe(s.start)} – ${safe(s.end)}</strong></div>
+                ${days.includes("Friday") ? "" : `<div class="doc-working-row"><span>Friday</span><strong>Off</strong></div>`}
+                ${s.vacationStart && s.vacationEnd ? `<div class="doc-working-row"><span>Vacation</span><strong>${safe(formatDate(s.vacationStart))} – ${safe(formatDate(s.vacationEnd))}</strong></div>` : ""}
+            `;
+        }
+
+        function mondayStart(date) {
+            const d = new Date(date);
+            d.setHours(12, 0, 0, 0);
+            d.setDate(d.getDate() - d.getDay() + 1);
+            return d;
+        }
+
+        function renderCalendar() {
+            const start = mondayStart(calendarDate);
+            const days = Array.from({ length: 5 }, (_, i) => {
+                const d = new Date(start);
+                d.setDate(start.getDate() + i);
+                return d;
+            });
+
+            $("calendarRange").textContent =
+                `${days[0].toLocaleDateString("en-US", { day: "numeric", month: "short" })} – ${days[4].toLocaleDateString("en-US", { day: "numeric", month: "short" })}`;
+
+            $("calendarMonth").textContent = days[0].toLocaleDateString("en-US", { month: "long", year: "numeric" });
+
+            const all = appointments();
+            const today = dateKey(new Date());
+
+            if (calendarMode === "list") {
+                const inWeek = all.filter(a => {
+                    const d = parseDate(a.date);
+                    return d && d >= days[0] && d <= days[4];
+                }).sort((a, b) => String(a.date).localeCompare(String(b.date)));
+
+                $("calendarContent").innerHTML = inWeek.length
+                    ? `<div>${inWeek.map((a, i) => `
+                        <div class="doc-request">
+                            <div class="doc-request-top"><strong>${safe(getPatientName(a))}</strong><small>${safe(formatDate(a.date))} · ${safe(a.time || "")}</small></div>
+                            <p>${safe(a.visitType || a.reason || "Appointment")} · ${statusBadge(a.status)}</p>
+                            <button class="doc-outline-btn" type="button" data-calendar-detail="${i}">View details</button>
+                        </div>`).join("")}</div>`
+                    : `<div class="doc-empty">No appointments this week.</div>`;
+
+                $("calendarContent").querySelectorAll("[data-calendar-detail]").forEach(button => {
+                    button.addEventListener("click", () => showAppointmentDetails(inWeek[Number(button.dataset.calendarDetail)]));
+                });
+                return;
+            }
+
+            const visibleDays = calendarMode === "day"
+                ? [new Date(calendarDate)]
+                : days;
+
+            const hours = Array.from({ length: 8 }, (_, i) => i + 9);
+            let html = `<div class="doc-calendar-grid" style="grid-template-columns:36px repeat(${visibleDays.length},minmax(75px,1fr))">`;
+            html += `<div></div>`;
+
+            visibleDays.forEach(day => {
+                const key = dateKey(day);
+                html += `<div class="doc-calendar-day ${key === today ? "today" : ""}">${day.toLocaleDateString("en-US", { weekday: "short" })} ${day.getDate()}</div>`;
+            });
+
+            hours.forEach(hour => {
+                html += `<div class="doc-time">${hour > 12 ? hour - 12 : hour} ${hour >= 12 ? "PM" : "AM"}</div>`;
+
+                visibleDays.forEach(day => {
+                    const key = dateKey(day);
+                    const match = all.find(a => {
+                        if (!a.date || dateKey(a.date) !== key) return false;
+                        const time = String(a.time || "");
+                        const parsed = parseInt(time.match(/\d{1,2}/)?.[0] || "0");
+                        const isPM = /pm/i.test(time);
+                        const normalized = isPM && parsed < 12 ? parsed + 12 : (!isPM && parsed === 12 ? 0 : parsed);
+                        return normalized === hour;
+                    });
+
+                    let content = "";
+                    if (match) {
+                        const status = keyStatus(match.status);
+                        content = `<div class="doc-event ${status}" data-event-id="${safe(match.id ?? "")}">
+                            <strong>${safe(getPatientName(match))}</strong>
+                            <span>${safe(match.visitType || match.reason || status)}</span>
+                        </div>`;
+                    } else {
+                        const s = schedule();
+                        const dayName = day.toLocaleDateString("en-US", { weekday: "long" });
+                        if (!(s.days || []).includes(dayName)) {
+                            content = "";
+                        }
+                    }
+
+                    html += `<div class="doc-calendar-cell">${content}</div>`;
+                });
+            });
+
+            html += `</div>`;
+            $("calendarContent").innerHTML = html;
+
+            $("calendarContent").querySelectorAll("[data-event-id]").forEach(el => {
+                el.addEventListener("click", () => {
+                    const item = all.find(a => String(a.id ?? "") === el.dataset.eventId);
+                    if (item) showAppointmentDetails(item);
+                });
+            });
+        }
+
+        function renderDashboard() {
+            renderHeader();
+            renderStats();
+            renderAlert();
+            renderPending();
+            renderWorkingSummary();
+            renderCalendar();
+        }
+
+        function appointmentTable(items) {
+            if (!items.length) return `<div class="doc-empty">No appointments found.</div>`;
+
+            return `
+                <div class="doc-table-wrap">
+                    <table class="doc-table">
+                        <thead><tr>
+                            <th>Patient</th><th>Date</th><th>Time</th><th>Visit type</th><th>Status</th><th>Action</th>
+                        </tr></thead>
+                        <tbody>
+                            ${items.map(item => `
+                                <tr>
+                                    <td><div class="doc-person"><span class="doc-person-avatar">${safe(initials(getPatientName(item)))}</span>${safe(getPatientName(item))}</div></td>
+                                    <td>${safe(formatDate(item.date))}</td>
+                                    <td>${safe(item.time || "—")}</td>
+                                    <td>${safe(item.visitType || "—")}</td>
+                                    <td>${statusBadge(item.status)}</td>
+                                    <td><button class="doc-outline-btn" type="button" data-appointment-id="${safe(item.id ?? "")}">View</button></td>
+                                </tr>`).join("")}
+                        </tbody>
+                    </table>
+                </div>`;
+        }
+
+        function renderAppointments() {
+            const search = ($("appointmentSearch").value || "").toLowerCase();
+            const filter = $("appointmentFilter").value;
+
+            const items = appointments().filter(a => {
+                const content = [getPatientName(a), a.date, a.time, a.reason, a.visitType].join(" ").toLowerCase();
+                return content.includes(search) && (filter === "all" || keyStatus(a.status) === filter);
+            });
+
+            $("appointmentsContent").innerHTML = appointmentTable(items);
+            $("appointmentsContent").querySelectorAll("[data-appointment-id]").forEach(button => {
+                button.addEventListener("click", () => {
+                    const item = items.find(a => String(a.id ?? "") === button.dataset.appointmentId);
+                    showAppointmentDetails(item);
+                });
+            });
+        }
+
+        function renderPatients() {
+            const search = ($("patientSearch").value || "").toLowerCase();
+            const list = getPatients().filter(p =>
+                [p.name, p.phone, p.email].join(" ").toLowerCase().includes(search)
+            );
+
+            if (!list.length) {
+                $("patientsContent").innerHTML = `<div class="doc-empty">No patient records found yet.</div>`;
+                return;
+            }
+
+            $("patientsContent").innerHTML = `
+                <div class="doc-table-wrap">
+                    <table class="doc-table">
+                        <thead><tr><th>Patient</th><th>Phone</th><th>Email</th><th>Appointments</th><th>Last appointment</th><th>Action</th></tr></thead>
+                        <tbody>
+                            ${list.map((p, i) => `
+                                <tr>
+                                    <td><div class="doc-person"><span class="doc-person-avatar">${safe(initials(p.name))}</span>${safe(p.name)}</div></td>
+                                    <td>${safe(p.phone)}</td><td>${safe(p.email)}</td>
+                                    <td>${p.total}</td><td>${safe(formatDate(p.lastDate))}</td>
+                                    <td><button class="doc-outline-btn" type="button" data-patient-index="${i}">View profile</button></td>
+                                </tr>`).join("")}
+                        </tbody>
+                    </table>
+                </div>`;
+
+            $("patientsContent").querySelectorAll("[data-patient-index]").forEach(button => {
+                button.addEventListener("click", () => showPatientDetails(list[Number(button.dataset.patientIndex)]));
+            });
+        }
+
+        function showAppointmentDetails(item) {
+            if (!item) return;
+
+            $("detailsTitle").textContent = "Appointment details";
+            $("detailsBody").innerHTML = `
+                <div class="doc-settings-grid">
+                    <div><label class="doc-form-label">Patient</label><p>${safe(getPatientName(item))}</p></div>
+                    <div><label class="doc-form-label">Status</label><p>${statusBadge(item.status)}</p></div>
+                    <div><label class="doc-form-label">Date</label><p>${safe(formatDate(item.date))}</p></div>
+                    <div><label class="doc-form-label">Time</label><p>${safe(item.time || "—")}</p></div>
+                    <div><label class="doc-form-label">Visit type</label><p>${safe(item.visitType || "—")}</p></div>
+                    <div><label class="doc-form-label">Specialization</label><p>${safe(item.specialization || "—")}</p></div>
+                    <div><label class="doc-form-label">Phone</label><p>${safe(getPhone(item))}</p></div>
+                    <div><label class="doc-form-label">Email</label><p>${safe(getEmail(item))}</p></div>
+                    <div style="grid-column:1/-1"><label class="doc-form-label">Reason</label><p>${safe(item.reason || "Not provided")}</p></div>
+                </div>`;
+
+            $("detailsModal").classList.add("show");
+        }
+
+        function showPatientDetails(patient) {
+            if (!patient) return;
+
+            const info = patientInfo();
+
+            $("detailsTitle").textContent = "Patient profile";
+            $("detailsBody").innerHTML = `
+                <div class="doc-settings-grid">
+                    <div><label class="doc-form-label">Patient name</label><p>${safe(patient.name)}</p></div>
+                    <div><label class="doc-form-label">Phone</label><p>${safe(patient.phone)}</p></div>
+                    <div><label class="doc-form-label">Email</label><p>${safe(patient.email)}</p></div>
+                    <div><label class="doc-form-label">Appointments</label><p>${patient.total}</p></div>
+                    <div><label class="doc-form-label">Last appointment</label><p>${safe(formatDate(patient.lastDate))}</p></div>
+                    <div><label class="doc-form-label">Blood type</label><p>${safe(info.bloodType || "Not provided")}</p></div>
+                    <div><label class="doc-form-label">Age</label><p>${safe(info.age || "Not provided")}</p></div>
+                </div>
+                <p class="doc-muted mt-3">Information displayed here is based on the data currently available in this browser.</p>`;
+
+            $("detailsModal").classList.add("show");
+        }
+
+        function updateStatus(item, status) {
+            const all = appointments();
+            const index = all.findIndex((a, i) => {
+                if (item.id !== undefined && item.id !== null) return String(a.id) === String(item.id);
+                return a === item || (getPatientName(a) === getPatientName(item) && a.date === item.date && a.time === item.time);
+            });
+
+            if (index < 0) {
+                toast("Appointment not found.");
+                return;
+            }
+
+            all[index].status = status;
+            localStorage.setItem(APPOINTMENTS_KEY, JSON.stringify(all));
+
+            renderDashboard();
+            renderAppointments();
+            renderPatients();
+
+            toast(status === "Confirmed" ? "Appointment confirmed." :
+                status === "Cancelled" ? "Appointment rejected." : "Appointment updated.");
+        }
+
+        function renderPrescriptions() {
+            const all = prescriptions();
+
+            if (!all.length) {
+                $("prescriptionsContent").innerHTML = `<div class="doc-empty">No prescriptions created yet.</div>`;
+                return;
+            }
+
+            $("prescriptionsContent").innerHTML = `
+                <div class="doc-table-wrap">
+                    <table class="doc-table">
+                        <thead><tr><th>Patient</th><th>Medication</th><th>Dosage</th><th>Date</th><th>Action</th></tr></thead>
+                        <tbody>
+                            ${all.slice().reverse().map((p, i) => `
+                                <tr>
+                                    <td>${safe(p.patientName)}</td>
+                                    <td>${safe(p.medication)}</td>
+                                    <td>${safe(p.dosage)}</td>
+                                    <td>${safe(p.date)}</td>
+                                    <td><button class="doc-outline-btn" type="button" data-prescription="${all.length - 1 - i}">View</button></td>
+                                </tr>`).join("")}
+                        </tbody>
+                    </table>
+                </div>`;
+
+            $("prescriptionsContent").querySelectorAll("[data-prescription]").forEach(button => {
+                button.addEventListener("click", () => {
+                    const p = all[Number(button.dataset.prescription)];
+                    $("detailsTitle").textContent = "Prescription details";
+                    $("detailsBody").innerHTML = `
+                        <p><strong>Patient:</strong> ${safe(p.patientName)}</p>
+                        <p><strong>Medication:</strong> ${safe(p.medication)}</p>
+                        <p><strong>Dosage:</strong> ${safe(p.dosage)}</p>
+                        <p><strong>Instructions:</strong> ${safe(p.instructions || "—")}</p>
+                        <p><strong>Date:</strong> ${safe(p.date)}</p>
+                        <button class="doc-outline-btn" onclick="window.print()">Print prescription</button>`;
+                    $("detailsModal").classList.add("show");
+                });
+            });
+        }
+
+        function openPrescriptionModal() {
+            const patients = getPatients();
+            const select = $("prescriptionPatient");
+
+            select.innerHTML = patients.length
+                ? patients.map(p => `<option value="${safe(p.id)}">${safe(p.name)}</option>`).join("")
+                : `<option value="">No patients available yet</option>`;
+
+            $("prescriptionModal").classList.add("show");
+        }
+
+        function closeDocModal(id) {
+            $(id).classList.remove("show");
+        }
+
+        function loadSchedule() {
+            const s = schedule();
+
+            $("workingStart").value = s.start || "09:00";
+            $("workingEnd").value = s.end || "18:00";
+            $("vacationStart").value = s.vacationStart || "";
+            $("vacationEnd").value = s.vacationEnd || "";
+
+            document.querySelectorAll('input[name="workDay"]').forEach(input => {
+                input.checked = (s.days || []).includes(input.value);
+            });
+
+            $("workingSaved").innerHTML = `
+                <div class="doc-vacation" style="background:#e5f3ef;color:#276a60">
+                    Saved schedule: ${safe(s.start)} – ${safe(s.end)}
+                </div>`;
+        }
+
+        function loadSettings() {
+            const s = read(SETTINGS_KEY, {
+                name: "Dr. Sara Mansour",
+                specialty: "Cardiology",
+                branch: "Downtown branch",
+                email: ""
+            });
+
+            $("doctorName").value = s.name || "";
+            $("doctorSpecialty").value = s.specialty || "";
+            $("doctorBranch").value = s.branch || "";
+            $("doctorEmail").value = s.email || "";
+        }
+
+        function showDocNotifications() {
+            const pending = appointments().filter(a => keyStatus(a.status) === "pending").length;
+            toast(pending ? `You have ${pending} pending booking request(s).` : "You have no new notifications.");
+        }
+
+        // Navigation
+        document.querySelectorAll(".doc-nav [data-page]").forEach(button => {
+            button.addEventListener("click", () => showDocPage(button.dataset.page));
+        });
+
+        // Appointment search and filters
+        $("appointmentSearch").addEventListener("input", renderAppointments);
+        $("appointmentFilter").addEventListener("change", renderAppointments);
+        $("patientSearch").addEventListener("input", renderPatients);
+
+        // Calendar controls
+        document.querySelectorAll("[data-calendar-view]").forEach(button => {
+            button.addEventListener("click", () => {
+                calendarMode = button.dataset.calendarView;
+                document.querySelectorAll("[data-calendar-view]").forEach(x => x.classList.remove("active"));
+                button.classList.add("active");
+                renderCalendar();
+            });
+        });
+
+        $("prevWeek").addEventListener("click", () => {
+            calendarDate.setDate(calendarDate.getDate() - 7);
+            renderCalendar();
+        });
+
+        $("nextWeek").addEventListener("click", () => {
+            calendarDate.setDate(calendarDate.getDate() + 7);
+            renderCalendar();
+        });
+
+        $("todayWeek").addEventListener("click", () => {
+            calendarDate = new Date();
+            renderCalendar();
+        });
+
+        // Save schedule
+        $("workingForm").addEventListener("submit", event => {
+            event.preventDefault();
+
+            const start = $("workingStart").value;
+            const end = $("workingEnd").value;
+            const days = Array.from(document.querySelectorAll('input[name="workDay"]:checked'))
+                .map(x => x.value);
+
+            const vacationStart = $("vacationStart").value;
+            const vacationEnd = $("vacationEnd").value;
+
+            if (!start || !end || start >= end) {
+                toast("Please enter valid working hours.");
+                return;
+            }
+
+            if (!days.length) {
+                toast("Select at least one working day.");
+                return;
+            }
+
+            if ((vacationStart && !vacationEnd) || (!vacationStart && vacationEnd) ||
+                (vacationStart && vacationEnd && vacationStart > vacationEnd)) {
+                toast("Please check the vacation dates.");
+                return;
+            }
+
+            localStorage.setItem(SCHEDULE_KEY, JSON.stringify({
+                start, end, days, vacationStart, vacationEnd
+            }));
+
+            renderWorkingSummary();
+            loadSchedule();
+            toast("Working hours saved successfully.");
+        });
+
+        // Save prescription
+        $("prescriptionForm").addEventListener("submit", event => {
+            event.preventDefault();
+
+            const patientId = $("prescriptionPatient").value;
+            const patient = getPatients().find(p => p.id === patientId);
+
+            if (!patient) {
+                toast("Create a patient appointment first.");
+                return;
+            }
+
+            const all = prescriptions();
+
+            all.push({
+                id: Date.now(),
+                patientName: patient.name,
+                medication: $("prescriptionMedication").value.trim(),
+                dosage: $("prescriptionDosage").value.trim(),
+                instructions: $("prescriptionInstructions").value.trim(),
+                date: dateKey(new Date())
+            });
+
+            localStorage.setItem(PRESCRIPTIONS_KEY, JSON.stringify(all));
+
+            $("prescriptionForm").reset();
+            closeDocModal("prescriptionModal");
+            renderDashboard();
+            renderPrescriptions();
+            toast("Prescription saved successfully.");
+        });
+
+        // Save doctor settings
+        $("doctorSettingsForm").addEventListener("submit", event => {
+            event.preventDefault();
+
+            const settings = {
+                name: $("doctorName").value.trim(),
+                specialty: $("doctorSpecialty").value.trim(),
+                branch: $("doctorBranch").value.trim(),
+                email: $("doctorEmail").value.trim()
+            };
+
+            localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+
+            const profileName = document.querySelector(".doc-sidebar-profile strong");
+            const profileSpecialty = document.querySelector(".doc-sidebar-profile small");
+
+            profileName.textContent = settings.name;
+            profileSpecialty.textContent = settings.specialty;
+
+            renderHeader();
+            toast("Doctor settings saved.");
+        });
+
+        // Close modals by clicking outside
+        document.querySelectorAll(".doc-modal").forEach(modal => {
+            modal.addEventListener("click", event => {
+                if (event.target === modal) modal.classList.remove("show");
+            });
+        });
+
+        // First load
+        renderHeader();
+        renderDashboard();
+        renderAppointments();
+        renderPatients();
+        renderPrescriptions();
+        loadSchedule();
+        loadSettings();
+    })();
+</script>
