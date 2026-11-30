@@ -1,0 +1,432 @@
+/* =========================================================================
+   MediCare dashboard styles (Doctor now, Admin later).
+   Colours, spacing and fonts come from the MediCare UI design file.
+   Every class starts with "mc-" so nothing here clashes with Bootstrap
+   or with other teammates' styles.
+   ========================================================================= */
+
+:root {
+    --mc-navy: #0F1E2A;          /* sidebar, headings, dark banner */
+    --mc-navy-active: #16303D;   /* active sidebar item */
+    --mc-navy-line: #2B4A55;     /* lines and avatar on dark backgrounds */
+    --mc-sidebar-text: #C4D0D8;
+    --mc-teal: #0B6E6E;          /* primary actions */
+    --mc-teal-dark: #084F4F;
+    --mc-mint: #8FD3CF;
+    --mc-bg: #F5F7F8;            /* page background */
+    --mc-surface: #FFFFFF;       /* cards */
+    --mc-border: #E3E8EC;
+    --mc-border-soft: #EEF2F4;
+    --mc-input-border: #CBD5DC;
+    --mc-muted: #4A5A68;
+    --mc-amber: #B45309;
+    --mc-amber-bg: #FDF1E3;
+    --mc-amber-text: #7A3B06;
+    --mc-teal-bg: #E3F1F0;
+    --mc-blue-bg: #E8EEFB;
+    --mc-blue-text: #1E3A8A;
+
+    --mc-font: Inter, system-ui, sans-serif;
+    --mc-font-display: "Plus Jakarta Sans", Inter, sans-serif;
+}
+
+/* ---------- Shell: sidebar + main ---------- */
+
+.mc-body {
+    margin: 0;
+    background: var(--mc-bg);
+    color: var(--mc-navy);
+    font-family: var(--mc-font);
+}
+
+.mc-body a { color: var(--mc-teal); text-decoration: none; }
+.mc-body a:hover { color: var(--mc-teal-dark); }
+
+.mc-shell {
+    display: flex;
+    min-height: 100vh;
+}
+
+.mc-sidebar {
+    flex: 0 0 260px;
+    background: var(--mc-navy);
+    color: var(--mc-sidebar-text);
+    padding: 24px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+}
+
+.mc-body .mc-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #FFFFFF;
+    padding: 0 10px 22px;
+}
+
+.mc-brand-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--mc-teal);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.mc-brand-name {
+    font-family: var(--mc-font-display);
+    font-weight: 800;
+    font-size: 18px;
+}
+
+.mc-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.mc-body .mc-nav-link {
+    padding: 12px;
+    border-radius: 10px;
+    color: var(--mc-sidebar-text);
+    font-size: 14px;
+}
+
+.mc-body .mc-nav-link:hover { color: #FFFFFF; background: rgba(255, 255, 255, 0.04); }
+
+.mc-body .mc-nav-link.active {
+    background: var(--mc-navy-active);
+    color: #FFFFFF;
+    font-weight: 600;
+}
+
+.mc-sidebar-profile {
+    margin-top: auto;
+    padding: 14px 12px;
+    border-top: 1px solid var(--mc-navy-line);
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.mc-avatar {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--mc-navy-line);
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 13px;
+}
+
+.mc-profile-text { display: flex; flex-direction: column; }
+.mc-profile-name { color: #FFFFFF; font-size: 14px; font-weight: 600; }
+.mc-profile-role { font-size: 12px; }
+
+.mc-main {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 28px 32px 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+/* ---------- Shared bits ---------- */
+
+.mc-muted { color: var(--mc-muted); }
+
+.mc-card {
+    background: var(--mc-surface);
+    border: 1px solid var(--mc-border);
+    border-radius: 16px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.mc-card h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.mc-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.mc-body .mc-link { font-size: 13px; font-weight: 600; padding: 8px 0; }
+
+/* Buttons */
+.mc-btn,
+.mc-btn-sm,
+.mc-btn-block {
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    border: 0;
+}
+
+.mc-body .mc-btn {
+    padding: 12px 18px;
+    border-radius: 12px;
+    font-size: 14px;
+}
+
+.mc-btn-sm {
+    font-size: 13px;
+    padding: 10px 14px;
+    border-radius: 8px;
+}
+
+.mc-btn-block {
+    flex: 1 1 0;
+    min-height: 40px;
+    font-size: 13px;
+    border-radius: 8px;
+}
+
+.mc-body .mc-btn-primary { background: var(--mc-teal); color: #FFFFFF; }
+.mc-body .mc-btn-primary:hover { background: var(--mc-teal-dark); color: #FFFFFF; }
+.mc-btn-outline { background: #FFFFFF; color: var(--mc-navy); border: 1px solid var(--mc-input-border); }
+.mc-btn-outline:hover { background: var(--mc-bg); }
+.mc-btn-mint { background: var(--mc-mint); color: var(--mc-navy); }
+.mc-btn-ghost { background: transparent; color: #FFFFFF; border: 1px solid var(--mc-navy-line); }
+
+.mc-btn:focus-visible,
+.mc-btn-sm:focus-visible,
+.mc-btn-block:focus-visible,
+.mc-icon-btn:focus-visible,
+.mc-segmented button:focus-visible,
+.mc-nav-link:focus-visible {
+    outline: 2px solid var(--mc-teal);
+    outline-offset: 2px;
+}
+
+/* ---------- Page header ---------- */
+
+.mc-page-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.mc-page-title { display: flex; flex-direction: column; gap: 4px; }
+
+.mc-page-title h1 {
+    margin: 0;
+    font-family: var(--mc-font-display);
+    font-size: 28px;
+    font-weight: 800;
+}
+
+.mc-page-title .mc-muted { font-size: 14px; }
+
+.mc-header-actions { display: flex; gap: 10px; align-items: center; }
+
+.mc-icon-btn {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    border: 1px solid var(--mc-input-border);
+    background: #FFFFFF;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.mc-badge-dot {
+    position: absolute;
+    top: 8px;
+    right: 9px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--mc-amber);
+    border: 2px solid #FFFFFF;
+}
+
+/* ---------- New booking banner ---------- */
+
+.mc-alert {
+    background: var(--mc-navy);
+    color: #FFFFFF;
+    border-radius: 14px;
+    padding: 14px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.mc-alert-text { display: flex; gap: 10px; align-items: center; font-size: 14px; }
+.mc-alert-dot { width: 8px; height: 8px; flex-shrink: 0; border-radius: 50%; background: var(--mc-mint); }
+.mc-alert-actions { display: flex; gap: 8px; }
+
+/* ---------- KPI cards ---------- */
+
+.mc-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+}
+
+.mc-stat {
+    background: var(--mc-surface);
+    border: 1px solid var(--mc-border);
+    border-radius: 14px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.mc-stat-label { font-size: 13px; color: var(--mc-muted); font-weight: 500; }
+.mc-stat-value { font-size: 30px; font-family: var(--mc-font-display); font-weight: 800; line-height: 1.2; }
+.mc-stat-note { font-size: 12px; color: var(--mc-muted); }
+
+/* ---------- Calendar + side column ---------- */
+
+.mc-dashboard-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    align-items: flex-start;
+}
+
+.mc-calendar-card { flex: 999 1 520px; min-width: 0; gap: 14px; }
+.mc-side-column { flex: 1 1 300px; display: flex; flex-direction: column; gap: 16px; }
+
+.mc-segmented {
+    display: flex;
+    background: var(--mc-bg);
+    border-radius: 10px;
+    padding: 4px;
+    gap: 4px;
+}
+
+.mc-segmented button {
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 14px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--mc-muted);
+    cursor: pointer;
+}
+
+.mc-segmented button[aria-selected="true"] { background: #FFFFFF; color: var(--mc-navy); }
+
+.mc-week-scroll { overflow-x: auto; }
+
+.mc-week {
+    min-width: 560px;
+    display: grid;
+    grid-template-columns: 56px repeat(5, minmax(0, 1fr));
+    grid-template-rows: 32px repeat(8, 52px);
+    font-size: 12px;
+}
+
+.mc-week-day {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    color: var(--mc-muted);
+    border-bottom: 1px solid var(--mc-border);
+}
+
+.mc-week-day.today { color: var(--mc-teal); }
+
+.mc-week-hour {
+    color: var(--mc-muted);
+    padding-top: 4px;
+    border-top: 1px solid #F0F3F5;
+}
+
+.mc-event {
+    margin: 3px;
+    border-radius: 8px;
+    padding: 6px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    overflow: hidden;
+}
+
+.mc-event strong { font-size: 12px; }
+.mc-event span { font-size: 11px; }
+
+.mc-event-confirmed { background: var(--mc-teal-bg); color: var(--mc-teal-dark); }
+.mc-event-video { background: var(--mc-blue-bg); color: var(--mc-blue-text); }
+.mc-event-pending { background: var(--mc-amber-bg); color: var(--mc-amber-text); }
+
+/* ---------- Pending requests ---------- */
+
+.mc-request {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid var(--mc-border-soft);
+    border-radius: 12px;
+}
+
+.mc-request-head { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; }
+.mc-request-when { font-size: 12px; color: var(--mc-muted); white-space: nowrap; }
+.mc-request-reason { font-size: 13px; color: var(--mc-muted); }
+.mc-request-actions { display: flex; gap: 8px; }
+
+/* ---------- Working hours ---------- */
+
+.mc-hours { gap: 10px; font-size: 14px; }
+.mc-hours-row { display: flex; justify-content: space-between; }
+
+.mc-vacation {
+    background: var(--mc-amber-bg);
+    color: var(--mc-amber-text);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+/* ---------- Small screens: sidebar becomes a top bar ---------- */
+
+@media (max-width: 860px) {
+    .mc-shell { flex-direction: column; }
+
+    .mc-sidebar {
+        position: static;
+        height: auto;
+        flex: none;
+        padding: 16px;
+    }
+
+    .mc-body .mc-brand { padding: 0 4px 12px; }
+    .mc-nav { flex-direction: row; overflow-x: auto; }
+    .mc-body .mc-nav-link { white-space: nowrap; }
+    .mc-sidebar-profile { display: none; }
+    .mc-main { padding: 20px 16px 32px; }
+}

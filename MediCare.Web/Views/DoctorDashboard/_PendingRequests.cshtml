@@ -1,0 +1,26 @@
+@{
+    // Static sample requests. T21 loads them from the appointments service; Confirm/Reject get wired up there too.
+    var pending = new[]
+    {
+        (Name: "Mona Ibrahim", When: "Thu 10 · 10:30 AM", Reason: "Chest tightness after exercise"),
+        (Name: "Khaled Wahba", When: "Sat 12 · 11:00 AM", Reason: "Blood pressure follow-up"),
+        (Name: "Dina Sherif",  When: "Sun 13 · 4:30 PM",  Reason: "Second opinion on echo results")
+    };
+}
+<section class="mc-card">
+    <h2>Pending requests</h2>
+    @foreach (var request in pending)
+    {
+        <div class="mc-request">
+            <div class="mc-request-head">
+                <strong>@request.Name</strong>
+                <span class="mc-request-when">@request.When</span>
+            </div>
+            <span class="mc-request-reason">@request.Reason</span>
+            <div class="mc-request-actions">
+                <button type="button" class="mc-btn-block mc-btn-primary">Confirm</button>
+                <button type="button" class="mc-btn-block mc-btn-outline">Reject</button>
+            </div>
+        </div>
+    }
+</section>
