@@ -6,12 +6,17 @@ using MediCare.Services.Implementations;
 using MediCare.Services.Interfaces;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using MediCare.Data.Repositories;
+using MediCare.Data.Repositories.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // ---------- Data ----------
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+// Repositories (T10): one UnitOfWork per request, sharing the request's DbContext.
+builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
 // ---------- Identity ----------
 builder.Services

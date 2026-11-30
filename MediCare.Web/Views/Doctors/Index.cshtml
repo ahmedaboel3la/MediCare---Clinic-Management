@@ -1,0 +1,90 @@
+@model MediCare.Web.Models.Doctors.DoctorsIndexViewModel
+@{
+    ViewData["Title"] = "Find a doctor";
+    var f = Model.Filters;
+}
+
+<h1 class="h3 mb-3">Find a doctor</h1>
+
+@* GET form: the filters stay in the URL, so results can be bookmarked and shared. *@
+<form asp-action="Index" method="get" class="row g-2 align-items-end mb-4">
+    <div class="col-md-3">
+        <label for="SearchTerm" class="form-label">Search</label>
+        <input id="SearchTerm" name="SearchTerm" value="@f.SearchTerm" class="form-control" placeholder="Name, specialty or city" />
+    </div>
+    <div class="col-md-2">
+        <label for="SpecializationId" class="form-label">Specialization</label>
+        <select id="SpecializationId" name="SpecializationId" asp-items="Model.Specializations" class="form-select">
+            <option value="">All</option>
+        </select>
+    </div>
+    <div class="col-md-2">
+        <label for="BranchId" class="form-label">Branch</label>
+        <select id="BranchId" name="BranchId" asp-items="Model.Branches" class="form-select">
+            <option value="">All</option>
+        </select>
+    </div>
+    <div class="col-md-2">
+        <label for="MaxFee" class="form-label">Max fee</label>
+        <input id="MaxFee" name="MaxFee" type="number" min="0" step="50" value="@f.MaxFee" class="form-control" />
+    </div>
+    <div class="col-md-2">
+        <label for="MinYearsOfExperience" class="form-label">Min. experience</label>
+        <input id="MinYearsOfExperience" name="MinYearsOfExperience" type="number" min="0" max="70" value="@f.MinYearsOfExperience" class="form-control" />
+    </div>
+    <div class="col-md-1 d-grid">
+        <button type="submit" class="btn btn-primary">Search</button>
+    </div>
+</form>
+
+@if (Model.Doctors.Count == 0)
+{
+    <div class="alert alert-light border">No doctors match your search.</div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-3 g-3">
+        @foreach (var d in Model.Doctors)
+        {
+            <div class="col">
+                <div class="card h-100">
+                    @if (!string.IsNullOrEmpty(d.ProfileImagePath))
+                    {
+                        <img src="@d.ProfileImagePath" class="card-img-top object-fit-cover" style="height:180px" alt="Photo of @d.FullName" />
+                    }
+                    <div class="card-body">
+                        <h2 class="h5 card-title mb-1">@d.FullName</h2>
+                        <p class="text-muted mb-2">@d.SpecializationName · @d.BranchName, @d.BranchCity</p>
+                        <p class="mb-1">@d.YearsOfExperience years of experience</p>
+                        <p class="fw-semibold mb-0">@d.ConsultationFee.ToString("0.##") EGP</p>
+                    </div>
+                    <div class="card-footer bg-transparent">
+                        <a asp-action="Details" asp-route-id="@d.Id" class="btn btn-outline-primary btn-sm">View profile</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@* Paging keeps every current filter and only changes PageNumber. *@
+<nav class="d-flex justify-content-between mt-4" aria-label="Pages">
+    @if (Model.HasPreviousPage)
+    {
+        <a class="btn btn-outline-secondary" asp-action="Index"
+           asp-route-SearchTerm="@f.SearchTerm" asp-route-SpecializationId="@f.SpecializationId"
+           asp-route-BranchId="@f.BranchId" asp-route-MaxFee="@f.MaxFee"
+           asp-route-MinYearsOfExperience="@f.MinYearsOfExperience"
+           asp-route-PageNumber="@(f.PageNumber - 1)">&larr; Previous</a>
+    }
+    else { <span></span> }
+
+    @if (Model.HasNextPage)
+    {
+        <a class="btn btn-outline-secondary" asp-action="Index"
+           asp-route-SearchTerm="@f.SearchTerm" asp-route-SpecializationId="@f.SpecializationId"
+           asp-route-BranchId="@f.BranchId" asp-route-MaxFee="@f.MaxFee"
+           asp-route-MinYearsOfExperience="@f.MinYearsOfExperience"
+           asp-route-PageNumber="@(f.PageNumber + 1)">Next &rarr;</a>
+    }
+</nav>

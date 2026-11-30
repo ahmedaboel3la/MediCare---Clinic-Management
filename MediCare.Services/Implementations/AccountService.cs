@@ -1,7 +1,7 @@
-using MediCare.Data.DbContexts;
 using MediCare.Data.Models;
 using MediCare.Data.Models.Entities;
 using MediCare.Data.Models.Enums;
+using MediCare.Data.Repositories.Interfaces;
 using MediCare.Services.DTOs.Account;
 using MediCare.Services.DTOs.Doctor;
 using MediCare.Services.DTOs.Patient;
@@ -11,7 +11,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MediCare.Services.Implementations;
 
-public class AccountService(ApplicationDbContext db, UserManager<ApplicationUser> userManager) : IAccountService
+public class AccountService(IUnitOfWork unitOfWork, UserManager<ApplicationUser> userManager) : IAccountService
 {
     public async Task<RegistrationResult> RegisterPatientAsync(RegisterUserDto user, CreatePatientDto patient)
     {
@@ -19,7 +19,7 @@ public class AccountService(ApplicationDbContext db, UserManager<ApplicationUser
             return RegistrationResult.Fail(nameof(patient.DateOfBirth), "Enter a valid date of birth.");
 
         return await CreateUserWithProfileAsync(user, Roles.Patient, newUser =>
-            db.Patients.Add(new Patient
+            unitOfWork.Patients.AddAsync(new Patient
             {
                 UserId = newUser.Id,
                 DateOfBirth = patient.DateOfBirth.Date,
@@ -33,20 +33,20 @@ public class AccountService(ApplicationDbContext db, UserManager<ApplicationUser
 
     public async Task<RegistrationResult> RegisterDoctorAsync(RegisterUserDto user, CreateDoctorDto doctor, string? profileImagePath)
     {
-        if (!await db.Specializations.AnyAsync(s => s.Id == doctor.SpecializationId && s.IsActive))
+        if (!await unitOfWork.Repository<Specialization>().AnyAsync(s => s.Id == doctor.SpecializationId && s.IsActive))
             return RegistrationResult.Fail(nameof(doctor.SpecializationId), "Choose a specialization from the list.");
 
-        if (!await db.Branches.AnyAsync(b => b.Id == doctor.BranchId))
+        if (!await unitOfWork.Repository<Branch>().AnyAsync(b => b.Id == doctor.BranchId))
             return RegistrationResult.Fail(nameof(doctor.BranchId), "Choose a branch from the list.");
 
         var license = doctor.LicenseNumber.Trim();
-        if (await db.Doctors.AnyAsync(d => d.LicenseNumber == license))
+        if (await unitOfWork.Doctors.IsLicenseNumberTakenAsync(license))
             return RegistrationResult.Fail(nameof(doctor.LicenseNumber), "This license number is already registered.");
 
         return await CreateUserWithProfileAsync(user, Roles.Doctor, newUser =>
         {
             newUser.ProfileImagePath = profileImagePath;
-            db.Doctors.Add(new Doctor
+            return unitOfWork.Doctors.AddAsync(new Doctor
             {
                 UserId = newUser.Id,
                 SpecializationId = doctor.SpecializationId,
@@ -68,7 +68,8 @@ public class AccountService(ApplicationDbContext db, UserManager<ApplicationUser
             return AccountAccess.Deactivated;
 
         // Only doctors have an approval step; patients and admins have no Doctor row.
-        var approval = await db.Doctors
+        var approval = await unitOfWork.Doctors.Query()
+            .AsNoTracking()
             .Where(d => d.UserId == user.Id)
             .Select(d => (ApprovalStatus?)d.ApprovalStatus)
             .FirstOrDefaultAsync();
@@ -83,12 +84,14 @@ public class AccountService(ApplicationDbContext db, UserManager<ApplicationUser
 
     public async Task<RegistrationLookupsDto> GetRegistrationLookupsAsync() => new()
     {
-        Specializations = await db.Specializations
+        Specializations = await unitOfWork.Repository<Specialization>().Query()
+            .AsNoTracking()
             .Where(s => s.IsActive)
             .OrderBy(s => s.Name)
             .Select(s => new LookupItemDto(s.Id, s.Name))
             .ToListAsync(),
-        Branches = await db.Branches
+        Branches = await unitOfWork.Repository<Branch>().Query()
+            .AsNoTracking()
             .OrderBy(b => b.Name)
             .Select(b => new LookupItemDto(b.Id, b.Name + " - " + b.City))
             .ToListAsync()
@@ -96,10 +99,10 @@ public class AccountService(ApplicationDbContext db, UserManager<ApplicationUser
 
     /// <summary>
     /// User + role + profile row are saved together: if any step fails, nothing is kept.
-    /// UserManager uses the same scoped DbContext, so the transaction covers all of it.
+    /// UserManager and the UnitOfWork share the request's DbContext, so one transaction covers all of it.
     /// </summary>
     private async Task<RegistrationResult> CreateUserWithProfileAsync(
-        RegisterUserDto dto, string role, Action<ApplicationUser> addProfile)
+        RegisterUserDto dto, string role, Func<ApplicationUser, Task> addProfile)
     {
         var user = new ApplicationUser
         {
@@ -110,19 +113,24 @@ public class AccountService(ApplicationDbContext db, UserManager<ApplicationUser
             IsActive = true
         };
 
-        await using var transaction = await db.Database.BeginTransactionAsync();
+        await unitOfWork.BeginTransactionAsync();
 
         var created = await userManager.CreateAsync(user, dto.Password);
         if (!created.Succeeded)
+        {
+            await unitOfWork.RollbackTransactionAsync();
             return FromIdentityErrors(created);
+        }
 
         var addedToRole = await userManager.AddToRoleAsync(user, role);
         if (!addedToRole.Succeeded)
+        {
+            await unitOfWork.RollbackTransactionAsync();
             return FromIdentityErrors(addedToRole);
+        }
 
-        addProfile(user);
-        await db.SaveChangesAsync();
-        await transaction.CommitAsync();
+        await addProfile(user);
+        await unitOfWork.CommitTransactionAsync();   // saves the profile, then commits
 
         return RegistrationResult.Success(user);
     }
