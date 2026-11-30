@@ -15,11 +15,17 @@
 
             <div class="mb-3">
                 <label asp-for="SpecializationId" class="form-label"></label>
-                @* TODO(T11): fill from SpecializationService *@
-                <select asp-for="SpecializationId" class="form-select">
+                <select asp-for="SpecializationId" asp-items="Model.Specializations" class="form-select">
                     <option value="">-- Select specialization --</option>
                 </select>
                 <span asp-validation-for="SpecializationId" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="BranchId" class="form-label"></label>
+                <select asp-for="BranchId" asp-items="Model.Branches" class="form-select">
+                    <option value="">-- Select branch --</option>
+                </select>
+                <span asp-validation-for="BranchId" class="text-danger"></span>
             </div>
             <div class="mb-3">
                 <label asp-for="LicenseNumber" class="form-label"></label>
@@ -30,6 +36,16 @@
                 <label asp-for="ConsultationFee" class="form-label"></label>
                 <input asp-for="ConsultationFee" class="form-control" min="0" step="0.01" />
                 <span asp-validation-for="ConsultationFee" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="YearsOfExperience" class="form-label"></label>
+                <input asp-for="YearsOfExperience" class="form-control" min="0" max="70" />
+                <span asp-validation-for="YearsOfExperience" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Bio" class="form-label"></label>
+                <textarea asp-for="Bio" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Bio" class="text-danger"></span>
             </div>
             <div class="mb-3">
                 <label asp-for="Photo" class="form-label"></label>

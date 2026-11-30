@@ -485,3 +485,7 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+/MediCare.Web/appsettings.json
+
+# Uploaded files (doctor photos etc.)
+/MediCare.Web/wwwroot/uploads/

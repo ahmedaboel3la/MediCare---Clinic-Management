@@ -1,13 +1,16 @@
-using MediCare.Data.Context;
-using MediCare.Data.Entities;
+using MediCare.Data.DbContexts;
 using MediCare.Data.Identity;
+using MediCare.Data.Models;
+using MediCare.Services.Identity;
+using MediCare.Services.Implementations;
+using MediCare.Services.Interfaces;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // ---------- Data ----------
-builder.Services.AddDbContext<MediCareDbContext>(options =>
+builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 // ---------- Identity ----------
@@ -25,10 +28,11 @@ builder.Services
         options.Lockout.MaxFailedAccessAttempts = 5;
         options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
 
-        // Only Active accounts may sign in (see ApprovedUserConfirmation).
+        // Sign-in asks IUserConfirmation whether the account may log in
+        // (inactive users and unapproved doctors may not).
         options.SignIn.RequireConfirmedAccount = true;
     })
-    .AddEntityFrameworkStores<MediCareDbContext>()
+    .AddEntityFrameworkStores<ApplicationDbContext>()
     .AddDefaultTokenProviders();
 
 builder.Services.AddScoped<IUserConfirmation<ApplicationUser>, ApprovedUserConfirmation>();
@@ -42,6 +46,9 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.ExpireTimeSpan = TimeSpan.FromDays(7);
 });
 
+// ---------- Services ----------
+builder.Services.AddScoped<IAccountService, AccountService>();
+
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
@@ -52,7 +59,7 @@ using (var scope = app.Services.CreateScope())
     if (app.Environment.IsDevelopment())
     {
         // Keeps every teammate's local DB on the latest migration.
-        await scope.ServiceProvider.GetRequiredService<MediCareDbContext>().Database.MigrateAsync();
+        await scope.ServiceProvider.GetRequiredService<ApplicationDbContext>().Database.MigrateAsync();
     }
 
     await IdentitySeeder.SeedRolesAsync(scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>());

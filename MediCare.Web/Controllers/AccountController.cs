@@ -1,21 +1,30 @@
-using MediCare.Data.Entities;
-using MediCare.Data.Enums;
-using MediCare.Data.Identity;
+using MediCare.Data.Models;
+using MediCare.Data.Models.Enums;
+using MediCare.Services.DTOs.Account;
+using MediCare.Services.DTOs.Doctor;
+using MediCare.Services.DTOs.Patient;
+using MediCare.Services.Interfaces;
 using MediCare.Web.Models.Account;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace MediCare.Web.Controllers;
 
 public class AccountController(
+    IAccountService accountService,
     UserManager<ApplicationUser> userManager,
     SignInManager<ApplicationUser> signInManager,
+    IWebHostEnvironment environment,
     IActionDescriptorCollectionProvider actionDescriptors,
     ILogger<AccountController> logger) : Controller
 {
+    private static readonly string[] AllowedPhotoExtensions = [".jpg", ".jpeg", ".png", ".webp"];
+    private const long MaxPhotoBytes = 2 * 1024 * 1024; // 2 MB
+
     // ---------- Login ----------
 
     [HttpGet, AllowAnonymous]
@@ -52,14 +61,18 @@ public class AccountController(
 
         if (result.IsNotAllowed)
         {
-            // ApprovedUserConfirmation blocks everyone who is not Active.
-            ModelState.AddModelError(string.Empty, user.Status == AccountStatus.Rejected
-                ? "Your registration was rejected. Please contact the clinic."
-                : "Your account is waiting for admin approval.");
+            // Password was correct, but ApprovedUserConfirmation refused the sign-in.
+            var message = await accountService.GetAccessAsync(user) switch
+            {
+                AccountAccess.PendingApproval => "Your account is waiting for admin approval.",
+                AccountAccess.Rejected => "Your registration was rejected. Please contact the clinic.",
+                _ => "This account has been deactivated. Please contact the clinic."
+            };
+            ModelState.AddModelError(string.Empty, message);
         }
         else if (result.IsLockedOut)
         {
-            ModelState.AddModelError(string.Empty, "This account is locked. Try again later or contact the clinic.");
+            ModelState.AddModelError(string.Empty, "Too many failed attempts. Try again in 15 minutes.");
         }
         else
         {
@@ -80,36 +93,65 @@ public class AccountController(
         if (!ModelState.IsValid)
             return View(model);
 
-        var user = NewUser(model, AccountStatus.Active);
-        if (!await CreateUserInRoleAsync(user, model.Password, AppRoles.Patient))
+        var result = await accountService.RegisterPatientAsync(ToUserDto(model), new CreatePatientDto
+        {
+            DateOfBirth = model.DateOfBirth!.Value,
+            Gender = model.Gender!.Value
+        });
+
+        if (!result.Succeeded)
+        {
+            AddErrors(result);
             return View(model);
+        }
 
-        // TODO(T06/T11): create the Patient profile row (DateOfBirth, medical history, ...)
-        // through PatientService once the Patient entity exists.
-
-        await signInManager.SignInAsync(user, isPersistent: false);
-        return RedirectToRoleHome([AppRoles.Patient]);
+        logger.LogInformation("Registered patient {UserId}.", result.User!.Id);
+        await signInManager.SignInAsync(result.User!, isPersistent: false);
+        return RedirectToRoleHome([Roles.Patient]);
     }
 
     // ---------- Register: Doctor ----------
 
     [HttpGet, AllowAnonymous]
-    public IActionResult RegisterDoctor() => View(new RegisterDoctorViewModel());
+    public async Task<IActionResult> RegisterDoctor()
+    {
+        var model = new RegisterDoctorViewModel();
+        await FillLookupsAsync(model);
+        return View(model);
+    }
 
     [HttpPost, AllowAnonymous, ValidateAntiForgeryToken]
     public async Task<IActionResult> RegisterDoctor(RegisterDoctorViewModel model)
     {
+        ValidatePhoto(model.Photo);
         if (!ModelState.IsValid)
+        {
+            await FillLookupsAsync(model);
             return View(model);
+        }
 
-        // Doctors are not signed in: they stay Pending until an admin approves them.
-        var user = NewUser(model, AccountStatus.Pending);
-        if (!await CreateUserInRoleAsync(user, model.Password, AppRoles.Doctor))
+        var photoPath = await SavePhotoAsync(model.Photo);
+
+        var result = await accountService.RegisterDoctorAsync(ToUserDto(model), new CreateDoctorDto
+        {
+            SpecializationId = model.SpecializationId!.Value,
+            BranchId = model.BranchId!.Value,
+            LicenseNumber = model.LicenseNumber,
+            ConsultationFee = model.ConsultationFee!.Value,
+            YearsOfExperience = model.YearsOfExperience,
+            Bio = model.Bio
+        }, photoPath);
+
+        if (!result.Succeeded)
+        {
+            DeletePhoto(photoPath);
+            AddErrors(result);
+            await FillLookupsAsync(model);
             return View(model);
+        }
 
-        // TODO(T06/T11): create the Doctor profile row (SpecializationId, LicenseNumber,
-        // ConsultationFee, photo upload) through DoctorService once the Doctor entity exists.
-
+        // Not signed in: the doctor waits for admin approval (T27).
+        logger.LogInformation("Registered doctor {UserId} (pending approval).", result.User!.Id);
         TempData["StatusMessage"] = "Registration received. You can sign in after an admin approves your account.";
         return RedirectToAction(nameof(Login));
     }
@@ -128,41 +170,66 @@ public class AccountController(
 
     // ---------- Helpers ----------
 
-    private static ApplicationUser NewUser(RegisterViewModelBase model, AccountStatus status) => new()
+    private static RegisterUserDto ToUserDto(RegisterViewModelBase model) => new()
     {
-        UserName = model.Email,
+        FullName = model.FullName,
         Email = model.Email,
         PhoneNumber = model.PhoneNumber,
-        FullName = model.FullName.Trim(),
-        Status = status
+        Password = model.Password
     };
 
-    /// <summary>Creates the user and adds the role; deletes the user if the role step fails.</summary>
-    private async Task<bool> CreateUserInRoleAsync(ApplicationUser user, string password, string role)
-    {
-        var created = await userManager.CreateAsync(user, password);
-        if (!created.Succeeded)
-        {
-            AddErrors(created);
-            return false;
-        }
-
-        var addedToRole = await userManager.AddToRoleAsync(user, role);
-        if (!addedToRole.Succeeded)
-        {
-            await userManager.DeleteAsync(user);
-            AddErrors(addedToRole);
-            return false;
-        }
-
-        logger.LogInformation("Registered user {UserId} as {Role}.", user.Id, role);
-        return true;
-    }
-
-    private void AddErrors(IdentityResult result)
+    private void AddErrors(RegistrationResult result)
     {
         foreach (var error in result.Errors)
-            ModelState.AddModelError(string.Empty, error.Description);
+            ModelState.AddModelError(error.Field ?? string.Empty, error.Message);
+    }
+
+    private async Task FillLookupsAsync(RegisterDoctorViewModel model)
+    {
+        var lookups = await accountService.GetRegistrationLookupsAsync();
+        model.Specializations = lookups.Specializations.Select(s => new SelectListItem(s.Name, s.Id.ToString()));
+        model.Branches = lookups.Branches.Select(b => new SelectListItem(b.Name, b.Id.ToString()));
+    }
+
+    // Photos are stored under wwwroot/uploads/doctors for now; T24/T29 move files to Blob Storage.
+    private void ValidatePhoto(IFormFile? photo)
+    {
+        if (photo is null || photo.Length == 0)
+            return;
+
+        if (!AllowedPhotoExtensions.Contains(Path.GetExtension(photo.FileName).ToLowerInvariant()))
+            ModelState.AddModelError(nameof(RegisterDoctorViewModel.Photo), "Photo must be JPG, PNG or WEBP.");
+        else if (photo.Length > MaxPhotoBytes)
+            ModelState.AddModelError(nameof(RegisterDoctorViewModel.Photo), "Photo must be 2 MB or smaller.");
+    }
+
+    // WebRootPath is null when the wwwroot folder doesn't exist yet.
+    private string WebRoot => environment.WebRootPath ?? Path.Combine(environment.ContentRootPath, "wwwroot");
+
+    private async Task<string?> SavePhotoAsync(IFormFile? photo)
+    {
+        if (photo is null || photo.Length == 0)
+            return null;
+
+        var folder = Path.Combine(WebRoot, "uploads", "doctors");
+        Directory.CreateDirectory(folder);
+
+        // Random file name: never trust the uploaded name.
+        var fileName = $"{Guid.NewGuid():N}{Path.GetExtension(photo.FileName).ToLowerInvariant()}";
+        await using (var stream = System.IO.File.Create(Path.Combine(folder, fileName)))
+            await photo.CopyToAsync(stream);
+
+        return $"/uploads/doctors/{fileName}";
+    }
+
+    private void DeletePhoto(string? webPath)
+    {
+        if (webPath is null)
+            return;
+
+        var fullPath = Path.Combine(WebRoot, webPath.TrimStart('/').Replace('/', Path.DirectorySeparatorChar));
+        if (System.IO.File.Exists(fullPath))
+            System.IO.File.Delete(fullPath);
     }
 
     private IActionResult? RedirectToLocal(string? returnUrl)
@@ -170,14 +237,14 @@ public class AccountController(
 
     private IActionResult RedirectToRoleHome(IEnumerable<string>? roles = null)
     {
-        roles ??= AppRoles.All.Where(User.IsInRole);
+        roles ??= new[] { Roles.Admin, Roles.Doctor, Roles.Patient }.Where(User.IsInRole);
 
-        var target = roles.Contains(AppRoles.Admin) ? "Admin"
-            : roles.Contains(AppRoles.Doctor) ? "DoctorDashboard"
-            : roles.Contains(AppRoles.Patient) ? "Patient"
+        var target = roles.Contains(Roles.Admin) ? "Admin"
+            : roles.Contains(Roles.Doctor) ? "DoctorDashboard"
+            : roles.Contains(Roles.Patient) ? "Patient"
             : "Home";
 
-        // The role dashboards arrive later (T19/T21/T31); until a controller with an
+        // The role dashboards arrive later (T19/T21/T31); until a MediCare controller with an
         // Index action is merged, that role lands on Home instead of a 404.
         if (!HasIndexAction(target))
             target = "Home";
@@ -188,5 +255,7 @@ public class AccountController(
     private bool HasIndexAction(string controller) =>
         actionDescriptors.ActionDescriptors.Items
             .OfType<ControllerActionDescriptor>()
-            .Any(a => a.ControllerName == controller && a.ActionName == "Index");
+            .Any(a => a.ControllerName == controller
+                      && a.ActionName == "Index"
+                      && a.ControllerTypeInfo.Namespace == typeof(AccountController).Namespace);
 }

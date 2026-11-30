@@ -1,0 +1,1308 @@
+﻿@{
+    Layout = null;
+    ViewData["Title"] = "Clinic overview";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MediCare Admin - Clinic overview</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+            :root {
+                --sidebar: #102b38;
+                --sidebar-active: #193b49;
+                --primary: #087b78;
+                --primary-light: #a8d5d1;
+                --background: #f4f6f9;
+                --card: #ffffff;
+                --text: #18252d;
+                --muted: #71808a;
+                --border: #e8edf0;
+                --orange: #d97706;
+                --shadow: 0 2px 8px rgba(20, 40, 50, .035);
+            }
+
+            * {
+                box-sizing: border-box;
+            }
+
+            html {
+                scroll-behavior: smooth;
+                scroll-padding-top: 25px;
+            }
+
+            body {
+                margin: 0;
+                background: var(--background);
+                color: var(--text);
+                font-family: 'Inter', sans-serif;
+                font-size: 13px;
+            }
+
+            button {
+                font-family: inherit;
+                cursor: pointer;
+            }
+
+            .admin-sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                bottom: 0;
+                width: 171px;
+                background: var(--sidebar);
+                color: #fff;
+                padding: 17px 10px;
+                z-index: 100;
+            }
+
+            .brand {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                padding: 0 9px;
+                margin-bottom: 29px;
+                color: white;
+                font-size: 13px;
+                font-weight: 800;
+                white-space: nowrap;
+            }
+
+            .brand-icon {
+                width: 24px;
+                height: 24px;
+                border-radius: 8px;
+                background: #0d8983;
+                display: grid;
+                place-items: center;
+                font-size: 18px;
+            }
+
+            .brand small {
+                font-size: 9px;
+                font-weight: 600;
+                margin-left: -5px;
+            }
+
+            .side-nav {
+                display: flex;
+                flex-direction: column;
+                gap: 5px;
+            }
+
+                .side-nav a {
+                    display: flex;
+                    align-items: center;
+                    min-height: 32px;
+                    padding: 0 10px;
+                    border-radius: 8px;
+                    text-decoration: none;
+                    color: #c5d0d5;
+                    font-size: 11px;
+                    font-weight: 500;
+                    transition: .2s;
+                }
+
+                    .side-nav a:hover,
+                    .side-nav a.active {
+                        background: var(--sidebar-active);
+                        color: white;
+                    }
+
+            .admin-main {
+                margin-left: 171px;
+                padding: 20px 23px 28px;
+                max-width: 1600px;
+            }
+
+            .top-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-start;
+                gap: 15px;
+                margin-bottom: 13px;
+            }
+
+            .page-title {
+                font-size: 21px;
+                font-weight: 800;
+                margin: 0 0 3px;
+                letter-spacing: -.7px;
+            }
+
+            .page-subtitle {
+                color: var(--muted);
+                font-size: 11px;
+            }
+
+            .header-actions {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+
+            .btn {
+                border: 1px solid var(--border);
+                border-radius: 8px;
+                background: var(--card);
+                color: var(--text);
+                padding: 8px 12px;
+                font-size: 10px;
+                font-weight: 700;
+                transition: .2s;
+            }
+
+                .btn:hover {
+                    transform: translateY(-1px);
+                    box-shadow: var(--shadow);
+                }
+
+            .btn-primary {
+                background: var(--primary);
+                color: white;
+                border-color: var(--primary);
+            }
+
+            .stats-grid {
+                display: grid;
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap: 11px;
+                margin-bottom: 13px;
+            }
+
+            .stat-card {
+                background: var(--card);
+                border: 1px solid var(--border);
+                border-radius: 11px;
+                padding: 12px 13px;
+                min-height: 75px;
+                box-shadow: var(--shadow);
+            }
+
+            .stat-label {
+                color: var(--muted);
+                font-size: 10px;
+                margin-bottom: 5px;
+            }
+
+            .stat-value {
+                font-size: 20px;
+                font-weight: 800;
+                letter-spacing: -.5px;
+                line-height: 1.2;
+            }
+
+            .stat-change {
+                color: var(--primary);
+                font-size: 9px;
+                font-weight: 600;
+                margin-top: 4px;
+            }
+
+            .dashboard-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 11px;
+                margin-bottom: 11px;
+            }
+
+            .panel {
+                background: var(--card);
+                border: 1px solid var(--border);
+                border-radius: 12px;
+                padding: 13px;
+                box-shadow: var(--shadow);
+                min-width: 0;
+            }
+
+            .panel-heading {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+                margin-bottom: 12px;
+            }
+
+                .panel-heading h2 {
+                    font-size: 11px;
+                    font-weight: 800;
+                    margin: 0;
+                }
+
+            .panel-note {
+                color: var(--muted);
+                font-size: 9px;
+            }
+
+            .chart-wrap {
+                position: relative;
+                width: 100%;
+                height: 155px;
+            }
+
+            .specialization-list {
+                display: flex;
+                flex-direction: column;
+                gap: 11px;
+                padding-top: 1px;
+            }
+
+            .specialization-item {
+                display: flex;
+                flex-direction: column;
+                gap: 5px;
+            }
+
+            .specialization-info {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 10px;
+                font-size: 9px;
+            }
+
+                .specialization-info strong {
+                    font-weight: 700;
+                }
+
+                .specialization-info span {
+                    color: var(--muted);
+                    white-space: nowrap;
+                }
+
+            .progress-track {
+                width: 100%;
+                height: 6px;
+                background: #edf0f3;
+                border-radius: 10px;
+                overflow: hidden;
+            }
+
+            .progress-fill {
+                height: 100%;
+                background: var(--primary);
+                border-radius: 10px;
+            }
+
+            .revenue-footer {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 5px;
+                margin-top: 7px;
+            }
+
+                .revenue-footer div {
+                    color: var(--muted);
+                    font-size: 9px;
+                    white-space: nowrap;
+                }
+
+            .demographics-chart {
+                height: 130px;
+            }
+
+            .gender-legend {
+                display: flex;
+                gap: 14px;
+                align-items: center;
+                margin-top: 5px;
+                font-size: 9px;
+                color: var(--muted);
+            }
+
+            .legend-dot {
+                width: 7px;
+                height: 7px;
+                border-radius: 2px;
+                display: inline-block;
+                margin-right: 4px;
+            }
+
+            .approvals-panel {
+                margin-top: 12px;
+            }
+
+            .pending-badge {
+                background: #fff4e5;
+                color: #a45d0a;
+                padding: 4px 8px;
+                border-radius: 20px;
+                font-size: 9px;
+                font-weight: 700;
+            }
+
+            .table-scroll {
+                width: 100%;
+                overflow-x: auto;
+            }
+
+            .approval-table {
+                width: 100%;
+                border-collapse: collapse;
+                min-width: 620px;
+            }
+
+                .approval-table th {
+                    text-align: left;
+                    color: var(--muted);
+                    font-size: 9px;
+                    font-weight: 600;
+                    padding: 9px 6px;
+                    border-bottom: 1px solid var(--border);
+                }
+
+                .approval-table td {
+                    padding: 10px 6px;
+                    font-size: 9px;
+                    border-bottom: 1px solid var(--border);
+                    white-space: nowrap;
+                }
+
+                .approval-table tbody tr:last-child td {
+                    border-bottom: none;
+                }
+
+            .doctor-name {
+                font-weight: 700;
+            }
+
+            .table-actions {
+                display: flex;
+                gap: 5px;
+            }
+
+            .small-btn {
+                padding: 6px 10px;
+                border-radius: 6px;
+                border: 1px solid var(--border);
+                background: var(--card);
+                color: var(--text);
+                font-size: 9px;
+                font-weight: 700;
+            }
+
+                .small-btn.approve {
+                    background: var(--primary);
+                    color: white;
+                    border-color: var(--primary);
+                }
+
+                .small-btn:hover {
+                    opacity: .85;
+                }
+
+            .empty-state {
+                text-align: center;
+                color: var(--muted);
+                padding: 22px !important;
+            }
+
+            /* Modal */
+            .modal-overlay {
+                position: fixed;
+                inset: 0;
+                background: rgba(9, 25, 34, .48);
+                display: none;
+                align-items: center;
+                justify-content: center;
+                padding: 15px;
+                z-index: 500;
+            }
+
+                .modal-overlay.show {
+                    display: flex;
+                }
+
+            .modal-box {
+                width: 100%;
+                max-width: 390px;
+                background: var(--card);
+                color: var(--text);
+                border-radius: 13px;
+                padding: 20px;
+                box-shadow: 0 15px 45px rgba(0,0,0,.2);
+            }
+
+            .modal-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 15px;
+            }
+
+                .modal-header h3 {
+                    margin: 0;
+                    font-size: 15px;
+                }
+
+            .modal-close {
+                border: 0;
+                background: transparent;
+                color: var(--muted);
+                font-size: 22px;
+            }
+
+            .detail-row {
+                padding: 9px 0;
+                border-bottom: 1px solid var(--border);
+                display: flex;
+                justify-content: space-between;
+                gap: 10px;
+                font-size: 11px;
+            }
+
+                .detail-row span:first-child {
+                    color: var(--muted);
+                }
+
+            .settings-option {
+                padding: 10px 0;
+                border-bottom: 1px solid var(--border);
+                font-size: 11px;
+            }
+
+                .settings-option label {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                }
+
+            /* Page-based admin navigation (same behavior as Doctor dashboard) */
+            .admin-page {
+                display: none;
+            }
+
+                .admin-page.active {
+                    display: block;
+                    animation: adminPageIn .22s ease;
+                }
+
+            .single-panel {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .overview-welcome p {
+                color: var(--muted);
+                margin: 0;
+                line-height: 1.7;
+            }
+
+            @@keyframes adminPageIn {
+                from {
+                    opacity: .65;
+                    transform: translateY(4px);
+                }
+
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            /* Dark mode */
+            body.dark-mode {
+                --background: #101c24;
+                --card: #1b2b35;
+                --text: #edf4f5;
+                --muted: #a0b0b9;
+                --border: #30434d;
+                --primary-light: #75bdb7;
+                --shadow: none;
+            }
+
+                body.dark-mode .progress-track {
+                    background: #344750;
+                }
+
+                body.dark-mode .pending-badge {
+                    background: #49351d;
+                    color: #ffd18c;
+                }
+
+            /* Print */
+            @@media print {
+                .admin-sidebar,
+                .header-actions,
+                .table-actions,
+                .modal-overlay {
+                    display: none !important;
+                }
+
+                .admin-main {
+                    margin: 0;
+                    padding: 10px;
+                    max-width: none;
+                }
+
+                body {
+                    background: white !important;
+                    color: #18252d !important;
+                }
+
+                .panel, .stat-card {
+                    break-inside: avoid;
+                    box-shadow: none;
+                }
+            }
+
+            @@media (max-width: 900px) {
+                .admin-sidebar {
+                    width: 145px;
+                }
+
+                .admin-main {
+                    margin-left: 145px;
+                    padding: 17px;
+                }
+
+                .stats-grid {
+                    grid-template-columns: repeat(2, 1fr);
+                }
+            }
+
+            @@media (max-width: 650px) {
+                .admin-sidebar {
+                    position: relative;
+                    width: 100%;
+                    height: auto;
+                    padding: 12px;
+                }
+
+                .brand {
+                    margin-bottom: 12px;
+                }
+
+                .side-nav {
+                    flex-direction: row;
+                    overflow-x: auto;
+                    padding-bottom: 4px;
+                }
+
+                    .side-nav a {
+                        white-space: nowrap;
+                        padding: 0 11px;
+                    }
+
+                .admin-main {
+                    margin-left: 0;
+                    padding: 15px 12px;
+                }
+
+                .top-header {
+                    flex-direction: column;
+                }
+
+                .header-actions {
+                    flex-wrap: wrap;
+                }
+
+                .dashboard-grid {
+                    grid-template-columns: 1fr;
+                }
+
+                .stats-grid {
+                    gap: 8px;
+                }
+
+                .stat-card {
+                    padding: 10px;
+                }
+
+                .stat-value {
+                    font-size: 18px;
+                }
+            }
+    </style>
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="admin-sidebar">
+        <div class="brand">
+            <span class="brand-icon">+</span>
+            <span>MediCare <small>ADMIN</small></span>
+        </div>
+
+        <nav class="side-nav">
+            <a href="#" class="active" data-page="overview">Overview</a>
+            <a href="#" data-page="doctors">Doctors</a>
+            <a href="#" data-page="patients">Patients</a>
+            <a href="#" data-page="appointments">Appointments</a>
+            <a href="#" data-page="specializations">Specializations</a>
+            <a href="#" data-page="reports">Reports</a>
+            <a href="#" id="settingsNav">Clinic settings</a>
+        </nav>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="admin-main">
+
+        <!-- HEADER -->
+        <header class="top-header" id="overview">
+            <div>
+                <h1 class="page-title" id="adminPageTitle">Clinic overview</h1>
+                <div class="page-subtitle" id="adminPageSubtitle">November 2026 · All branches</div>
+            </div>
+
+            <div class="header-actions">
+                <button class="btn" id="darkModeBtn" type="button">Dark mode</button>
+                <button class="btn" id="exportExcelBtn" type="button">Export Excel</button>
+                <button class="btn btn-primary" id="exportPdfBtn" type="button">Export PDF</button>
+            </div>
+        </header>
+
+
+
+        <section class="admin-page active" id="adminContentPage">
+            <div class="overview-stats" data-admin-section="overview">
+                <section class="stats-grid">
+                    <article class="stat-card">
+                        <div class="stat-label">Appointments this month</div>
+                        <div class="stat-value">1,284</div>
+                        <div class="stat-change">+12% vs October</div>
+                    </article>
+
+                    <article class="stat-card" id="doctors">
+                        <div class="stat-label">Active doctors</div>
+                        <div class="stat-value">42</div>
+                        <div class="stat-change">+3 approved</div>
+                    </article>
+
+                    <article class="stat-card" id="patients">
+                        <div class="stat-label">New patients</div>
+                        <div class="stat-value">316</div>
+                        <div class="stat-change">+8% vs October</div>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-label">Revenue</div>
+                        <div class="stat-value">[AMOUNT]</div>
+                        <div class="stat-change">+9% vs October</div>
+                    </article>
+                </section>
+            </div>
+            <div class="dashboard-grid overview-chart-row">
+                <div class="admin-content-section" data-admin-section="appointments">
+                    <article class="panel">
+                        <div class="panel-heading">
+                            <h2>Monthly appointments</h2>
+                        </div>
+
+                        <div class="chart-wrap">
+                            <canvas id="appointmentsChart"></canvas>
+                        </div>
+                    </article>
+                </div>
+                <div class="admin-content-section" data-admin-section="specializations">
+                    <article class="panel">
+                        <div class="panel-heading">
+                            <h2>Most popular specializations</h2>
+                        </div>
+
+                        <div class="specialization-list">
+                            <div class="specialization-item">
+                                <div class="specialization-info">
+                                    <strong>Cardiology</strong>
+                                    <span>312 visits</span>
+                                </div>
+                                <div class="progress-track">
+                                    <div class="progress-fill" style="width:100%"></div>
+                                </div>
+                            </div>
+
+                            <div class="specialization-item">
+                                <div class="specialization-info">
+                                    <strong>Pediatrics</strong>
+                                    <span>268 visits</span>
+                                </div>
+                                <div class="progress-track">
+                                    <div class="progress-fill" style="width:86%"></div>
+                                </div>
+                            </div>
+
+                            <div class="specialization-item">
+                                <div class="specialization-info">
+                                    <strong>Dermatology</strong>
+                                    <span>221 visits</span>
+                                </div>
+                                <div class="progress-track">
+                                    <div class="progress-fill" style="width:71%"></div>
+                                </div>
+                            </div>
+
+                            <div class="specialization-item">
+                                <div class="specialization-info">
+                                    <strong>Orthopedics</strong>
+                                    <span>174 visits</span>
+                                </div>
+                                <div class="progress-track">
+                                    <div class="progress-fill" style="width:56%"></div>
+                                </div>
+                            </div>
+
+                            <div class="specialization-item">
+                                <div class="specialization-info">
+                                    <strong>Neurology</strong>
+                                    <span>129 visits</span>
+                                </div>
+                                <div class="progress-track">
+                                    <div class="progress-fill" style="width:41%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </div>
+            <div class="dashboard-grid overview-chart-row">
+                <div class="admin-content-section" data-admin-section="patients">
+                    <article class="panel">
+                        <div class="panel-heading">
+                            <h2>Patient demographics</h2>
+                        </div>
+
+                        <div class="chart-wrap demographics-chart">
+                            <canvas id="demographicsChart"></canvas>
+                        </div>
+
+                        <div class="gender-legend">
+                            <span><i class="legend-dot" style="background:#087b78"></i>Female 56%</span>
+                            <span><i class="legend-dot" style="background:#d97706"></i>Male 44%</span>
+                        </div>
+                    </article>
+                </div>
+                <div class="admin-content-section" data-admin-section="reports">
+                    <article class="panel">
+                        <div class="panel-heading">
+                            <h2>Revenue</h2>
+                            <span class="panel-note">Last 6 months</span>
+                        </div>
+
+                        <div class="chart-wrap">
+                            <canvas id="revenueChart"></canvas>
+                        </div>
+
+                        <div class="revenue-footer">
+                            <div>Consultations [AMOUNT]</div>
+                            <div>Follow-ups [AMOUNT]</div>
+                            <div>Video [AMOUNT]</div>
+                        </div>
+                    </article>
+                </div>
+            </div>
+            <div class="admin-content-section" data-admin-section="doctors">
+                <section class="panel approvals-panel">
+                    <div class="panel-heading">
+                        <h2>Doctor registrations awaiting approval</h2>
+                        <span class="pending-badge" id="pendingCount">3 pending</span>
+                    </div>
+
+                    <div class="table-scroll">
+                        <table class="approval-table" id="approvalTable">
+                            <thead>
+                                <tr>
+                                    <th>Doctor</th>
+                                    <th>Specialization</th>
+                                    <th>License no.</th>
+                                    <th>Submitted</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="approvalTableBody">
+                                <tr data-doctor="Dr. Hany Mahmoud">
+                                    <td class="doctor-name">Dr. Hany Mahmoud</td>
+                                    <td>Ophthalmology</td>
+                                    <td>EMS-55210</td>
+                                    <td>2 days ago</td>
+                                    <td>
+                                        <div class="table-actions">
+                                            <button class="small-btn approve" type="button"
+                                                    onclick="approveDoctor(this)">
+                                                Approve
+                                            </button>
+                                            <button class="small-btn" type="button"
+                                                    onclick="reviewDoctor(this)">
+                                                Review
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <tr data-doctor="Dr. Reem Tarek">
+                                    <td class="doctor-name">Dr. Reem Tarek</td>
+                                    <td>Dentistry</td>
+                                    <td>EMS-55347</td>
+                                    <td>3 days ago</td>
+                                    <td>
+                                        <div class="table-actions">
+                                            <button class="small-btn approve" type="button"
+                                                    onclick="approveDoctor(this)">
+                                                Approve
+                                            </button>
+                                            <button class="small-btn" type="button"
+                                                    onclick="reviewDoctor(this)">
+                                                Review
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <tr data-doctor="Dr. Adham Fawzy">
+                                    <td class="doctor-name">Dr. Adham Fawzy</td>
+                                    <td>ENT</td>
+                                    <td>EMS-55402</td>
+                                    <td>5 days ago</td>
+                                    <td>
+                                        <div class="table-actions">
+                                            <button class="small-btn approve" type="button"
+                                                    onclick="approveDoctor(this)">
+                                                Approve
+                                            </button>
+                                            <button class="small-btn" type="button"
+                                                    onclick="reviewDoctor(this)">
+                                                Review
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- REVIEW MODAL -->
+    <div class="modal-overlay" id="reviewModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>Doctor registration</h3>
+                <button class="modal-close" type="button" onclick="closeModal('reviewModal')">&times;</button>
+            </div>
+
+            <div class="detail-row">
+                <span>Doctor</span>
+                <strong id="reviewName">-</strong>
+            </div>
+            <div class="detail-row">
+                <span>Specialization</span>
+                <strong id="reviewSpecialization">-</strong>
+            </div>
+            <div class="detail-row">
+                <span>License number</span>
+                <strong id="reviewLicense">-</strong>
+            </div>
+            <div class="detail-row">
+                <span>Submitted</span>
+                <strong id="reviewSubmitted">-</strong>
+            </div>
+
+            <button class="btn btn-primary" type="button"
+                    style="width:100%; margin-top:16px"
+                    onclick="closeModal('reviewModal')">
+                Close
+            </button>
+        </div>
+    </div>
+
+    <!-- SETTINGS MODAL -->
+    <div class="modal-overlay" id="settingsModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>Clinic settings</h3>
+                <button class="modal-close" type="button" onclick="closeModal('settingsModal')">&times;</button>
+            </div>
+
+            <div class="settings-option">
+                <label>
+                    <span>Enable appointment notifications</span>
+                    <input type="checkbox" checked>
+                </label>
+            </div>
+
+            <div class="settings-option">
+                <label>
+                    <span>Email reports</span>
+                    <input type="checkbox" checked>
+                </label>
+            </div>
+
+            <div class="settings-option">
+                <label>
+                    <span>New doctor registration alerts</span>
+                    <input type="checkbox" checked>
+                </label>
+            </div>
+
+            <button class="btn btn-primary" type="button"
+                    style="width:100%; margin-top:16px"
+                    onclick="saveSettings()">
+                Save settings
+            </button>
+        </div>
+    </div>
+
+    <script>
+            // Page navigation: show one section at a time, like the Doctor dashboard.
+            const adminPageInfo = {
+                overview: { title: 'Clinic overview', subtitle: 'All clinic activity at a glance · November 2026' },
+                doctors: { title: 'Doctors', subtitle: 'Review and approve doctor registrations' },
+                patients: { title: 'Patients', subtitle: 'Patient demographics and clinic insights' },
+                appointments: { title: 'Appointments', subtitle: 'Monthly appointment activity' },
+                specializations: { title: 'Specializations', subtitle: 'Most requested medical specializations' },
+                reports: { title: 'Reports', subtitle: 'Clinic revenue and performance reports' }
+            };
+
+            function showAdminPage(pageName) {
+                if (!adminPageInfo[pageName]) return;
+
+                const overviewSelected = pageName === 'overview';
+
+                document.querySelectorAll('[data-admin-section]').forEach(section => {
+                    const sectionName = section.dataset.adminSection;
+                    section.style.display = (overviewSelected || sectionName === pageName)
+                        ? ''
+                        : 'none';
+                });
+
+                document.querySelectorAll('.side-nav a[data-page]').forEach(link => {
+                    link.classList.toggle('active', link.dataset.page === pageName);
+                });
+
+                document.getElementById('adminPageTitle').textContent = adminPageInfo[pageName].title;
+                document.getElementById('adminPageSubtitle').textContent = adminPageInfo[pageName].subtitle;
+
+                document.querySelectorAll('.overview-chart-row').forEach(row => {
+                    const visiblePanels = Array.from(row.querySelectorAll('[data-admin-section]'))
+                        .filter(section => section.style.display !== 'none');
+                    row.classList.toggle('single-panel', visiblePanels.length === 1);
+                });
+
+                requestAnimationFrame(() => {
+                    document.querySelectorAll('[data-admin-section]:not([style*="display: none"]) canvas').forEach(canvas => {
+                        const chart = Chart.getChart(canvas);
+                        if (chart) chart.resize();
+                    });
+                });
+
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            document.querySelectorAll('.side-nav a[data-page]').forEach(link => {
+                link.addEventListener('click', function (event) {
+                    event.preventDefault();
+                    showAdminPage(this.dataset.page);
+                });
+            });
+
+            // Chart colors
+            const primaryColor = '#087b78';
+            const lightTeal = '#a8d5d1';
+            const mutedColor = '#71808a';
+
+            // Monthly appointments chart
+            new Chart(document.getElementById('appointmentsChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'],
+                    datasets: [{
+                        data: [860, 910, 1040, 880, 1146, 1284],
+                        backgroundColor: [
+                            lightTeal, lightTeal, lightTeal,
+                            lightTeal, lightTeal, primaryColor
+                        ],
+                        borderRadius: 5,
+                        barPercentage: .48,
+                        categoryPercentage: .75
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { enabled: true }
+                    },
+                    layout: {
+                        padding: { top: 18 }
+                    },
+                    scales: {
+                        y: {
+                            display: false,
+                            beginAtZero: true,
+                            grid: { display: false },
+                            border: { display: false }
+                        },
+                        x: {
+                            grid: { display: false },
+                            border: { display: false },
+                            ticks: {
+                                color: mutedColor,
+                                font: { size: 9, family: 'Inter' }
+                            }
+                        }
+                    }
+                },
+                plugins: [{
+                    id: 'barValues',
+                    afterDatasetsDraw(chart) {
+                        const { ctx } = chart;
+                        ctx.save();
+                        ctx.font = '600 9px Inter';
+                        ctx.fillStyle = mutedColor;
+                        ctx.textAlign = 'center';
+
+                        chart.getDatasetMeta(0).data.forEach((bar, index) => {
+                            ctx.fillText(
+                                chart.data.datasets[0].data[index],
+                                bar.x,
+                                bar.y - 7
+                            );
+                        });
+
+                        ctx.restore();
+                    }
+                }]
+            });
+
+            // Revenue chart
+            new Chart(document.getElementById('revenueChart'), {
+                type: 'line',
+                data: {
+                    labels: ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'],
+                    datasets: [{
+                        data: [30, 39, 36, 51, 58, 68],
+                        borderColor: primaryColor,
+                        backgroundColor: 'rgba(8,123,120,.08)',
+                        borderWidth: 2,
+                        fill: false,
+                        tension: .25,
+                        pointRadius: [0, 0, 0, 0, 0, 3],
+                        pointBackgroundColor: primaryColor
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { enabled: true }
+                    },
+                    scales: {
+                        y: {
+                            display: false,
+                            grid: {
+                                color: 'rgba(120,140,150,.10)',
+                                drawBorder: false
+                            },
+                            border: { display: false }
+                        },
+                        x: {
+                            display: false,
+                            grid: { display: false },
+                            border: { display: false }
+                        }
+                    }
+                }
+            });
+
+            // Patient demographics chart
+            new Chart(document.getElementById('demographicsChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['0–17', '18–30', '31–45', '46–60', '60+'],
+                    datasets: [{
+                        data: [18, 24, 29, 19, 10],
+                        backgroundColor: '#d97706',
+                        borderRadius: 5,
+                        barPercentage: .55,
+                        categoryPercentage: .75
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: context => context.raw + '%'
+                            }
+                        }
+                    },
+                    layout: {
+                        padding: { top: 17 }
+                    },
+                    scales: {
+                        y: {
+                            display: false,
+                            beginAtZero: true,
+                            max: 35,
+                            grid: { display: false },
+                            border: { display: false }
+                        },
+                        x: {
+                            grid: { display: false },
+                            border: { display: false },
+                            ticks: {
+                                color: mutedColor,
+                                font: { size: 9, family: 'Inter' }
+                            }
+                        }
+                    }
+                },
+                plugins: [{
+                    id: 'demographicValues',
+                    afterDatasetsDraw(chart) {
+                        const { ctx } = chart;
+                        ctx.save();
+                        ctx.font = '600 9px Inter';
+                        ctx.fillStyle = mutedColor;
+                        ctx.textAlign = 'center';
+
+                        chart.getDatasetMeta(0).data.forEach((bar, index) => {
+                            ctx.fillText(
+                                chart.data.datasets[0].data[index] + '%',
+                                bar.x,
+                                bar.y - 6
+                            );
+                        });
+
+                        ctx.restore();
+                    }
+                }]
+            });
+
+            // Dark mode
+            document.getElementById('darkModeBtn').addEventListener('click', function () {
+                document.body.classList.toggle('dark-mode');
+
+                this.textContent = document.body.classList.contains('dark-mode')
+                    ? 'Light mode'
+                    : 'Dark mode';
+            });
+
+            // Export Excel-compatible CSV
+            document.getElementById('exportExcelBtn').addEventListener('click', function () {
+                const rows = [
+                    ['Doctor', 'Specialization', 'License no.', 'Submitted'],
+                    ['Dr. Hany Mahmoud', 'Ophthalmology', 'EMS-55210', '2 days ago'],
+                    ['Dr. Reem Tarek', 'Dentistry', 'EMS-55347', '3 days ago'],
+                    ['Dr. Adham Fawzy', 'ENT', 'EMS-55402', '5 days ago']
+                ];
+
+                const csv = '\uFEFF' + rows
+                    .map(row => row.map(value => '"' + value.replace(/"/g, '""') + '"').join(','))
+                    .join('\n');
+
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+
+                link.href = url;
+                link.download = 'MediCare-Doctor-Registrations.csv';
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+
+                URL.revokeObjectURL(url);
+            });
+
+            // Export PDF using browser print
+            document.getElementById('exportPdfBtn').addEventListener('click', function () {
+                window.print();
+            });
+
+            // Clinic settings opens its dedicated settings modal.
+            document.getElementById('settingsNav').addEventListener('click', function (event) {
+                event.preventDefault();
+                document.querySelectorAll('.side-nav a').forEach(item => item.classList.remove('active'));
+                this.classList.add('active');
+                openModal('settingsModal');
+            });
+
+            // Approve doctor (UI preview only)
+            function approveDoctor(button) {
+                const row = button.closest('tr');
+                const doctorName = row.dataset.doctor;
+
+                const confirmed = confirm('Approve registration for ' + doctorName + '?');
+
+                if (!confirmed) return;
+
+                row.remove();
+                updatePendingCount();
+            }
+
+            // Review doctor details
+            function reviewDoctor(button) {
+                const row = button.closest('tr');
+                const cells = row.querySelectorAll('td');
+
+                document.getElementById('reviewName').textContent = cells[0].textContent.trim();
+                document.getElementById('reviewSpecialization').textContent = cells[1].textContent.trim();
+                document.getElementById('reviewLicense').textContent = cells[2].textContent.trim();
+                document.getElementById('reviewSubmitted').textContent = cells[3].textContent.trim();
+
+                openModal('reviewModal');
+            }
+
+            // Update pending count
+            function updatePendingCount() {
+                const count = document.querySelectorAll('#approvalTableBody tr').length;
+                const badge = document.getElementById('pendingCount');
+
+                badge.textContent = count + ' pending';
+
+                if (count === 0) {
+                    const body = document.getElementById('approvalTableBody');
+                    body.innerHTML = '<tr><td colspan="5" class="empty-state">No pending registrations</td></tr>';
+                }
+            }
+
+            // Modal controls
+            function openModal(id) {
+                document.getElementById(id).classList.add('show');
+            }
+
+            function closeModal(id) {
+                document.getElementById(id).classList.remove('show');
+                if (id === 'settingsModal') {
+                    document.getElementById('settingsNav').classList.remove('active');
+                    const currentPage = document.querySelector('.admin-page.active');
+                    const currentName = currentPage ? currentPage.dataset.adminPage : 'overview';
+                    const currentLink = document.querySelector('.side-nav a[data-page="' + currentName + '"]');
+                    if (currentLink) currentLink.classList.add('active');
+                }
+            }
+
+            // Close modal when clicking outside
+            document.querySelectorAll('.modal-overlay').forEach(modal => {
+                modal.addEventListener('click', function (event) {
+                    if (event.target === this) {
+                        closeModal(this.id);
+                    }
+                });
+            });
+
+            // Save settings preview
+            function saveSettings() {
+                closeModal('settingsModal');
+                alert('Settings saved for this preview.');
+            }
+    </script>
+
+</body>
+</html>
