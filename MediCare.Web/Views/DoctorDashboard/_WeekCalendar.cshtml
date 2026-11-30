@@ -1,56 +1,60 @@
 @*
-    Static week grid: 5 day columns × 8 hourly rows (9 AM – 4 PM).
-    T17 replaces this whole partial with a FullCalendar widget.
+    T17: doctor schedule drawn by FullCalendar (wwwroot/js/doctor-calendar.js).
+    The toolbar here is our own markup (to match the design); the script wires it to the calendar.
+    Events come from /DoctorDashboard/Events.
 *@
-@{
-    var days = new[] { "Mon 7", "Tue 8", "Wed 9", "Thu 10", "Fri 11" };
-    const int todayIndex = 1; // Tue 8 is highlighted as today
-    var hours = new[] { "9 AM", "10 AM", "11 AM", "12 PM", "1 PM", "2 PM", "3 PM", "4 PM" };
-
-    // Day = 0-based column, Hour = 0-based row, Span = rows covered, Tone = confirmed | video | pending
-    var events = new[]
-    {
-        (Day: 0, Hour: 0, Span: 1, Who: "Ahmed Salah",  What: "Check-up",     Tone: "confirmed"),
-        (Day: 0, Hour: 2, Span: 2, Who: "Hana Fathy",   What: "ECG review",   Tone: "confirmed"),
-        (Day: 1, Hour: 0, Span: 1, Who: "Mostafa Ali",  What: "Follow-up",    Tone: "video"),
-        (Day: 1, Hour: 3, Span: 1, Who: "Rana Gamal",   What: "Consultation", Tone: "confirmed"),
-        (Day: 1, Hour: 5, Span: 2, Who: "Ziad Nabil",   What: "Stress test",  Tone: "confirmed"),
-        (Day: 2, Hour: 1, Span: 1, Who: "Salma Reda",   What: "Video call",   Tone: "video"),
-        (Day: 3, Hour: 1, Span: 1, Who: "Mona Ibrahim", What: "Pending",      Tone: "pending"),
-        (Day: 3, Hour: 4, Span: 1, Who: "Tamer Hosny",  What: "Check-up",     Tone: "confirmed"),
-        (Day: 4, Hour: 0, Span: 2, Who: "Blocked",      What: "Admin time",   Tone: "pending")
-    };
-}
 <section id="calendar" class="mc-card mc-calendar-card">
     <div class="mc-card-head">
-        <h2>This week · 7–11 Dec</h2>
+        <div class="mc-cal-title">
+            <div class="mc-cal-nav">
+                <button type="button" class="mc-cal-arrow" data-cal-action="prev" aria-label="Previous">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+                </button>
+                <button type="button" class="mc-cal-arrow" data-cal-action="next" aria-label="Next">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg>
+                </button>
+            </div>
+            <h2 id="calendarTitle">This week</h2>
+            <button type="button" class="mc-cal-today" data-cal-action="today">Today</button>
+        </div>
         <div class="mc-segmented" role="tablist" aria-label="Calendar view">
-            <button type="button" role="tab" aria-selected="false">Day</button>
-            <button type="button" role="tab" aria-selected="true">Week</button>
-            <button type="button" role="tab" aria-selected="false">List</button>
+            <button type="button" role="tab" aria-selected="false" data-cal-view="timeGridDay">Day</button>
+            <button type="button" role="tab" aria-selected="true" data-cal-view="timeGridWeek">Week</button>
+            <button type="button" role="tab" aria-selected="false" data-cal-view="listWeek">List</button>
         </div>
     </div>
 
-    <div class="mc-week-scroll">
-        <div class="mc-week">
-            <span></span>
-            @for (var d = 0; d < days.Length; d++)
-            {
-                <span class="mc-week-day @(d == todayIndex ? "today" : "")" style="grid-row:1;grid-column:@(d + 2)">@days[d]</span>
-            }
+    <div id="doctorCalendar"
+         class="mc-fullcalendar"
+         data-events-url="@Url.Action("Events", "DoctorDashboard")"
+         data-initial-date="2026-12-08"></div>
 
-            @for (var h = 0; h < hours.Length; h++)
-            {
-                <span class="mc-week-hour" style="grid-column:1;grid-row:@(h + 2)">@hours[h]</span>
-            }
-
-            @foreach (var ev in events)
-            {
-                <div class="mc-event mc-event-@ev.Tone" style="grid-column:@(ev.Day + 2);grid-row:@(ev.Hour + 2) / span @ev.Span">
-                    <strong>@ev.Who</strong>
-                    <span>@ev.What</span>
-                </div>
-            }
-        </div>
+    <div class="mc-cal-legend" aria-hidden="true">
+        <span><i class="mc-dot mc-dot-confirmed"></i>Confirmed</span>
+        <span><i class="mc-dot mc-dot-video"></i>Video / follow-up</span>
+        <span><i class="mc-dot mc-dot-pending"></i>Pending / blocked</span>
     </div>
 </section>
+
+@* Shown when an appointment on the calendar is clicked. Confirm/Reject actions arrive in T21. *@
+<div class="modal fade" id="eventModal" tabindex="-1" aria-labelledby="eventModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content mc-modal">
+            <div class="modal-header">
+                <h2 class="modal-title" id="eventModalTitle">Appointment</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <dl class="mc-details">
+                    <dt>When</dt><dd id="eventModalWhen"></dd>
+                    <dt>Status</dt><dd><span id="eventModalStatus" class="mc-status"></span></dd>
+                    <dt>Type</dt><dd id="eventModalType"></dd>
+                    <dt>Reason</dt><dd id="eventModalNote"></dd>
+                </dl>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="mc-btn-sm mc-btn-outline" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
