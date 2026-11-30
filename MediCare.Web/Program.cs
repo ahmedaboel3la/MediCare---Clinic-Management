@@ -1,6 +1,9 @@
-
 using MediCare.Data.DbContexts;
+using MediCare.Data.Identity;
 using MediCare.Data.Models;
+using MediCare.Services.Identity;
+using MediCare.Services.Implementations;
+using MediCare.Services.Interfaces;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using MediCare.Data.Repositories;
@@ -8,20 +11,64 @@ using MediCare.Data.Repositories.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-builder.Services.AddControllersWithViews();
-
+// ---------- Data ----------
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlServer(
-        builder.Configuration.GetConnectionString("DefaultConnection")
-    ));
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+// Repositories (T10): one UnitOfWork per request, sharing the request's DbContext.
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
-builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
+// ---------- Identity ----------
+builder.Services
+    .AddIdentity<ApplicationUser, IdentityRole>(options =>
+    {
+        options.User.RequireUniqueEmail = true;
+
+        options.Password.RequiredLength = 8;
+        options.Password.RequireDigit = true;
+        options.Password.RequireLowercase = true;
+        options.Password.RequireUppercase = false;
+        options.Password.RequireNonAlphanumeric = false;
+
+        options.Lockout.MaxFailedAccessAttempts = 5;
+        options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+
+        // Sign-in asks IUserConfirmation whether the account may log in
+        // (inactive users and unapproved doctors may not).
+        options.SignIn.RequireConfirmedAccount = true;
+    })
     .AddEntityFrameworkStores<ApplicationDbContext>()
     .AddDefaultTokenProviders();
 
+builder.Services.AddScoped<IUserConfirmation<ApplicationUser>, ApprovedUserConfirmation>();
+
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Account/Login";
+    options.LogoutPath = "/Account/Logout";
+    options.AccessDeniedPath = "/Account/AccessDenied";
+    options.SlidingExpiration = true;
+    options.ExpireTimeSpan = TimeSpan.FromDays(7);
+});
+
+// ---------- Services ----------
+builder.Services.AddScoped<IAccountService, AccountService>();
+
+builder.Services.AddControllersWithViews();
+
 var app = builder.Build();
+
+// ---------- Database + roles ----------
+using (var scope = app.Services.CreateScope())
+{
+    if (app.Environment.IsDevelopment())
+    {
+        // Keeps every teammate's local DB on the latest migration.
+        await scope.ServiceProvider.GetRequiredService<ApplicationDbContext>().Database.MigrateAsync();
+    }
+
+    await IdentitySeeder.SeedRolesAsync(scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>());
+}
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

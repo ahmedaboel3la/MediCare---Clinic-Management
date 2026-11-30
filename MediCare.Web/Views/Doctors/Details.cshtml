@@ -1,0 +1,43 @@
+@model MediCare.Services.DTOs.Doctor.DoctorDetailsDto
+@{
+    ViewData["Title"] = Model.FullName;
+}
+
+<a asp-action="Index" class="d-inline-block mb-3">&larr; Back to doctors</a>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        @if (!string.IsNullOrEmpty(Model.ProfileImagePath))
+        {
+            <img src="@Model.ProfileImagePath" class="img-fluid rounded" alt="Photo of @Model.FullName" />
+        }
+    </div>
+    <div class="col-md-8">
+        <h1 class="h3 mb-1">@Model.FullName</h1>
+        <p class="text-muted">@Model.SpecializationName · @Model.YearsOfExperience years of experience</p>
+
+        @if (!string.IsNullOrEmpty(Model.Bio))
+        {
+            <p>@Model.Bio</p>
+        }
+
+        <dl class="row">
+            <dt class="col-sm-4">Consultation fee</dt>
+            <dd class="col-sm-8">@Model.ConsultationFee.ToString("0.##") EGP</dd>
+
+            <dt class="col-sm-4">Branch</dt>
+            <dd class="col-sm-8">@Model.BranchName, @Model.BranchCity<br />@Model.BranchAddress</dd>
+
+            @if (!string.IsNullOrEmpty(Model.BranchPhone))
+            {
+                <dt class="col-sm-4">Phone</dt>
+                <dd class="col-sm-8">@Model.BranchPhone</dd>
+            }
+
+            <dt class="col-sm-4">License</dt>
+            <dd class="col-sm-8">@Model.LicenseNumber</dd>
+        </dl>
+
+        @* Booking page arrives in T13/T20. *@
+    </div>
+</div>
