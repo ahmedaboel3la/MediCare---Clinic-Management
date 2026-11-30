@@ -1,0 +1,44 @@
+@*
+    T09 – Static Doctor Dashboard layout.
+    All values are sample data from the UI design. T21 replaces them with real data,
+    and T17 replaces the static week grid (_WeekCalendar) with FullCalendar.
+*@
+@{
+    ViewData["Title"] = "Doctor Dashboard";
+}
+
+<div class="mc-page-header">
+    <div class="mc-page-title">
+        <h1>Good morning, Dr. Sara</h1>
+        <span class="mc-muted">Tuesday, 8 December · Downtown branch</span>
+    </div>
+    <div class="mc-header-actions">
+        <button type="button" class="mc-icon-btn" aria-label="Notifications, 3 new">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F1E2A" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 8a6 6 0 1112 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4"></path></svg>
+            <span class="mc-badge-dot"></span>
+        </button>
+        <a class="mc-btn mc-btn-primary" href="#">+ New prescription</a>
+    </div>
+</div>
+
+<div class="mc-alert" role="status">
+    <span class="mc-alert-text">
+        <span class="mc-alert-dot"></span>
+        <span><strong>New booking request</strong> — Mona Ibrahim, Thu 10 Dec at 10:30 AM</span>
+    </span>
+    <span class="mc-alert-actions">
+        <button type="button" class="mc-btn-sm mc-btn-mint">Confirm</button>
+        <button type="button" class="mc-btn-sm mc-btn-ghost">View</button>
+    </span>
+</div>
+
+<partial name="_StatCards" />
+
+<div class="mc-dashboard-grid">
+    <partial name="_WeekCalendar" />
+
+    <aside class="mc-side-column">
+        <partial name="_PendingRequests" />
+        <partial name="_WorkingHours" />
+    </aside>
+</div>

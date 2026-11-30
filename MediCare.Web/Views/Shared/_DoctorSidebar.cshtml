@@ -1,0 +1,34 @@
+@*
+    Doctor sidebar. Only Dashboard has a page so far; the other links are placeholders
+    until their pages exist (Appointments → T17, Prescriptions → T25).
+*@
+@{
+    var currentController = ViewContext.RouteData.Values["controller"] as string;
+    var isDashboard = string.Equals(currentController, "DoctorDashboard", StringComparison.OrdinalIgnoreCase);
+}
+<nav class="mc-sidebar" aria-label="Doctor menu">
+    <a class="mc-brand" asp-controller="Home" asp-action="Index">
+        <span class="mc-brand-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+        </span>
+        <span class="mc-brand-name">MediCare</span>
+    </a>
+
+    <div class="mc-nav">
+        <a class="mc-nav-link @(isDashboard ? "active" : "")" aria-current="@(isDashboard ? "page" : null)"
+           asp-controller="DoctorDashboard" asp-action="Index">Dashboard</a>
+        <a class="mc-nav-link" href="#calendar">Appointments</a>
+        <a class="mc-nav-link" href="#">Patients</a>
+        <a class="mc-nav-link" href="#">Prescriptions</a>
+        <a class="mc-nav-link" href="#hours">Working hours</a>
+        <a class="mc-nav-link" href="#">Settings</a>
+    </div>
+
+    <div class="mc-sidebar-profile">
+        <span class="mc-avatar">SM</span>
+        <div class="mc-profile-text">
+            <span class="mc-profile-name">Dr. Sara Mansour</span>
+            <span class="mc-profile-role">Cardiology</span>
+        </div>
+    </div>
+</nav>
