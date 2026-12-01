@@ -113,6 +113,16 @@ using (var scope = app.Services.CreateScope())
 
     await IdentitySeeder.SeedRolesAsync(
         scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>());
+
+    // Specializations + branches when the tables are empty, and the first Admin from config (SeedAdmin:*).
+    await DataSeeder.SeedReferenceDataAsync(scope.ServiceProvider.GetRequiredService<ApplicationDbContext>());
+    var adminSeed = await DataSeeder.SeedAdminAsync(
+        scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>(),
+        builder.Configuration["SeedAdmin:Email"],
+        builder.Configuration["SeedAdmin:Password"],
+        builder.Configuration["SeedAdmin:FullName"]);
+    if (adminSeed is not null)
+        app.Logger.LogInformation("{Message}", adminSeed);
 }
 
 // Configure HTTP request pipeline
