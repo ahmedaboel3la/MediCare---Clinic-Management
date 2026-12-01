@@ -1,0 +1,141 @@
+/* =========================================================================
+   T05 – Sign-in / register pages. Builds on the tokens in dashboard.css.
+   Form controls (.mc-field, .mc-input ...) live in forms.css.
+   ========================================================================= */
+
+.mc-auth {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* ---------- Brand panel ---------- */
+
+.mc-auth-brand {
+    flex: 0 0 42%;
+    max-width: 560px;
+    background:
+        radial-gradient(circle at 85% 15%, rgba(143, 211, 207, 0.16), transparent 45%),
+        var(--mc-navy);
+    color: var(--mc-sidebar-text);
+    padding: 36px 48px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 32px;
+}
+
+.mc-auth-pitch h2 {
+    font-family: var(--mc-font-display);
+    font-weight: 800;
+    font-size: 40px;
+    line-height: 1.15;
+    color: #FFFFFF;
+    margin: 14px 0 24px;
+}
+
+.mc-auth-eyebrow {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--mc-mint);
+    border: 1px solid rgba(143, 211, 207, 0.35);
+    border-radius: 999px;
+    padding: 6px 12px;
+}
+
+.mc-auth-points { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; font-size: 15px; }
+.mc-auth-points li { display: flex; gap: 10px; align-items: center; }
+.mc-auth-points li::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--mc-mint);
+    flex-shrink: 0;
+}
+
+.mc-auth-foot { font-size: 12px; }
+
+/* ---------- Form side ---------- */
+
+.mc-auth-main {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 56px 24px;
+    background: var(--mc-bg);
+}
+
+.mc-auth-card {
+    width: 100%;
+    max-width: 560px;
+    background: var(--mc-surface);
+    border: 1px solid var(--mc-border);
+    border-radius: 18px;
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.mc-auth-head h1 {
+    font-family: var(--mc-font-display);
+    font-size: 26px;
+    font-weight: 800;
+    margin: 0 0 6px;
+}
+
+.mc-auth-head p { margin: 0; font-size: 14px; }
+.mc-auth-center { text-align: center; justify-content: center; }
+
+.mc-auth-icon {
+    width: 52px;
+    height: 52px;
+    margin: 0 auto 14px;
+    border-radius: 14px;
+    background: var(--mc-amber-bg);
+    color: var(--mc-amber-text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.mc-auth-alt {
+    border-top: 1px solid var(--mc-border);
+    padding-top: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 14px;
+}
+
+.mc-auth-alt-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.mc-auth-alt-links .mc-btn-sm { flex: 1 1 160px; text-align: center; }
+.mc-auth-switch { text-align: center; font-size: 14px; margin: 0; }
+
+.mc-role-switch { align-self: flex-start; }
+.mc-body .mc-role-switch a {
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 18px;
+    border-radius: 8px;
+    color: var(--mc-muted);
+}
+.mc-body .mc-role-switch a[aria-current="page"] { background: #FFFFFF; color: var(--mc-navy); box-shadow: 0 1px 2px rgba(15, 30, 42, 0.08); }
+
+/* ---------- Small screens ---------- */
+
+.mc-auth-mobile-brand { display: none; }
+
+@media (max-width: 900px) {
+    .mc-auth-brand { display: none; }
+    .mc-auth-main { padding: 24px 16px; flex-direction: column; align-items: center; gap: 16px; }
+    .mc-body .mc-auth-mobile-brand { display: flex; color: var(--mc-navy); padding: 0; align-self: flex-start; }
+}
+
+@media (max-width: 560px) {
+    .mc-auth-card { padding: 22px 18px; border-radius: 14px; }
+}
