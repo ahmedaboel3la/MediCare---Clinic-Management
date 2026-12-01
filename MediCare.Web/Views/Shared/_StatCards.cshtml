@@ -1,15 +1,7 @@
-@{
-    // Static sample KPIs (T21 will pass real numbers in a view model).
-    var stats = new[]
-    {
-        (Label: "Today's appointments", Value: "9",  Note: "2 remaining this morning"),
-        (Label: "Pending requests",     Value: "3",  Note: "Awaiting your confirmation"),
-        (Label: "Patients this week",   Value: "31", Note: "6 first-time visits"),
-        (Label: "Prescriptions issued", Value: "18", Note: "This week")
-    };
-}
+@model IReadOnlyList<MediCare.Web.Models.DoctorDashboard.StatCard>
+@* KPI cards. Used by the doctor dashboard (T21) and the admin overview (T31). *@
 <div class="mc-stats">
-    @foreach (var stat in stats)
+    @foreach (var stat in Model)
     {
         <div class="mc-stat">
             <span class="mc-stat-label">@stat.Label</span>

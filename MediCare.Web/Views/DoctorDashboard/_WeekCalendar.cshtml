@@ -1,7 +1,8 @@
+@model MediCare.Web.Models.DoctorDashboard.CalendarSettings
 @*
-    T17: doctor schedule drawn by FullCalendar (wwwroot/js/doctor-calendar.js).
-    The toolbar here is our own markup (to match the design); the script wires it to the calendar.
-    Events come from /DoctorDashboard/Events.
+    T17/T21: the doctor's schedule drawn by FullCalendar (wwwroot/js/doctor-calendar.js).
+    Events come from /DoctorDashboard/Events; clicking one loads /DoctorDashboard/Appointment/{id}.
+    Working hours (business hours) come from the doctor's schedule.
 *@
 <section id="calendar" class="mc-card mc-calendar-card">
     <div class="mc-card-head">
@@ -27,34 +28,64 @@
     <div id="doctorCalendar"
          class="mc-fullcalendar"
          data-events-url="@Url.Action("Events", "DoctorDashboard")"
-         data-initial-date="2026-12-08"></div>
+         data-details-url="@Url.Action("Appointment", "DoctorDashboard")"
+         data-status-url="@Url.Action("UpdateStatus", "DoctorDashboard")"
+         data-slot-min="@Model.SlotMinTime"
+         data-slot-max="@Model.SlotMaxTime"
+         data-business-hours="@Model.BusinessHoursJson"></div>
 
     <div class="mc-cal-legend" aria-hidden="true">
         <span><i class="mc-dot mc-dot-confirmed"></i>Confirmed</span>
         <span><i class="mc-dot mc-dot-video"></i>Video / follow-up</span>
-        <span><i class="mc-dot mc-dot-pending"></i>Pending / blocked</span>
+        <span><i class="mc-dot mc-dot-pending"></i>Pending / vacation</span>
+        <span><i class="mc-dot mc-dot-muted"></i>Completed</span>
     </div>
 </section>
 
-@* Shown when an appointment on the calendar is clicked. Confirm/Reject actions arrive in T21. *@
+@* Appointment details + quick patient info. Filled by doctor-calendar.js from /DoctorDashboard/Appointment/{id}. *@
 <div class="modal fade" id="eventModal" tabindex="-1" aria-labelledby="eventModalTitle" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content mc-modal">
             <div class="modal-header">
-                <h2 class="modal-title" id="eventModalTitle">Appointment</h2>
+                <div>
+                    <h2 class="modal-title" id="eventModalTitle">Appointment</h2>
+                    <span class="mc-muted small" id="eventModalWhen"></span>
+                </div>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <dl class="mc-details">
-                    <dt>When</dt><dd id="eventModalWhen"></dd>
-                    <dt>Status</dt><dd><span id="eventModalStatus" class="mc-status"></span></dd>
-                    <dt>Type</dt><dd id="eventModalType"></dd>
-                    <dt>Reason</dt><dd id="eventModalNote"></dd>
-                </dl>
+                <div class="mc-modal-loading" data-modal-loading>Loading…</div>
+                <div class="mc-modal-grid" data-modal-body hidden>
+                    <dl class="mc-details">
+                        <dt>Status</dt><dd><span id="eventModalStatus" class="mc-status"></span></dd>
+                        <dt>Type</dt><dd id="eventModalType"></dd>
+                        <dt>Reason</dt><dd id="eventModalNote"></dd>
+                        <dt>Fee</dt><dd id="eventModalFee"></dd>
+                    </dl>
+                    <div class="mc-patient-quick">
+                        <h3>Patient</h3>
+                        <dl class="mc-details">
+                            <dt>Age</dt><dd id="patientAge"></dd>
+                            <dt>Gender</dt><dd id="patientGender"></dd>
+                            <dt>Blood type</dt><dd id="patientBlood"></dd>
+                            <dt>Phone</dt><dd id="patientPhone"></dd>
+                        </dl>
+                        <div class="mc-allergies" id="patientAllergies"></div>
+                        <p class="mc-muted small mb-0" id="patientHistory"></p>
+                    </div>
+                </div>
+                <div class="mc-notice mc-notice-error mt-3" data-modal-error hidden></div>
             </div>
-            <div class="modal-footer">
-                <button type="button" class="mc-btn-sm mc-btn-outline" data-bs-dismiss="modal">Close</button>
+            <div class="modal-footer mc-modal-actions">
+                <a class="mc-btn-sm mc-btn-outline" id="eventModalPatient" href="#">Patient file</a>
+                <a class="mc-btn-sm mc-btn-outline" id="eventModalRecord" href="#" hidden>Open record</a>
+                <a class="mc-btn-sm mc-btn-primary" id="eventModalAddRecord" href="#" hidden>Add medical record</a>
+                <button type="button" class="mc-btn-sm mc-btn-primary" data-modal-status="Completed" hidden>Mark completed</button>
+                <button type="button" class="mc-btn-sm mc-btn-outline" data-modal-reject hidden>Reject</button>
+                <button type="button" class="mc-btn-sm mc-btn-primary" data-modal-status="Confirmed" hidden>Confirm</button>
             </div>
         </div>
     </div>
 </div>
+
+@Html.AntiForgeryToken()
