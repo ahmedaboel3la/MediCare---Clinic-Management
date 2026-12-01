@@ -7,6 +7,7 @@ using MediCare.Services.Identity;
 using MediCare.Services.Implementations;
 using MediCare.Services.Interfaces;
 using MediCare.Services.Services;
+using MediCare.Web.Hubs;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -63,6 +64,12 @@ builder.Services.AddScoped<IMedicalRecordService, MedicalRecordService>();
 builder.Services.AddScoped<IFileStorageService, LocalFileStorageService>();
 builder.Services.AddScoped<IMedicalDocumentService, MedicalDocumentService>();
 
+// ---------- Notifications + SignalR (T18) ----------
+builder.Services.AddSignalR();   // T29 adds .AddAzureSignalR() for Azure SignalR Service
+builder.Services.AddSingleton<INotificationFactory, NotificationFactory>();
+builder.Services.AddScoped<INotificationPusher, SignalRNotificationPusher>();
+builder.Services.AddScoped<INotificationService, NotificationService>();
+
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
@@ -99,6 +106,8 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
+
+app.MapHub<NotificationHub>(NotificationHub.Path);
 
 
 app.Run();
