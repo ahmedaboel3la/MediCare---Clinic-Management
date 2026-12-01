@@ -8,6 +8,7 @@ using MediCare.Services.Implementations;
 using MediCare.Services.Interfaces;
 using MediCare.Services.Services;
 using MediCare.Web.Hubs;
+using MediCare.Web.Infrastructure;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using MediCare.Services.Factories;
@@ -23,7 +24,14 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
 builder.Services.AddScoped<IAppointmentFactory, AppointmentFactory>();
-builder.Services.AddScoped<IAppointmentService, AppointmentService>();
+// T15 does the booking logic; T22 wraps it (Decorator) to send a notification after each change.
+// Controllers ask for IAppointmentService and get the notifying version.
+builder.Services.AddScoped<AppointmentService>();
+builder.Services.AddScoped<IAppointmentService, NotifyingAppointmentService>();
+
+// Who is signed in (used to tell who cancelled an appointment).
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICurrentUser, HttpContextCurrentUser>();
 
 builder.Services.AddScoped<IAdminService, AdminService>();
 
