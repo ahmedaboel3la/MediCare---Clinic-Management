@@ -305,6 +305,115 @@ public class DoctorService : IDoctorService
         return true;
     }
 
+    // Get available slots for a doctor
+
+    public async Task<IEnumerable<DoctorSlotDto>> GetAvailableSlotsAsync(
+        int doctorId,
+        DateTime start,
+        DateTime end)
+    {
+        if (end <= start)
+            throw new ArgumentException("End date must be after start date.");
+
+        // Check if doctor exists
+        var doctor = await _unitOfWork.Doctors.GetByIdAsync(doctorId);
+
+        if (doctor == null)
+            return Enumerable.Empty<DoctorSlotDto>();
+
+        var firstDate = start.Date;
+        var lastDate = end.Date;
+
+        // Get doctor's working hours
+        var schedules = await _unitOfWork.Repository<DoctorSchedule>()
+            .Query()
+            .AsNoTracking()
+            .Where(s => s.DoctorId == doctorId && !s.IsDayOff)
+            .ToListAsync();
+
+        // Get doctor's vacations
+        var vacations = await _unitOfWork.Repository<DoctorVacation>()
+            .Query()
+            .AsNoTracking()
+            .Where(v => v.DoctorId == doctorId &&
+                        v.StartDate < end &&
+                        v.EndDate >= firstDate)
+            .ToListAsync();
+
+        // Get existing appointments
+        var appointments = await _unitOfWork.Repository<Appointment>()
+            .Query()
+            .AsNoTracking()
+            .Where(a =>
+                a.DoctorId == doctorId &&
+                a.AppointmentDate >= firstDate &&
+                a.AppointmentDate < end &&
+                (a.Status == AppointmentStatus.Pending ||
+                 a.Status == AppointmentStatus.Confirmed))
+            .ToListAsync();
+
+        var availableSlots = new List<DoctorSlotDto>();
+
+        // Generate slots for each date in the requested range
+        for (var date = firstDate; date < end; date = date.AddDays(1))
+        {
+            // Skip dates that overlap with a vacation
+            bool isVacation = vacations.Any(v =>
+                v.StartDate.Date <= date &&
+                v.EndDate.Date >= date);
+
+            if (isVacation)
+                continue;
+
+            // Get working schedules for this day
+            var dailySchedules = schedules
+                .Where(s => s.DayOfWeek == date.DayOfWeek);
+
+            foreach (var schedule in dailySchedules)
+            {
+                var slotDuration = schedule.SlotDurationMinutes;
+
+                if (slotDuration <= 0)
+                    continue;
+
+                var slotStart = date.Add(schedule.StartTime);
+                var workingEnd = date.Add(schedule.EndTime);
+
+                while (slotStart.AddMinutes(slotDuration) <= workingEnd)
+                {
+                    var slotEnd = slotStart.AddMinutes(slotDuration);
+
+                    // Skip slots outside the requested date/time range
+                    if (slotStart >= start && slotEnd <= end)
+                    {
+                        var hasConflict = appointments.Any(a =>
+                            a.AppointmentDate.Date == date &&
+                            a.StartTime < slotEnd.TimeOfDay &&
+                            a.EndTime > slotStart.TimeOfDay);
+
+                        if (!hasConflict)
+                        {
+                            availableSlots.Add(new DoctorSlotDto
+                            {
+                                Title = "Available",
+                                Start = slotStart,
+                                End = slotEnd,
+                                IsAvailable = true
+                            });
+                        }
+                    }
+
+                    slotStart = slotEnd;
+                }
+            }
+        }
+
+        return availableSlots
+            .OrderBy(s => s.Start)
+            .ToList();
+    }
+
+
     // Mapping
     private static DoctorDto MapToDto(Doctor doctor)
     {

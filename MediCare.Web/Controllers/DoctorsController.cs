@@ -44,4 +44,26 @@ public class DoctorsController(IDoctorService doctorService, IAccountService acc
         var doctor = await doctorService.GetDoctorDetailsAsync(id);
         return doctor is null ? NotFound() : View(doctor);
     }
+
+
+    // GET /api/doctors/{id}/slots?start=2026-12-01&end=2026-12-08
+    [HttpGet("/api/doctors/{id:int}/slots")]
+    [AllowAnonymous]
+    public async Task<IActionResult> GetAvailableSlots(
+        int id,
+        [FromQuery] DateTime start,
+        [FromQuery] DateTime end)
+    {
+        if (start == default || end == default)
+            return BadRequest("Start and end dates are required.");
+
+        if (end <= start)
+            return BadRequest("End date must be after start date.");
+
+        var slots = await doctorService.GetAvailableSlotsAsync(
+            id, start, end);
+
+        return Ok(slots);
+    }
+
 }

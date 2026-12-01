@@ -28,4 +28,11 @@ public interface IDoctorService
 
     // Doctor Approval (Admin)
     Task<bool> ApproveOrRejectDoctorAsync(int doctorId, DoctorApprovalDto dto);
+
+
+    Task<IEnumerable<DoctorSlotDto>> GetAvailableSlotsAsync(
+        int doctorId,
+        DateTime start,
+        DateTime end);
+
 }
