@@ -1,0 +1,41 @@
+@model IReadOnlyList<MediCare.Services.DTOs.Admin.PendingDoctorDto>
+@* Approval queue used on the overview. ViewData["ReturnUrl"] = where to come back after Approve / Reject. *@
+@{
+    var returnUrl = ViewData["ReturnUrl"] as string;
+}
+@if (Model.Count == 0)
+{
+    <p class="mc-empty">No registrations waiting. New doctor sign-ups will appear here.</p>
+}
+else
+{
+    <div class="mc-table-wrap">
+        <table class="mc-table">
+            <thead><tr><th>Doctor</th><th>Specialization</th><th>License no.</th><th>Submitted</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>
+                @foreach (var d in Model)
+                {
+                    <tr>
+                        <td><strong>@d.FullName</strong><br /><span class="mc-muted small">@d.Email</span></td>
+                        <td>@d.Specialization</td>
+                        <td>@d.LicenseNumber</td>
+                        <td class="text-nowrap">@ClinicClock.FromUtc(d.SubmittedAt).ToString("d MMM yyyy")</td>
+                        <td class="text-end">
+                            <div class="mc-row-actions">
+                                <form asp-controller="AdminDashboard" asp-action="ApproveDoctor" asp-route-id="@d.DoctorId" method="post">
+                                    <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                    <button type="submit" class="mc-btn-sm mc-btn-primary">Approve</button>
+                                </form>
+                                <form asp-controller="AdminDashboard" asp-action="RejectDoctor" asp-route-id="@d.DoctorId" method="post"
+                                      data-confirm="Reject the registration of @d.FullName? They won't be able to sign in.">
+                                    <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                    <button type="submit" class="mc-btn-sm mc-btn-outline">Reject</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

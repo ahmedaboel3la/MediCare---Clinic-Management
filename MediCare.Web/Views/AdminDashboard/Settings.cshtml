@@ -1,0 +1,69 @@
+@model MediCare.Web.Models.Admin.AdminSettingsViewModel
+@{
+    ViewData["Title"] = "Clinic settings";
+}
+
+<div class="mc-page-header">
+    <div class="mc-page-title">
+        <h1>Clinic settings</h1>
+        <span class="mc-muted">Key / value settings used across the clinic (e.g. contact phone, cancellation policy).</span>
+    </div>
+</div>
+
+<div class="mc-dashboard-grid">
+    <section class="mc-card mc-calendar-card">
+        @if (Model.Settings.Count == 0)
+        {
+            <p class="mc-empty">No settings yet.</p>
+        }
+        else
+        {
+            <div class="mc-table-wrap">
+                <table class="mc-table">
+                    <thead><tr><th>Key</th><th>Value</th><th class="text-end"></th></tr></thead>
+                    <tbody>
+                        @foreach (var s in Model.Settings)
+                        {
+                            <tr>
+                                <td><code>@s.Key</code></td>
+                                <td>
+                                    <input class="mc-input" form="setting-@s.Id" name="NewSetting.Value" value="@s.Value" maxlength="1000" required aria-label="Value of @s.Key" />
+                                </td>
+                                <td class="text-end">
+                                    <form id="setting-@s.Id" asp-action="SaveSetting" method="post">
+                                        <input type="hidden" name="NewSetting.Key" value="@s.Key" />
+                                        <button type="submit" class="mc-btn-sm mc-btn-outline">Save</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+
+    <aside class="mc-side-column">
+        <section class="mc-card">
+            <h2>Add or update a setting</h2>
+            <form asp-action="SaveSetting" method="post" class="mc-form">
+                <div asp-validation-summary="ModelOnly" class="mc-notice mc-notice-error"></div>
+                <div class="mc-field">
+                    <label asp-for="NewSetting.Key" class="mc-label">Key</label>
+                    <input asp-for="NewSetting.Key" class="mc-input" placeholder="e.g. Clinic.Phone" />
+                    <span asp-validation-for="NewSetting.Key" class="mc-field-error"></span>
+                </div>
+                <div class="mc-field">
+                    <label asp-for="NewSetting.Value" class="mc-label">Value</label>
+                    <input asp-for="NewSetting.Value" class="mc-input" />
+                    <span asp-validation-for="NewSetting.Value" class="mc-field-error"></span>
+                </div>
+                <button type="submit" class="mc-btn-sm mc-btn-primary">Save setting</button>
+            </form>
+        </section>
+    </aside>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

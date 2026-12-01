@@ -1,0 +1,62 @@
+@*
+    T05: layout for the sign-in / register / access-denied pages.
+    Left: brand panel (hidden on small screens). Right: the page's form.
+    Uses the same design tokens as the dashboards (dashboard.css) plus auth.css.
+*@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - MediCare</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/forms.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" />
+</head>
+<body class="mc-body">
+    <div class="mc-auth">
+        <aside class="mc-auth-brand" aria-hidden="true">
+            <a class="mc-brand" asp-controller="Home" asp-action="Index">
+                <span class="mc-brand-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>
+                </span>
+                <span class="mc-brand-name">MediCare</span>
+            </a>
+
+            <div class="mc-auth-pitch">
+                <span class="mc-auth-eyebrow">Clinic management &amp; appointments</span>
+                <h2>The right doctor,<br />at the right time.</h2>
+                <ul class="mc-auth-points">
+                    <li>Book with real doctor availability</li>
+                    <li>Medical records and prescriptions in one place</li>
+                    <li>Instant updates when a booking is confirmed</li>
+                </ul>
+            </div>
+
+            <span class="mc-auth-foot">&copy; @DateTime.Now.Year MediCare</span>
+        </aside>
+
+        <main class="mc-auth-main" id="main-content">
+            @* Small screens hide the brand panel, so show the logo above the card instead. *@
+            <a class="mc-brand mc-auth-mobile-brand" asp-controller="Home" asp-action="Index">
+                <span class="mc-brand-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+                </span>
+                <span class="mc-brand-name">MediCare</span>
+            </a>
+            <div class="mc-auth-card">
+                @RenderBody()
+            </div>
+        </main>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/auth.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

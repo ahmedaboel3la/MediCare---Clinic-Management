@@ -239,12 +239,12 @@ public class AccountController(
     {
         roles ??= new[] { Roles.Admin, Roles.Doctor, Roles.Patient }.Where(User.IsInRole);
 
-        var target = roles.Contains(Roles.Admin) ? "Admin"
+        var target = roles.Contains(Roles.Admin) ? "AdminDashboard"   // T31
             : roles.Contains(Roles.Doctor) ? "DoctorDashboard"
             : roles.Contains(Roles.Patient) ? "Patient"
             : "Home";
 
-        // The role dashboards arrive later (T19/T21/T31); until a MediCare controller with an
+        // Doctor → DoctorDashboard (T21), Admin → AdminDashboard (T31). Patient's page arrives with T19/T30; until a MediCare controller with an
         // Index action is merged, that role lands on Home instead of a 404.
         if (!HasIndexAction(target))
             target = "Home";

@@ -18,6 +18,9 @@ public abstract class RegisterViewModelBase
 
     [Required, StringLength(100, MinimumLength = 8)]
     [DataType(DataType.Password)]
+    // T05: same rule as the Identity password options in Program.cs, so the browser checks it before submitting.
+    [RegularExpression(@"^(?=.*[a-z])(?=.*\d).{8,}$",
+        ErrorMessage = "Password needs at least 8 characters, a lowercase letter and a number.")]
     public string Password { get; set; } = string.Empty;
 
     [Required, DataType(DataType.Password)]

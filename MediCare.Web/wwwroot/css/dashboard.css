@@ -396,7 +396,10 @@
 
 .mc-body .mc-fullcalendar .fc-day-today .fc-col-header-cell-cushion { color: var(--mc-teal); }
 
-.mc-fullcalendar .fc-timegrid-slot { height: 26px; }               /* 2 slots per hour → 52px per hour, like the design */
+.mc-fullcalendar .fc-timegrid-slot { height: 34px; }               /* 2 slots per hour; a 30-min visit fits its name */
+/* Short (30-min) visits: show the patient name only */
+.mc-fullcalendar .fc-timegrid-event-short .fc-event-main { padding: 3px 8px; }
+.mc-fullcalendar .fc-timegrid-event-short .fc-event-main span { display: none; }
 .mc-fullcalendar .fc-timegrid-slot-minor { border-top-style: none; }
 .mc-fullcalendar .fc-timegrid-slot-label-cushion { color: var(--mc-muted); padding-right: 8px; }
 .mc-fullcalendar .fc-timegrid-axis,
@@ -541,4 +544,237 @@
     .mc-body .mc-nav-link { white-space: nowrap; }
     .mc-sidebar-profile { display: none; }
     .mc-main { padding: 20px 16px 32px; }
+}
+
+/* =========================================================================
+   T21 / T25 / T31 – shared pieces for the doctor and admin pages
+   ========================================================================= */
+
+.mc-flash { margin-bottom: -6px; }
+.mc-flex-1 { flex: 1 1 0; display: flex; }
+.mc-empty { margin: 0; font-size: 14px; color: var(--mc-muted); }
+.mc-cell-wrap { max-width: 280px; white-space: normal; }
+
+.mc-brand-tag {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--mc-mint);
+    margin-left: -4px;
+}
+
+/* Sign-out button in the sidebar profile block */
+.mc-signout { margin-left: auto; }
+.mc-signout-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    border: 1px solid var(--mc-navy-line);
+    background: transparent;
+    color: var(--mc-sidebar-text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+.mc-signout-btn:hover { color: #FFFFFF; background: rgba(255, 255, 255, 0.06); }
+.mc-signout-btn:focus-visible { outline: 2px solid var(--mc-mint); outline-offset: 2px; }
+
+/* Extra button styles */
+.mc-btn-danger { background: #B42318; color: #FFFFFF; }
+.mc-btn-danger:hover { background: #912018; }
+.mc-body a.mc-btn-sm, .mc-body a.mc-btn-block { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.mc-body a.mc-btn-sm.mc-btn-outline { color: var(--mc-navy); }
+.mc-body a.mc-btn-sm.mc-btn-primary { color: #FFFFFF; }
+.mc-link-btn {
+    border: 0;
+    background: none;
+    padding: 0;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--mc-teal);
+    cursor: pointer;
+}
+.mc-link-btn:hover { color: var(--mc-teal-dark); text-decoration: underline; }
+.mc-link-btn.is-danger { color: #B42318; }
+
+/* Status pills (extends .mc-status from T17) */
+.mc-status-completed { background: #EEF2F4; color: var(--mc-muted); }
+.mc-status-rejected, .mc-status-cancelled { background: #FEF3F2; color: #B42318; }
+.mc-status-approved, .mc-status-active { background: var(--mc-teal-bg); color: var(--mc-teal-dark); }
+.mc-status-locked { background: #FEF3F2; color: #B42318; }
+
+.mc-tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--mc-bg);
+    color: var(--mc-muted);
+}
+.mc-tag-danger { background: #FEF3F2; color: #B42318; }
+.mc-tag-teal { background: var(--mc-teal-bg); color: var(--mc-teal-dark); }
+
+.mc-dot-muted { background: #EEF2F4; border: 1px solid var(--mc-muted); }
+
+/* Filters bar */
+.mc-filters {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+    padding: 16px 20px;
+}
+.mc-filters .mc-field { flex: 1 1 160px; }
+.mc-filters-actions { display: flex; gap: 8px; }
+
+/* Tables */
+.mc-table-wrap { overflow-x: auto; margin: 0 -4px; }
+.mc-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.mc-table th {
+    text-align: left;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--mc-muted);
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--mc-border);
+    white-space: nowrap;
+}
+.mc-table td { padding: 12px; border-bottom: 1px solid var(--mc-border-soft); vertical-align: middle; }
+.mc-table tbody tr:last-child td { border-bottom: 0; }
+.mc-table tbody tr:hover td { background: #FAFBFC; }
+.mc-table .mc-input { min-height: 36px; padding: 6px 10px; }
+.mc-row-actions { display: inline-flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.mc-row-actions form { margin: 0; }
+
+/* Working hours table */
+.mc-schedule tr.is-off input[type="time"],
+.mc-schedule tr.is-off select { opacity: 0.4; }
+.mc-switch { display: inline-flex; align-items: center; gap: 8px; margin: 0; cursor: pointer; font-size: 13px; }
+.mc-switch input { width: 16px; height: 16px; accent-color: var(--mc-teal); }
+.mc-request.is-past { opacity: 0.6; }
+
+/* Appointment modal (T21) */
+.mc-modal-loading { color: var(--mc-muted); font-size: 14px; }
+.mc-modal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+.mc-patient-quick {
+    background: var(--mc-bg);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.mc-patient-quick h3 { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--mc-muted); margin: 0; }
+.mc-allergies { display: flex; flex-wrap: wrap; gap: 6px; }
+.mc-modal-actions { flex-wrap: wrap; gap: 8px; }
+.mc-modal-actions > * { margin: 0; }
+
+/* ---------- T25: patients, records, prescriptions ---------- */
+
+.mc-body .mc-back { font-size: 13px; font-weight: 600; color: var(--mc-muted); margin-bottom: 2px; }
+.mc-body .mc-back:hover { color: var(--mc-teal); }
+.mc-prewrap { white-space: pre-wrap; }
+
+.mc-avatar-lg { width: 52px; height: 52px; font-size: 16px; background: var(--mc-navy); }
+.mc-patient-head { display: flex; gap: 12px; align-items: center; }
+.mc-body .mc-patient-name { font-family: var(--mc-font-display); font-size: 17px; font-weight: 800; color: var(--mc-navy); }
+
+.mc-details-wide { grid-template-columns: 110px 1fr; }
+
+/* Medical history timeline */
+.mc-timeline { list-style: none; margin: 0; padding: 0 0 0 18px; border-left: 2px solid var(--mc-border); display: flex; flex-direction: column; gap: 16px; }
+.mc-timeline li { position: relative; display: flex; flex-direction: column; gap: 2px; }
+.mc-timeline li::before {
+    content: "";
+    position: absolute;
+    left: -25px;
+    top: 4px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--mc-teal);
+    border: 2px solid #FFFFFF;
+}
+.mc-timeline-date { font-size: 12px; font-weight: 600; color: var(--mc-muted); }
+.mc-body .mc-timeline-title { font-weight: 700; color: var(--mc-navy); }
+.mc-body .mc-timeline-title:hover { color: var(--mc-teal); }
+
+/* Files */
+.mc-files { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.mc-files li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--mc-border-soft); border-radius: 10px; }
+.mc-file-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    background: var(--mc-teal-bg);
+    color: var(--mc-teal-dark);
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.mc-file-text { display: flex; flex-direction: column; min-width: 0; }
+.mc-file-text a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.mc-upload { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.mc-upload input[type="file"] { flex: 2 1 220px; }
+.mc-upload select { flex: 1 1 140px; width: auto; }
+
+/* Prescription medication rows */
+.mc-rx-rows { display: flex; flex-direction: column; gap: 10px; }
+.mc-rx-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1.6fr 1fr auto;
+    gap: 10px;
+    align-items: start;
+    padding: 12px;
+    border: 1px solid var(--mc-border-soft);
+    border-radius: 12px;
+    background: #FBFCFC;
+}
+.mc-rx-remove {
+    margin-top: 24px;
+    width: 36px;
+    height: 40px;
+    border-radius: 8px;
+    border: 1px solid var(--mc-input-border);
+    background: #FFFFFF;
+    color: var(--mc-muted);
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+}
+.mc-rx-remove:hover { color: #B42318; border-color: #B42318; }
+
+@media (max-width: 900px) {
+    .mc-rx-row { grid-template-columns: 1fr 1fr; }
+    .mc-rx-remove { margin-top: 0; width: 100%; grid-column: 1 / -1; height: 34px; font-size: 14px; }
+}
+
+/* ---------- T31: admin ---------- */
+
+.mc-tag-amber { background: var(--mc-amber-bg); color: var(--mc-amber-text); }
+
+.mc-chart-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+    gap: 20px;
+}
+.mc-chart { position: relative; height: 240px; }
+.mc-chart-empty { display: flex; align-items: center; justify-content: center; height: 100%; }
+
+.mc-pager { display: flex; justify-content: space-between; gap: 8px; padding-top: 8px; border-top: 1px solid var(--mc-border-soft); }
+.mc-pager a:only-child { margin-left: auto; }
+
+.mc-report-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.mc-report { gap: 10px; }
+.mc-table tfoot th { color: var(--mc-navy); font-size: 14px; border-top: 1px solid var(--mc-border); border-bottom: 0; }
+
+@media (max-width: 860px) {
+    .mc-chart-grid { grid-template-columns: 1fr; }
 }

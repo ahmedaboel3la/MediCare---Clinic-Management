@@ -1,11 +1,34 @@
-@* Static working hours. T21 reads them from the doctor's schedule and vacations. *@
+@model MediCare.Web.Models.DoctorDashboard.WorkingHoursSummary
+@* T21: summary of the doctor's weekly schedule (edited on the Working hours page). *@
 <section id="hours" class="mc-card mc-hours">
     <div class="mc-card-head">
         <h2>Working hours</h2>
-        <a class="mc-link" href="#hours">Edit</a>
+        <a class="mc-link" asp-action="WorkingHours">Edit</a>
     </div>
-    <div class="mc-hours-row"><span class="mc-muted">Sun – Thu</span><strong>9:00 AM – 6:00 PM</strong></div>
-    <div class="mc-hours-row"><span class="mc-muted">Saturday</span><strong>10:00 AM – 2:00 PM</strong></div>
-    <div class="mc-hours-row"><span class="mc-muted">Friday</span><strong class="mc-muted">Off</strong></div>
-    <div class="mc-vacation">Vacation: 24 – 26 Dec (bookings blocked)</div>
+
+    @if (Model.Rows.Count == 0)
+    {
+        <p class="mc-empty">No working hours yet. Patients can't book until you set them.</p>
+        <a class="mc-btn-sm mc-btn-primary text-center" asp-action="WorkingHours">Set working hours</a>
+    }
+
+    @foreach (var row in Model.Rows)
+    {
+        <div class="mc-hours-row">
+            <span class="mc-muted">@row.Days</span>
+            @if (row.IsOff)
+            {
+                <strong class="mc-muted">Off</strong>
+            }
+            else
+            {
+                <strong>@row.Hours</strong>
+            }
+        </div>
+    }
+
+    @if (Model.UpcomingVacation is string vacation)
+    {
+        <div class="mc-vacation">@vacation</div>
+    }
 </section>

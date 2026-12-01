@@ -1,0 +1,108 @@
+@model MediCare.Web.Models.DoctorDashboard.DoctorAppointmentsViewModel
+@using MediCare.Data.Models.Enums
+@{
+    ViewData["Title"] = "Appointments";
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+}
+
+<div class="mc-page-header">
+    <div class="mc-page-title">
+        <h1>Appointments</h1>
+        <span class="mc-muted">@Model.From.ToString("d MMM") – @Model.To.ToString("d MMM yyyy") · @Model.Appointments.Count appointment(s)</span>
+    </div>
+</div>
+
+<form method="get" class="mc-card mc-filters">
+    <div class="mc-field">
+        <label class="mc-label" for="from">From</label>
+        <input class="mc-input" type="date" id="from" name="from" value="@Model.From.ToString("yyyy-MM-dd")" />
+    </div>
+    <div class="mc-field">
+        <label class="mc-label" for="to">To</label>
+        <input class="mc-input" type="date" id="to" name="to" value="@Model.To.ToString("yyyy-MM-dd")" />
+    </div>
+    <div class="mc-field">
+        <label class="mc-label" for="status">Status</label>
+        <select class="mc-input" id="status" name="status">
+            <option value="">All statuses</option>
+            @foreach (var s in Enum.GetValues<AppointmentStatus>())
+            {
+                <option value="@s" selected="@(Model.Status == s)">@s</option>
+            }
+        </select>
+    </div>
+    <div class="mc-filters-actions">
+        <button type="submit" class="mc-btn-sm mc-btn-primary">Apply</button>
+        <a class="mc-btn-sm mc-btn-outline" asp-action="Appointments">Reset</a>
+    </div>
+</form>
+
+<section class="mc-card">
+    @if (Model.Appointments.Count == 0)
+    {
+        <p class="mc-empty">No appointments match these filters.</p>
+    }
+    else
+    {
+        <div class="mc-table-wrap">
+            <table class="mc-table">
+                <thead>
+                    <tr><th>Date &amp; time</th><th>Patient</th><th>Type</th><th>Reason</th><th>Status</th><th class="text-end">Actions</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var a in Model.Appointments)
+                    {
+                        <tr>
+                            <td class="text-nowrap"><strong>@a.Start.ToString("ddd d MMM")</strong><br /><span class="mc-muted">@a.Start.ToString("h:mm tt") – @a.End.ToString("h:mm tt")</span></td>
+                            <td><a asp-controller="DoctorPatients" asp-action="Details" asp-route-id="@a.PatientId">@a.PatientName</a></td>
+                            <td>@(a.Type switch { AppointmentType.Video => "Video", AppointmentType.FollowUp => "Follow-up", _ => "In-clinic" })</td>
+                            <td class="mc-cell-wrap">@(a.Reason ?? "—")</td>
+                            <td><span class="mc-status mc-status-@a.Status.ToString().ToLowerInvariant()">@a.Status</span></td>
+                            <td class="text-end">
+                                <div class="mc-row-actions">
+                                    @if (a.Status == AppointmentStatus.Pending && a.Start > Model.Now)
+                                    {
+                                        <form asp-action="UpdateStatus" method="post">
+                                            <input type="hidden" name="id" value="@a.Id" />
+                                            <input type="hidden" name="status" value="Confirmed" />
+                                            <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                            <button type="submit" class="mc-btn-sm mc-btn-primary">Confirm</button>
+                                        </form>
+                                    }
+                                    @if (a.Status == AppointmentStatus.Pending)
+                                    {
+                                        <button type="button" class="mc-btn-sm mc-btn-outline" data-reject-appointment="@a.Id" data-patient="@a.PatientName">Reject</button>
+                                    }
+                                    @if (a.Status == AppointmentStatus.Confirmed && a.Start <= Model.Now)
+                                    {
+                                        <form asp-action="UpdateStatus" method="post">
+                                            <input type="hidden" name="id" value="@a.Id" />
+                                            <input type="hidden" name="status" value="Completed" />
+                                            <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                            <button type="submit" class="mc-btn-sm mc-btn-outline">Mark completed</button>
+                                        </form>
+                                    }
+                                    @if (a.MedicalRecordId is int recordId)
+                                    {
+                                        <a class="mc-btn-sm mc-btn-outline" asp-controller="MedicalRecords" asp-action="Details" asp-route-id="@recordId">Record</a>
+                                    }
+                                    else if (a.Status == AppointmentStatus.Completed || (a.Status == AppointmentStatus.Confirmed && a.Start <= Model.Now))
+                                    {
+                                        <a class="mc-btn-sm mc-btn-outline" asp-controller="MedicalRecords" asp-action="Create"
+                                           asp-route-patientId="@a.PatientId" asp-route-appointmentId="@a.Id">Add record</a>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<partial name="_RejectDialog" />
+
+@section Scripts {
+    <script src="~/js/doctor-actions.js" asp-append-version="true"></script>
+}

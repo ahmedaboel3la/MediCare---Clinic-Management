@@ -1,0 +1,60 @@
+@model MediCare.Web.Models.Admin.AdminPatientsViewModel
+@{
+    ViewData["Title"] = "Patients";
+}
+
+<div class="mc-page-header">
+    <div class="mc-page-title">
+        <h1>Patients</h1>
+        <span class="mc-muted">Lock an account to stop the patient from signing in. Their records are kept.</span>
+    </div>
+    <div class="mc-header-actions">
+        <a class="mc-btn-sm mc-btn-outline" asp-controller="Admin" asp-action="Export" asp-route-report="demographics" asp-route-format="excel">Export demographics</a>
+    </div>
+</div>
+
+<form method="get" class="mc-card mc-filters">
+    <div class="mc-field">
+        <label class="mc-label" for="search">Name, email or phone</label>
+        <input class="mc-input" id="search" name="search" value="@Model.Search" />
+    </div>
+    <div class="mc-filters-actions">
+        <button type="submit" class="mc-btn-sm mc-btn-primary">Search</button>
+        <a class="mc-btn-sm mc-btn-outline" asp-action="Patients">Clear</a>
+    </div>
+</form>
+
+<section class="mc-card">
+    @if (Model.Patients.Count == 0)
+    {
+        <p class="mc-empty">No patients found.</p>
+    }
+    else
+    {
+        <div class="mc-table-wrap">
+            <table class="mc-table">
+                <thead><tr><th>Patient</th><th>Phone</th><th>Gender</th><th>Age</th><th>Joined</th><th>Access</th><th class="text-end"></th></tr></thead>
+                <tbody>
+                    @foreach (var p in Model.Patients)
+                    {
+                        <tr>
+                            <td><strong>@p.FullName</strong><br /><span class="mc-muted small">@p.Email</span></td>
+                            <td>@(p.Phone ?? "—")</td>
+                            <td>@p.Gender</td>
+                            <td>@p.Age</td>
+                            <td class="text-nowrap">@ClinicClock.FromUtc(p.CreatedAt).ToString("d MMM yyyy")</td>
+                            <td><span class="mc-status @(p.IsActive ? "mc-status-active" : "mc-status-locked")">@(p.IsActive ? "Active" : "Locked")</span></td>
+                            <td class="text-end">
+                                <form asp-action="SetPatientActive" asp-route-id="@p.Id" method="post"
+                                      data-confirm="@(p.IsActive ? $"Lock {p.FullName}'s account? They will be signed out and can't sign in." : $"Unlock {p.FullName}'s account?")">
+                                    <input type="hidden" name="isActive" value="@(p.IsActive ? "false" : "true")" />
+                                    <button type="submit" class="mc-btn-sm @(p.IsActive ? "mc-btn-outline" : "mc-btn-primary")">@(p.IsActive ? "Lock" : "Unlock")</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

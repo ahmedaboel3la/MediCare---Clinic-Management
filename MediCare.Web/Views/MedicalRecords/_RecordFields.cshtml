@@ -1,0 +1,17 @@
+@model MediCare.Web.Models.Clinical.MedicalRecordFormViewModel
+@* Symptoms / diagnosis / treatment fields shared by Create and Edit. *@
+<div class="mc-field">
+    <label asp-for="Symptoms" class="mc-label"></label>
+    <textarea asp-for="Symptoms" class="mc-input" rows="3" maxlength="2000" placeholder="What the patient reports, examination findings…"></textarea>
+    <span asp-validation-for="Symptoms" class="mc-field-error"></span>
+</div>
+<div class="mc-field">
+    <label asp-for="Diagnosis" class="mc-label"></label>
+    <input asp-for="Diagnosis" class="mc-input" maxlength="1000" placeholder="e.g. Stage 1 hypertension" />
+    <span asp-validation-for="Diagnosis" class="mc-field-error"></span>
+</div>
+<div class="mc-field">
+    <label asp-for="TreatmentNotes" class="mc-label"></label>
+    <textarea asp-for="TreatmentNotes" class="mc-input" rows="4" maxlength="2000" placeholder="Treatment plan, lifestyle advice, follow-up…"></textarea>
+    <span asp-validation-for="TreatmentNotes" class="mc-field-error"></span>
+</div>

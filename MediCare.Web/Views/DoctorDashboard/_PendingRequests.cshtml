@@ -1,26 +1,35 @@
-@{
-    // Static sample requests. T21 loads them from the appointments service; Confirm/Reject get wired up there too.
-    var pending = new[]
-    {
-        (Name: "Mona Ibrahim", When: "Thu 10 · 10:30 AM", Reason: "Chest tightness after exercise"),
-        (Name: "Khaled Wahba", When: "Sat 12 · 11:00 AM", Reason: "Blood pressure follow-up"),
-        (Name: "Dina Sherif",  When: "Sun 13 · 4:30 PM",  Reason: "Second opinion on echo results")
-    };
-}
+@model IReadOnlyList<MediCare.Web.Models.DoctorDashboard.PendingRequestItem>
+@* T21: pending booking requests. Confirm posts straight away; Reject asks for an optional reason. *@
 <section class="mc-card">
-    <h2>Pending requests</h2>
-    @foreach (var request in pending)
+    <div class="mc-card-head">
+        <h2>Pending requests</h2>
+        <a class="mc-link" asp-action="Appointments" asp-route-status="Pending">View all</a>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <p class="mc-empty">No pending requests. New bookings will appear here.</p>
+    }
+
+    @foreach (var request in Model)
     {
         <div class="mc-request">
             <div class="mc-request-head">
-                <strong>@request.Name</strong>
-                <span class="mc-request-when">@request.When</span>
+                <strong>@request.PatientName</strong>
+                <span class="mc-request-when">@request.Start.ToString("ddd d · h:mm tt")</span>
             </div>
-            <span class="mc-request-reason">@request.Reason</span>
+            <span class="mc-request-reason">@(string.IsNullOrWhiteSpace(request.Reason) ? "No reason given" : request.Reason)</span>
             <div class="mc-request-actions">
-                <button type="button" class="mc-btn-block mc-btn-primary">Confirm</button>
-                <button type="button" class="mc-btn-block mc-btn-outline">Reject</button>
+                <form asp-action="UpdateStatus" method="post" class="mc-flex-1">
+                    <input type="hidden" name="id" value="@request.AppointmentId" />
+                    <input type="hidden" name="status" value="Confirmed" />
+                    <button type="submit" class="mc-btn-block mc-btn-primary w-100">Confirm</button>
+                </form>
+                <button type="button" class="mc-btn-block mc-btn-outline" data-reject-appointment="@request.AppointmentId"
+                        data-patient="@request.PatientName">Reject</button>
             </div>
         </div>
     }
 </section>
+
+<partial name="_RejectDialog" />
