@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
 using Web_caree.Models;
 
-namespace Web_caree.Controllers
+namespace MediCare.Web.Controllers.Controllers
 {
     public class HomeController : Controller
     {

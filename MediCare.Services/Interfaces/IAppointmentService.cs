@@ -1,4 +1,4 @@
-﻿
+using MediCare.Services.Common;
 using MediCare.Services.DTOs.Appointment;
 
 namespace MediCare.Services.Interfaces;
@@ -17,15 +17,15 @@ public interface IAppointmentService
     Task<IEnumerable<AppointmentDto>> SearchAppointmentsAsync(
         AppointmentSearchDto searchDto);
 
-    // Booking
-    Task<bool> CreateAppointmentAsync( int patientId,CreateAppointmentDto dto);
+    // Booking: on success, Data = the new appointment Id. On failure, Error says why.
+    Task<ServiceResult<int>> CreateAppointmentAsync(int patientId, CreateAppointmentDto dto);
 
     // Rescheduling
-    Task<bool> RescheduleAppointmentAsync(int appointmentId,RescheduleAppointmentDto dto);
+    Task<ServiceResult> RescheduleAppointmentAsync(int appointmentId, RescheduleAppointmentDto dto);
 
     // Cancellation
-    Task<bool> CancelAppointmentAsync(int appointmentId);
+    Task<ServiceResult> CancelAppointmentAsync(int appointmentId);
 
     // Confirm / Reject / Complete
-    Task<bool> UpdateAppointmentStatusAsync( int appointmentId,UpdateAppointmentStatusDto dto);
+    Task<ServiceResult> UpdateAppointmentStatusAsync(int appointmentId, UpdateAppointmentStatusDto dto);
 }
