@@ -71,32 +71,30 @@ dotnet run --project MediCare.Web --launch-profile http
 Open **http://localhost:5016/Account/Login**.
 
 On the first run in Development the app:
-1. applies all EF Core migrations (creates `MediCareDB`), and
-2. creates the three roles: Patient, Doctor, Admin.
+1. applies all EF Core migrations (creates `MediCareDB`),
+2. creates the three roles: Patient, Doctor, Admin,
+3. adds 10 specializations and 3 branches **if those tables are empty** (`DataSeeder`), and
+4. creates the first **Admin** account if you configured one (next section).
 
 ---
 
-## 5. First data (until the seed task T06 is merged)
+## 5. First Admin account
 
-Doctors can only register if at least one **specialization** and one **branch** exist, and there is no
-Admin account yet. Run this once with `sqlcmd` (note the `-I` flag – it is required):
+Add this to your own `MediCare.Web/appsettings.json` (never to a committed file), then run the app once:
 
-```powershell
-sqlcmd -S ".\SQLEXPRESS" -E -C -I -d MediCareDB -Q "INSERT INTO Branches (Name, City, Address, Phone) VALUES (N'Downtown', N'Cairo', N'12 Tahrir St', N'0225550100'); INSERT INTO Specializations (Name, Description, IsActive) VALUES (N'Cardiology', N'Heart', 1), (N'Pediatrics', N'Children', 1), (N'Dermatology', N'Skin', 1);"
+```json
+"SeedAdmin": {
+  "Email": "admin@example.com",
+  "Password": "choose-a-password1",
+  "FullName": "Clinic Admin"
+}
 ```
 
-After that, admins can manage specializations from **Admin → Specializations**. Branches have no screen
-yet, so add them with SQL.
+The password must follow the app's rule (at least 8 characters with a lowercase letter and a number).
+The startup log shows `SeedAdmin: created admin account …`. Sign in at `/Account/Login` and you land on
+**/AdminDashboard**. If the email already belongs to an account, it is left unchanged.
 
-**Create the first Admin:**
-1. Register a normal account at `/Account/RegisterPatient` (use the email you want for the admin).
-2. Run (replace the email):
-
-```powershell
-sqlcmd -S ".\SQLEXPRESS" -E -C -I -d MediCareDB -Q "DECLARE @u nvarchar(450) = (SELECT Id FROM AspNetUsers WHERE Email = 'admin@example.com'); DELETE FROM AspNetUserRoles WHERE UserId = @u; INSERT INTO AspNetUserRoles (UserId, RoleId) SELECT @u, Id FROM AspNetRoles WHERE Name = 'Admin'; DELETE FROM Patients WHERE UserId = @u;"
-```
-
-3. Sign out and sign in again. You land on **/AdminDashboard**.
+Specializations can then be managed from **Admin → Specializations**. Branches have no screen yet.
 
 **Try the doctor flow:** register at `/Account/RegisterDoctor` → approve the doctor in
 **Admin → Doctors** → sign in as the doctor → set **Working hours**.
@@ -143,11 +141,10 @@ migrations will conflict in `ApplicationDbContextModelSnapshot.cs`.
 
 | Problem | Fix |
 |---|---|
-| `http://localhost:5016/` shows a 500 *AmbiguousMatchException* | Known issue: duplicate `HomeController` in `Controllers/Controllers`. Fixed on branch `omnia_mostafa`; until it's merged, open `/Account/Login` directly. |
 | `Cannot open database "MediCareDB"` / login failed | Check the connection string and that the SQL Server service is running. |
 | Build error *file is being used by another process* | Stop the running app (Ctrl+C or stop it in Visual Studio), then build again. |
 | `sqlcmd` error *QUOTED_IDENTIFIER* | Add the `-I` flag to the `sqlcmd` command. |
-| Doctor registration says no specializations | Run the seed script in section 5. |
+| Doctor registration says no specializations | The seeder only fills empty tables. Add one in **Admin → Specializations**. |
 | Doctor can't sign in: *waiting for admin approval* | Approve them in **Admin → Doctors**. |
 | Port 5016 already in use | Stop the other app, or run with `--urls http://localhost:5020`. |
 | Calendar or charts don't appear | They load FullCalendar and Chart.js from jsDelivr, so you need internet access. |
