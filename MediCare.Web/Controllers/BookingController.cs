@@ -1,7 +1,7 @@
 ﻿
 using Microsoft.AspNetCore.Mvc;
 
-namespace Web_caree.Controllers
+namespace MediCare.Web.Controllers
 {
     public class BookingController : Controller
     {

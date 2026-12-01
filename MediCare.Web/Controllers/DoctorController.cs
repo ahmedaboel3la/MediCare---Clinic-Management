@@ -1,8 +1,8 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 
-namespace Web_caree.Controllers
+namespace MediCare.Web.Controllers
 {
-    public class AdminController : Controller
+    public class DoctorController : Controller
     {
         public IActionResult Index()
         {
