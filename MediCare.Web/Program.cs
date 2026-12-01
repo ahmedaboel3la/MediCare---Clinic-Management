@@ -1,3 +1,4 @@
+
 using MediCare.Data.DbContexts;
 using MediCare.Data.Identity;
 using MediCare.Data.Models;
@@ -7,10 +8,9 @@ using MediCare.Services.Identity;
 using MediCare.Services.Implementations;
 using MediCare.Services.Interfaces;
 using MediCare.Services.Services;
-<<<<<<< Updated upstream
-=======
+using MediCare.Services.Factories;
 using MediCare.Web.BackgroundJobs;
->>>>>>> Stashed changes
+using MediCare.Web.Hubs;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -20,8 +20,13 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// Repositories (T10): one UnitOfWork per request, sharing the request's DbContext.
+// Repositories
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+builder.Services.AddScoped<IAppointmentFactory, AppointmentFactory>();
+builder.Services.AddScoped<IAppointmentService, AppointmentService>();
+
+builder.Services.AddScoped<IAdminService, AdminService>();
 
 // ---------- Identity ----------
 builder.Services
@@ -38,8 +43,6 @@ builder.Services
         options.Lockout.MaxFailedAccessAttempts = 5;
         options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
 
-        // Sign-in asks IUserConfirmation whether the account may log in
-        // (inactive users and unapproved doctors may not).
         options.SignIn.RequireConfirmedAccount = true;
     })
     .AddEntityFrameworkStores<ApplicationDbContext>()
@@ -62,16 +65,23 @@ builder.Services.AddScoped<IAccountService, AccountService>();
 builder.Services.AddScoped<IDoctorService, DoctorService>();
 builder.Services.AddScoped<IPatientService, PatientService>();
 builder.Services.AddScoped<ISpecializationService, SpecializationService>();
-<<<<<<< Updated upstream
-=======
+
 builder.Services.AddScoped<IPrescriptionService, PrescriptionService>();
 builder.Services.AddScoped<IMedicalRecordService, MedicalRecordService>();
 builder.Services.AddScoped<IFileStorageService, LocalFileStorageService>();
 builder.Services.AddScoped<IMedicalDocumentService, MedicalDocumentService>();
+
 builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddScoped<ISmsService, SmsService>();
+
+// ---------- Background Jobs ----------
 builder.Services.AddHostedService<AppointmentReminderService>();
->>>>>>> Stashed changes
+
+// ---------- Notifications + SignalR ----------
+builder.Services.AddSignalR();
+builder.Services.AddSingleton<INotificationFactory, NotificationFactory>();
+builder.Services.AddScoped<INotificationPusher, SignalRNotificationPusher>();
+builder.Services.AddScoped<INotificationService, NotificationService>();
 
 builder.Services.AddControllersWithViews();
 
@@ -82,18 +92,19 @@ using (var scope = app.Services.CreateScope())
 {
     if (app.Environment.IsDevelopment())
     {
-        // Keeps every teammate's local DB on the latest migration.
-        await scope.ServiceProvider.GetRequiredService<ApplicationDbContext>().Database.MigrateAsync();
+        await scope.ServiceProvider
+            .GetRequiredService<ApplicationDbContext>()
+            .Database.MigrateAsync();
     }
 
-    await IdentitySeeder.SeedRolesAsync(scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>());
+    await IdentitySeeder.SeedRolesAsync(
+        scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>());
 }
 
-// Configure the HTTP request pipeline.
+// Configure HTTP request pipeline
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
@@ -110,5 +121,6 @@ app.MapControllerRoute(
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
 
+app.MapHub<NotificationHub>(NotificationHub.Path);
 
 app.Run();

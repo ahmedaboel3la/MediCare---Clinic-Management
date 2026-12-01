@@ -1,0 +1,84 @@
+/* T18 – Notification bell. Works in both layouts (site and dashboard). */
+
+.mc-notif-button {
+    position: relative;
+}
+
+.mc-notif-count {
+    position: absolute;
+    top: -2px;
+    right: -6px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: #D64545;
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 18px;
+    text-align: center;
+}
+
+.mc-notif-menu {
+    width: min(360px, calc(100vw - 32px));
+    max-height: 70vh;
+    overflow-y: auto;
+}
+
+.mc-notif-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    border-bottom: 1px solid #E5E9EC;
+}
+
+.mc-notif-item {
+    padding: 10px 16px 10px 20px;
+    border-bottom: 1px solid #F0F2F4;
+    cursor: pointer;
+    position: relative;
+}
+
+.mc-notif-item:hover,
+.mc-notif-item:focus-visible {
+    background: #F5F8FA;
+    outline: none;
+}
+
+.mc-notif-item.unread::before {
+    content: "";
+    position: absolute;
+    left: 8px;
+    top: 16px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #0E9F8E;
+}
+
+.mc-notif-item.unread .mc-notif-title {
+    font-weight: 600;
+}
+
+.mc-notif-message {
+    font-size: 0.875rem;
+    color: #44525E;
+}
+
+.mc-notif-time {
+    font-size: 0.75rem;
+    color: #7A8792;
+    margin-top: 2px;
+}
+
+.mc-notif-empty {
+    padding: 16px;
+    color: #7A8792;
+    text-align: center;
+}
+
+.mc-notif-toasts {
+    z-index: 1090;
+}

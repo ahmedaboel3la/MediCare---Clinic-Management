@@ -67,6 +67,29 @@ public class AppointmentRepository : GenericRepository<Appointment>, IAppointmen
             .ToListAsync(ct);
     }
 
+    public async Task<IReadOnlyList<Appointment>> GetPatientConflictsAsync(
+        int patientId,
+        DateTime date,
+        TimeSpan startTime,
+        TimeSpan endTime,
+        int? excludeAppointmentId = null,
+        CancellationToken ct = default)
+    {
+        var dayStart = date.Date;
+        var dayEnd = dayStart.AddDays(1);
+        var active = ActiveStatuses;
+
+        return await Context.Appointments
+            .AsNoTracking()
+            .Where(a =>
+                a.PatientId == patientId &&
+                a.AppointmentDate >= dayStart && a.AppointmentDate < dayEnd &&
+                active.Contains(a.Status) &&
+                a.StartTime < endTime && a.EndTime > startTime &&
+                (excludeAppointmentId == null || a.Id != excludeAppointmentId))
+            .ToListAsync(ct);
+    }
+
     public async Task<IReadOnlyList<Appointment>> GetActiveByDoctorAndDateAsync(int doctorId, DateTime date, CancellationToken ct = default)
     {
         var dayStart = date.Date;

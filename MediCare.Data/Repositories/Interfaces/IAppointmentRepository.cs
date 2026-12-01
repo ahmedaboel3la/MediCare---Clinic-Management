@@ -25,6 +25,15 @@ public interface IAppointmentRepository : IGenericRepository<Appointment>
         int? excludeAppointmentId = null,
         CancellationToken ct = default);
 
+    /// <summary>Same as GetConflictsAsync but for the patient (a patient can't be in two appointments at once).</summary>
+    Task<IReadOnlyList<Appointment>> GetPatientConflictsAsync(
+        int patientId,
+        DateTime date,
+        TimeSpan startTime,
+        TimeSpan endTime,
+        int? excludeAppointmentId = null,
+        CancellationToken ct = default);
+
     // All active appointments of a doctor on one day (to remove booked slots from the free list)
     Task<IReadOnlyList<Appointment>> GetActiveByDoctorAndDateAsync(int doctorId, DateTime date, CancellationToken ct = default);
 
