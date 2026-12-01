@@ -1,0 +1,40 @@
+@model MediCare.Web.Models.Clinical.MedicalRecordFormViewModel
+@{
+    ViewData["Title"] = "Edit medical record";
+    var recordId = (int)ViewData["RecordId"]!;
+}
+
+<div class="mc-page-header">
+    <div class="mc-page-title">
+        <a class="mc-back" asp-action="Details" asp-route-id="@recordId">← Back to record</a>
+        <h1>Edit medical record</h1>
+        <span class="mc-muted">@Model.Patient?.FullName</span>
+    </div>
+</div>
+
+<div class="mc-dashboard-grid">
+    <section class="mc-card mc-calendar-card">
+        <form asp-action="Edit" asp-route-id="@recordId" method="post" class="mc-form" novalidate>
+            <div asp-validation-summary="ModelOnly" class="mc-notice mc-notice-error" role="alert"></div>
+            <input type="hidden" asp-for="PatientId" />
+
+            <partial name="_RecordFields" model="Model" />
+
+            <div class="d-flex gap-2 flex-wrap">
+                <button type="submit" class="mc-btn mc-btn-primary">Save changes</button>
+                <a class="mc-btn mc-btn-outline" asp-action="Details" asp-route-id="@recordId">Cancel</a>
+            </div>
+        </form>
+    </section>
+
+    <aside class="mc-side-column">
+        @if (Model.Patient is not null)
+        {
+            <partial name="_PatientSummary" model="Model.Patient" />
+        }
+    </aside>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

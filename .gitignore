@@ -489,3 +489,6 @@ $RECYCLE.BIN/
 
 # Uploaded files (doctor photos etc.)
 /MediCare.Web/wwwroot/uploads/
+
+# Uploaded medical documents (patient data – never commit)
+/MediCare.Web/Uploads/

@@ -1,0 +1,96 @@
+@model MediCare.Web.Models.Clinical.MedicalRecordDetailsViewModel
+@using MediCare.Data.Models.Enums
+@{
+    ViewData["Title"] = "Medical record";
+    var r = Model.Record;
+}
+
+<div class="mc-page-header">
+    <div class="mc-page-title">
+        <a class="mc-back" asp-controller="DoctorPatients" asp-action="Details" asp-route-id="@r.PatientId">← @r.PatientName</a>
+        <h1>@r.Diagnosis</h1>
+        <span class="mc-muted">Visit on @ClinicClock.FromUtc(r.VisitDate).ToString("dddd, d MMMM yyyy") · @r.DoctorName</span>
+    </div>
+    <div class="mc-header-actions">
+        <a class="mc-btn-sm mc-btn-outline" asp-action="Edit" asp-route-id="@r.Id">Edit</a>
+        <a class="mc-btn mc-btn-primary" asp-controller="Prescriptions" asp-action="Create" asp-route-medicalRecordId="@r.Id">+ Write prescription</a>
+    </div>
+</div>
+
+<div class="mc-dashboard-grid">
+    <div class="mc-calendar-card d-flex flex-column gap-3">
+        <section class="mc-card">
+            <h2>Visit notes</h2>
+            <dl class="mc-details mc-details-wide">
+                <dt>Symptoms</dt><dd class="mc-prewrap">@r.Symptoms</dd>
+                <dt>Diagnosis</dt><dd>@r.Diagnosis</dd>
+                <dt>Treatment</dt><dd class="mc-prewrap">@(r.TreatmentNotes ?? "—")</dd>
+            </dl>
+        </section>
+
+        <section class="mc-card">
+            <div class="mc-card-head">
+                <h2>Prescriptions</h2>
+                <a class="mc-link" asp-controller="Prescriptions" asp-action="Create" asp-route-medicalRecordId="@r.Id">+ New</a>
+            </div>
+            @if (Model.Prescriptions.Count == 0)
+            {
+                <p class="mc-empty">No prescription for this visit yet.</p>
+            }
+            @foreach (var p in Model.Prescriptions)
+            {
+                <div class="mc-request">
+                    <div class="mc-request-head">
+                        <strong>@p.PrescriptionNumber</strong>
+                        <span class="mc-request-when">@ClinicClock.FromUtc(p.IssuedDate).ToString("d MMM yyyy")</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="mc-request-reason">@p.ItemsCount medication(s)</span>
+                        <a class="mc-btn-sm mc-btn-outline" asp-controller="Prescriptions" asp-action="Details" asp-route-id="@p.Id">View / print</a>
+                    </div>
+                </div>
+            }
+        </section>
+
+        <section class="mc-card">
+            <h2>Files</h2>
+            @if (r.Documents.Count == 0)
+            {
+                <p class="mc-empty">No files attached.</p>
+            }
+            else
+            {
+                <ul class="mc-files">
+                    @foreach (var d in r.Documents)
+                    {
+                        <li>
+                            <span class="mc-file-icon" aria-hidden="true">@(d.ContentType == "application/pdf" ? "PDF" : "IMG")</span>
+                            <div class="mc-file-text">
+                                <a asp-action="Download" asp-route-documentId="@d.Id">@d.FileName</a>
+                                <span class="mc-muted small">@d.DocumentType · @ClinicClock.FromUtc(d.UploadedAt).ToString("d MMM yyyy")</span>
+                            </div>
+                            <form asp-action="DeleteDocument" asp-route-documentId="@d.Id" method="post" class="ms-auto"
+                                  data-confirm="Remove &quot;@d.FileName&quot;? This cannot be undone.">
+                                <button type="submit" class="mc-link-btn is-danger">Remove</button>
+                            </form>
+                        </li>
+                    }
+                </ul>
+            }
+
+            <form asp-action="Upload" asp-route-id="@r.Id" method="post" enctype="multipart/form-data" class="mc-upload">
+                <input type="file" name="files" class="mc-input" multiple accept=".pdf,.jpg,.jpeg,.png" required aria-label="Files to upload" />
+                <select name="documentType" class="mc-input" aria-label="File type" asp-items="Html.GetEnumSelectList<DocumentType>()"></select>
+                <button type="submit" class="mc-btn-sm mc-btn-primary">Upload</button>
+            </form>
+            <span class="mc-hint">PDF, JPG or PNG · up to 5 files, 10 MB each.</span>
+        </section>
+    </div>
+
+    <aside class="mc-side-column">
+        @if (Model.Patient is not null)
+        {
+            <partial name="_PatientSummary" model="Model.Patient" />
+        }
+    </aside>
+</div>
