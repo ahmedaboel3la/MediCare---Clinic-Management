@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -268,8 +268,21 @@
                         <li class="nav-item"><a class="nav-link" href="/#admin">Admin</a></li>
                     </ul>
                     <div class="header-actions">
-                        <a href="#" class="sign-in-btn" id="openSignIn">Sign in</a>
-                        <a href="#" class="sign-up-btn" id="openSignUp">Sign up</a>
+                        @* T12: real sign-in / sign-up (AccountController). Signed-in users get the bell (T18),
+                           a link to their role's dashboard and sign out. *@
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <partial name="_NotificationBell" />
+                            <a asp-controller="Account" asp-action="Login" class="sign-in-btn">My dashboard</a>
+                            <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                                <button type="submit" class="sign-up-btn">Sign out</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <a asp-controller="Account" asp-action="Login" class="sign-in-btn">Sign in</a>
+                            <a asp-controller="Account" asp-action="RegisterPatient" class="sign-up-btn">Sign up</a>
+                        }
                         <a href="/#search" class="book-btn">Book appointment</a>
                     </div>
                 </div>
@@ -293,125 +306,8 @@
         </div>
     </footer>
 
-    <div class="signin-overlay" id="signInModal" aria-hidden="true">
-        <div class="signin-dialog" role="dialog" aria-modal="true" aria-labelledby="signInTitle">
-            <button type="button" class="signin-close" id="closeSignIn" aria-label="Close">&times;</button>
-            <div class="signin-brand">+ MEDICARE</div>
-            <h2 id="signInTitle">Welcome back</h2>
-            <p>Sign in interface preview</p>
-            <form id="signInForm">
-                <label for="signInEmail">Email address</label>
-                <input type="email" id="signInEmail" placeholder="name@example.com" required />
-                <label for="signInPassword">Password</label>
-                <input type="password" id="signInPassword" placeholder="Enter your password" required minlength="4" />
-                <button type="submit" class="signin-submit">Sign in</button>
-            </form>
-            <div id="signInStatus" class="signin-status" role="status" aria-live="polite"></div>
-            <div class="signin-note">Demo only: secure account authentication has not been connected to the backend yet.</div>
-            <p class="signin-switch">Don't have an account? <a href="#" id="switchToSignUp">Sign up</a></p>
-        </div>
-    </div>
-
-    <div class="signin-overlay" id="signUpModal" aria-hidden="true">
-        <div class="signin-dialog" role="dialog" aria-modal="true" aria-labelledby="signUpTitle">
-            <button type="button" class="signin-close" id="closeSignUp" aria-label="Close">&times;</button>
-            <div class="signin-brand">+ MEDICARE</div>
-            <h2 id="signUpTitle">Create your account</h2>
-            <p>Join MediCare to manage your appointments and health records.</p>
-            <form id="signUpForm">
-                <label for="signUpName">Full name</label>
-                <input type="text" id="signUpName" placeholder="Your full name" required />
-                <label for="signUpEmail">Email address</label>
-                <input type="email" id="signUpEmail" placeholder="name@example.com" required />
-                <label for="signUpPassword">Password</label>
-                <input type="password" id="signUpPassword" placeholder="At least 4 characters" required minlength="4" />
-                <label for="signUpConfirmPassword">Confirm password</label>
-                <input type="password" id="signUpConfirmPassword" placeholder="Repeat your password" required minlength="4" />
-                <button type="submit" class="signin-submit">Create account</button>
-            </form>
-            <div id="signUpStatus" class="signin-status" role="status" aria-live="polite"></div>
-            <div class="signin-note">Demo only: account creation will require backend registration to create a real secure account.</div>
-            <p class="signin-switch">Already have an account? <a href="#" id="switchToSignIn">Sign in</a></p>
-        </div>
-    </div>
-
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-            document.addEventListener("DOMContentLoaded", function () {
-                const signInModal = document.getElementById("signInModal");
-                const signUpModal = document.getElementById("signUpModal");
-                const signInStatus = document.getElementById("signInStatus");
-                const signUpStatus = document.getElementById("signUpStatus");
-
-                function showModal(modal, focusId) {
-                    modal.classList.add("show");
-                    modal.setAttribute("aria-hidden", "false");
-                    const focusElement = document.getElementById(focusId);
-                    if (focusElement) focusElement.focus();
-                }
-
-                function hideModal(modal) {
-                    modal.classList.remove("show");
-                    modal.setAttribute("aria-hidden", "true");
-                }
-
-                document.getElementById("openSignIn").addEventListener("click", function (event) {
-                    event.preventDefault();
-                    showModal(signInModal, "signInEmail");
-                });
-                document.getElementById("openSignUp").addEventListener("click", function (event) {
-                    event.preventDefault();
-                    showModal(signUpModal, "signUpName");
-                });
-                document.getElementById("closeSignIn").addEventListener("click", () => hideModal(signInModal));
-                document.getElementById("closeSignUp").addEventListener("click", () => hideModal(signUpModal));
-
-                document.getElementById("switchToSignUp").addEventListener("click", function (event) {
-                    event.preventDefault();
-                    hideModal(signInModal);
-                    showModal(signUpModal, "signUpName");
-                });
-                document.getElementById("switchToSignIn").addEventListener("click", function (event) {
-                    event.preventDefault();
-                    hideModal(signUpModal);
-                    showModal(signInModal, "signInEmail");
-                });
-
-                [signInModal, signUpModal].forEach(modal => {
-                    modal.addEventListener("click", function (event) {
-                        if (event.target === modal) hideModal(modal);
-                    });
-                });
-                document.addEventListener("keydown", function (event) {
-                    if (event.key === "Escape") {
-                        hideModal(signInModal);
-                        hideModal(signUpModal);
-                    }
-                });
-
-                document.getElementById("signInForm").addEventListener("submit", function (event) {
-                    event.preventDefault();
-                    if (!this.reportValidity()) return;
-                    signInStatus.textContent = "Your details were entered successfully. Real account sign-in needs backend authentication.";
-                    signInStatus.style.color = "#9a6700";
-                });
-
-                document.getElementById("signUpForm").addEventListener("submit", function (event) {
-                    event.preventDefault();
-                    if (!this.reportValidity()) return;
-                    const password = document.getElementById("signUpPassword").value;
-                    const confirmPassword = document.getElementById("signUpConfirmPassword").value;
-                    if (password !== confirmPassword) {
-                        signUpStatus.textContent = "Passwords do not match. Please try again.";
-                        signUpStatus.style.color = "#c0392b";
-                        document.getElementById("signUpConfirmPassword").focus();
-                        return;
-                    }
-                    signUpStatus.textContent = "The sign-up form is working. Saving a real account requires backend registration.";
-                    signUpStatus.style.color = "#9a6700";
-                });
-            });
-    </script>
 
     @await RenderSectionAsync("Scripts", required: false)
 </body>
