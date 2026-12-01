@@ -14,16 +14,18 @@ public interface IDoctorRepository : IGenericRepository<Doctor>
 
     // Search & filter (patients see approved + active doctors only by default)
     Task<PagedResult<Doctor>> SearchAsync(
-        string? searchTerm,
-        int? specializationId,
-        int? branchId,
-        decimal? minFee,
-        decimal? maxFee,
-        int? minYearsOfExperience,
-        bool approvedOnly = true,
-        int pageNumber = 1,
-        int pageSize = 10,
-        CancellationToken ct = default);
+    string? searchTerm,
+    int? specializationId,
+    int? branchId,
+    decimal? minFee,
+    decimal? maxFee,
+    int? minYearsOfExperience,
+    DateTime? availableDate = null,
+    TimeSpan? availableTime = null,
+    bool approvedOnly = true,
+    int pageNumber = 1,
+    int pageSize = 10,
+    CancellationToken ct = default);
 
     // Admin approval queue
     Task<IReadOnlyList<Doctor>> GetPendingApprovalAsync(CancellationToken ct = default);

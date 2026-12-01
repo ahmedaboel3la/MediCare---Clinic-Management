@@ -13,10 +13,8 @@
         <span class="mc-muted">Tuesday, 8 December · Downtown branch</span>
     </div>
     <div class="mc-header-actions">
-        <button type="button" class="mc-icon-btn" aria-label="Notifications, 3 new">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F1E2A" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 8a6 6 0 1112 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4"></path></svg>
-            <span class="mc-badge-dot"></span>
-        </button>
+        @* T18: real notification bell (SignalR). Shows nothing until the doctor is signed in. *@
+        <partial name="_NotificationBell" view-data='new ViewDataDictionary(ViewData) { { "BellButtonClass", "mc-icon-btn" } }' />
         <a class="mc-btn mc-btn-primary" href="#">+ New prescription</a>
     </div>
 </div>

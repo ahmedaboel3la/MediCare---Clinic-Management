@@ -8,6 +8,7 @@ namespace MediCare.Data.Repositories;
 
 public class DoctorRepository : GenericRepository<Doctor>, IDoctorRepository
 {
+   
     public DoctorRepository(ApplicationDbContext context) : base(context) { }
 
     private IQueryable<Doctor> WithDetails()
@@ -30,16 +31,18 @@ public class DoctorRepository : GenericRepository<Doctor>, IDoctorRepository
             .FirstOrDefaultAsync(d => d.Id == id, ct);
 
     public async Task<PagedResult<Doctor>> SearchAsync(
-        string? searchTerm,
-        int? specializationId,
-        int? branchId,
-        decimal? minFee,
-        decimal? maxFee,
-        int? minYearsOfExperience,
-        bool approvedOnly = true,
-        int pageNumber = 1,
-        int pageSize = 10,
-        CancellationToken ct = default)
+     string? searchTerm,
+     int? specializationId,
+     int? branchId,
+     decimal? minFee,
+     decimal? maxFee,
+     int? minYearsOfExperience,
+     DateTime? availableDate = null,
+     TimeSpan? availableTime = null,
+     bool approvedOnly = true,
+     int pageNumber = 1,
+     int pageSize = 10,
+     CancellationToken ct = default)
     {
         var query = WithDetails().AsNoTracking();
 
@@ -69,6 +72,34 @@ public class DoctorRepository : GenericRepository<Doctor>, IDoctorRepository
 
         if (minYearsOfExperience.HasValue)
             query = query.Where(d => d.YearsOfExperience >= minYearsOfExperience.Value);
+
+        if (availableDate.HasValue && availableTime.HasValue)
+        {
+            var date = availableDate.Value.Date;
+            var nextDate = date.AddDays(1);
+            var day = date.DayOfWeek;
+            var time = availableTime.Value;
+
+            query = query.Where(d =>
+                d.Schedules.Any(s =>
+                    s.DayOfWeek == day &&
+                    !s.IsDayOff &&
+                    s.StartTime <= time &&
+                    s.EndTime > time)
+                &&
+                !d.Vacations.Any(v =>
+                    v.StartDate < nextDate &&
+                    v.EndDate >= date)
+                &&
+                !d.Appointments.Any(a =>
+                    a.AppointmentDate >= date &&
+                    a.AppointmentDate < nextDate &&
+                    (a.Status == AppointmentStatus.Pending ||
+                     a.Status == AppointmentStatus.Confirmed) &&
+                    a.StartTime <= time &&
+                    a.EndTime > time)
+            );
+        }
 
         return await query
             .OrderBy(d => d.User.FullName)
