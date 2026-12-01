@@ -9,7 +9,8 @@ namespace MediCare.Services.Implementations;
 
 public class SmsService : ISmsService
 {
-    private readonly string _phoneNumber;
+    private readonly string? _phoneNumber;
+    private readonly bool _configured;
 
     public SmsService(IConfiguration configuration)
     {
@@ -18,14 +19,22 @@ public class SmsService : ISmsService
 
         _phoneNumber = configuration["Twilio:PhoneNumber"];
 
-        TwilioClient.Init(accountSid, authToken);
+        // Twilio keys are optional on a developer machine; only initialise when they are set.
+        _configured = !string.IsNullOrWhiteSpace(accountSid)
+                      && !string.IsNullOrWhiteSpace(authToken)
+                      && !string.IsNullOrWhiteSpace(_phoneNumber);
+        if (_configured)
+            TwilioClient.Init(accountSid, authToken);
     }
 
     public async Task SendSmsAsync(string to, string message)
     {
+        if (!_configured)
+            throw new InvalidOperationException("SMS is not configured (Twilio:AccountSid, AuthToken and PhoneNumber).");
+
         await MessageResource.CreateAsync(
             body: message,
-            from: new PhoneNumber(_phoneNumber),
+            from: new PhoneNumber(_phoneNumber!),
             to: new PhoneNumber(to)
         );
     }

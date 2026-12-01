@@ -8,7 +8,7 @@ namespace MediCare.Services.Implementations;
 
 public class EmailService : IEmailService
 {
-    private readonly SendGridClient _client;
+    private readonly SendGridClient? _client;
     private readonly EmailAddress _from;
 
     public EmailService(IConfiguration configuration)
@@ -17,7 +17,10 @@ public class EmailService : IEmailService
         var fromEmail = configuration["SendGrid:FromEmail"];
         var fromName = configuration["SendGrid:FromName"];
 
-        _client = new SendGridClient(apiKey);
+        // SendGrid keys are optional on a developer machine. Creating the client with an empty key throws,
+        // which used to stop the reminder job (it resolves this service on every run) even for in-app reminders.
+        if (!string.IsNullOrWhiteSpace(apiKey))
+            _client = new SendGridClient(apiKey);
         _from = new EmailAddress(fromEmail, fromName);
     }
 
@@ -26,6 +29,9 @@ public class EmailService : IEmailService
         string subject,
         string htmlContent)
     {
+        if (_client is null)
+            throw new InvalidOperationException("Email is not configured (SendGrid:ApiKey).");
+
         var message = MailHelper.CreateSingleEmail(
             _from,
             new EmailAddress(to),
