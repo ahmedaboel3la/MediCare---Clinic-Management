@@ -24,6 +24,7 @@ public class DoctorRepository : GenericRepository<Doctor>, IDoctorRepository
 
     public async Task<Doctor?> GetWithSchedulesAndVacationsAsync(int id, CancellationToken ct = default)
         => await Context.Doctors
+            .Include(d => d.User)
             .Include(d => d.Schedules)
             .Include(d => d.Vacations)
             .FirstOrDefaultAsync(d => d.Id == id, ct);

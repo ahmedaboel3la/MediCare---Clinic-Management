@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 
-namespace Web_caree.Controllers
+namespace MediCare.Web.Controllers.Controllers
 {
     public class DoctorController : Controller
     {

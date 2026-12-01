@@ -8,6 +8,8 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using MediCare.Data.Repositories;
 using MediCare.Data.Repositories.Interfaces;
+using MediCare.Services.Factories;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,6 +19,11 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 
 // Repositories (T10): one UnitOfWork per request, sharing the request's DbContext.
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+builder.Services.AddScoped<IAppointmentFactory, AppointmentFactory>();
+builder.Services.AddScoped<IAppointmentService, AppointmentService>();
+
+builder.Services.AddScoped<IAdminService, AdminService>();
 
 // ---------- Identity ----------
 builder.Services
