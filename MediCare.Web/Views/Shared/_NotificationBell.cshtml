@@ -1,0 +1,46 @@
+@*
+    T18 – Notification bell (dropdown with the latest notifications) + toast area + SignalR client.
+    Usage:  <partial name="_NotificationBell" />
+    Custom button style (e.g. the dashboard):
+            <partial name="_NotificationBell" view-data='new ViewDataDictionary(ViewData) { { "BellButtonClass", "mc-icon-btn" } }' />
+    No @model on purpose: a partial without a model receives the page's model, whatever its type.
+    Renders nothing for anonymous users. All behaviour is in wwwroot/js/notifications.js.
+*@
+@{
+    var buttonClass = ViewData["BellButtonClass"] as string ?? "btn btn-link nav-link text-dark position-relative";
+}
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <div class="dropdown mc-notifications" id="mc-notifications"
+         data-recent-url="@Url.Action("Recent", "Notifications")"
+         data-mark-read-url="@Url.Action("MarkRead", "Notifications")"
+         data-mark-all-url="@Url.Action("MarkAllRead", "Notifications")"
+         data-hub-url="@Url.Content("~/hubs/notifications")">
+
+        <button type="button" class="@buttonClass mc-notif-button"
+                data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"
+                aria-label="Notifications" data-notif-button>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 8a6 6 0 1112 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4"></path></svg>
+            <span class="mc-notif-count" data-notif-count hidden>0</span>
+        </button>
+
+        <div class="dropdown-menu dropdown-menu-end p-0 mc-notif-menu">
+            <div class="mc-notif-header">
+                <strong>Notifications</strong>
+                <button type="button" class="btn btn-link btn-sm p-0" data-notif-mark-all>Mark all as read</button>
+            </div>
+            <ul class="list-unstyled mb-0 mc-notif-list" data-notif-list aria-live="polite"></ul>
+            <p class="mc-notif-empty mb-0" data-notif-empty>No notifications yet.</p>
+        </div>
+
+        @* Token for the POST calls (mark as read). *@
+        <span hidden data-notif-token>@Html.AntiForgeryToken()</span>
+    </div>
+
+    <div class="toast-container position-fixed bottom-0 end-0 p-3 mc-notif-toasts" data-notif-toasts></div>
+
+    <link rel="stylesheet" href="~/css/notifications.css" asp-append-version="true" />
+    @* defer = runs after the page (and Bootstrap) has loaded, in this order. *@
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js" defer></script>
+    <script src="~/js/notifications.js" asp-append-version="true" defer></script>
+}
