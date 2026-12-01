@@ -1,0 +1,83 @@
+@model MediCare.Web.Models.Admin.AdminSpecializationsViewModel
+@{
+    ViewData["Title"] = "Specializations";
+}
+
+<div class="mc-page-header">
+    <div class="mc-page-title">
+        <h1>Specializations</h1>
+        <span class="mc-muted">Doctors pick one when they register. Inactive ones are hidden from patients and new registrations.</span>
+    </div>
+    <div class="mc-header-actions">
+        <a class="mc-btn-sm mc-btn-outline" asp-controller="Admin" asp-action="Export" asp-route-report="specializations" asp-route-format="excel">Export</a>
+    </div>
+</div>
+
+<div class="mc-dashboard-grid">
+    <section class="mc-card mc-calendar-card">
+        @if (Model.Specializations.Count == 0)
+        {
+            <p class="mc-empty">No specializations yet. Add the first one.</p>
+        }
+        else
+        {
+            <div class="mc-table-wrap">
+                <table class="mc-table">
+                    <thead><tr><th>Name</th><th>Description</th><th>Active</th><th>Doctors</th><th class="text-end"></th></tr></thead>
+                    <tbody>
+                        @foreach (var s in Model.Specializations)
+                        {
+                            var formId = $"spec-{s.Id}";
+                            <tr>
+                                <td><input class="mc-input" form="@formId" name="Name" value="@s.Name" maxlength="100" required aria-label="Name" /></td>
+                                <td><input class="mc-input" form="@formId" name="Description" value="@s.Description" maxlength="500" aria-label="Description" /></td>
+                                <td>
+                                    <label class="mc-switch">
+                                        <input type="checkbox" form="@formId" name="IsActive" value="true" checked="@s.IsActive" aria-label="Active" />
+                                    </label>
+                                    <input type="hidden" form="@formId" name="IsActive" value="false" />
+                                </td>
+                                <td>@s.DoctorsCount</td>
+                                <td class="text-end">
+                                    <div class="mc-row-actions">
+                                        <form id="@formId" asp-action="UpdateSpecialization" asp-route-id="@s.Id" method="post">
+                                            <button type="submit" class="mc-btn-sm mc-btn-outline">Save</button>
+                                        </form>
+                                        @if (s.DoctorsCount == 0)
+                                        {
+                                            <form asp-action="DeleteSpecialization" asp-route-id="@s.Id" method="post" data-confirm="Delete @s.Name?">
+                                                <button type="submit" class="mc-link-btn is-danger">Delete</button>
+                                            </form>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+
+    <aside class="mc-side-column">
+        <section class="mc-card">
+            <h2>Add specialization</h2>
+            <form asp-action="CreateSpecialization" method="post" class="mc-form">
+                <div class="mc-field">
+                    <label asp-for="NewSpecialization.Name" class="mc-label">Name</label>
+                    <input asp-for="NewSpecialization.Name" class="mc-input" placeholder="e.g. Ophthalmology" />
+                    <span asp-validation-for="NewSpecialization.Name" class="mc-field-error"></span>
+                </div>
+                <div class="mc-field">
+                    <label asp-for="NewSpecialization.Description" class="mc-label">Description (optional)</label>
+                    <textarea asp-for="NewSpecialization.Description" class="mc-input" rows="2"></textarea>
+                </div>
+                <button type="submit" class="mc-btn-sm mc-btn-primary">Add</button>
+            </form>
+        </section>
+    </aside>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
