@@ -73,6 +73,12 @@ builder.Services.AddScoped<IMedicalDocumentService, MedicalDocumentService>();
 builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddScoped<ISmsService, SmsService>();
 
+// Report export (T32) – used by AdminController.Export (was not registered yet).
+builder.Services.AddScoped<IReportExportService, ReportExportService>();
+
+// Doctor / admin pages (T21 / T25 / T31): read-only lookups for the signed-in doctor and admin tables.
+builder.Services.AddScoped<MediCare.Web.Services.IPortalQueries, MediCare.Web.Services.PortalQueries>();
+
 // ---------- Notifications + SignalR (T18) ----------
 builder.Services.AddSignalR();   // T29 adds .AddAzureSignalR() for Azure SignalR Service
 builder.Services.AddSingleton<INotificationFactory, NotificationFactory>();

@@ -1,6 +1,7 @@
 @*
-    App shell for signed-in areas (Doctor now, Admin in T31): dark sidebar on the left, page content on the right.
-    Each area picks its sidebar by setting ViewData["Sidebar"] (see Views/DoctorDashboard/_ViewStart.cshtml).
+    App shell for signed-in areas (Doctor, Admin): dark sidebar on the left, page content on the right.
+    Each area picks its sidebar by setting ViewData["Sidebar"] in its folder's _ViewStart.cshtml.
+    Controllers can show a one-off message with TempData["Success"] / TempData["Error"].
 *@
 <!DOCTYPE html>
 <html lang="en">
@@ -13,6 +14,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/forms.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
 </head>
 <body class="mc-body">
@@ -20,12 +22,29 @@
         <partial name="@(ViewData["Sidebar"] as string ?? "_DoctorSidebar")" />
 
         <main class="mc-main" id="main-content">
+            @if (TempData["Success"] is string success)
+            {
+                <div class="mc-notice mc-notice-info mc-flash" role="status">@success</div>
+            }
+            @if (TempData["Error"] is string error)
+            {
+                <div class="mc-notice mc-notice-error mc-flash" role="alert">@error</div>
+            }
+
             @RenderBody()
         </main>
     </div>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Forms with data-confirm="question" ask before submitting (e.g. deleting a file).
+        // The text is read from the attribute, never built into JavaScript, so names can't inject code.
+        document.addEventListener('submit', function (e) {
+            const question = e.target.dataset && e.target.dataset.confirm;
+            if (question && !window.confirm(question)) e.preventDefault();
+        });
+    </script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
