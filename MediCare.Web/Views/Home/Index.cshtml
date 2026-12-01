@@ -1,8 +1,363 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Home";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<!-- HERO SECTION -->
+<section class="hero-section" id="search">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-7">
+                <span class="hero-label">CLINIC MANAGEMENT &amp; APPOINTMENTS</span>
+                <h1>The right doctor,<br />at the right time.</h1>
+                <p class="hero-description">
+                    Search by specialization, see real availability, and book in a
+                    few clicks. Your prescriptions and medical history stay in one
+                    secure place.
+                </p>
+
+                <form class="search-box" id="doctorSearchForm" aria-label="Find doctors">
+                    <div class="search-field">
+                        <label for="specialization">Specialization</label>
+                        <select id="specialization">
+                            <option value="All">All specializations</option>
+                            <option value="Cardiology">Cardiology</option>
+                            <option value="Dermatology">Dermatology</option>
+                            <option value="Pediatrics">Pediatrics</option>
+                            <option value="Orthopedics">Orthopedics</option>
+                            <option value="Neurology">Neurology</option>
+                            <option value="Dentistry">Dentistry</option>
+                        </select>
+                    </div>
+                    <div class="search-field">
+                        <label for="location">Location</label>
+                        <input id="location" type="text" placeholder="City or area" />
+                    </div>
+                    <div class="search-field">
+                        <label for="date">Date</label>
+                        <input id="date" type="date" />
+                    </div>
+                    <div class="search-button-wrapper">
+                        <button type="submit" class="search-button">Search</button>
+                    </div>
+                </form>
+                <p id="searchMessage" class="mt-2" role="status" aria-live="polite"></p>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="availability-card">
+                    <div class="availability-heading">
+                        <strong>Next available today</strong>
+                        <span>● Live</span>
+                    </div>
+                    <div class="available-doctor">
+                        <div class="doctor-avatar">SM</div>
+                        <div class="available-doctor-info">
+                            <strong>Dr. Sara Mansour</strong>
+                            <span>Cardiology</span>
+                        </div>
+                        <span class="time-badge">4:30 PM</span>
+                    </div>
+                    <div class="available-doctor">
+                        <div class="doctor-avatar">KA</div>
+                        <div class="available-doctor-info">
+                            <strong>Dr. Karim Adel</strong>
+                            <span>Dermatology</span>
+                        </div>
+                        <span class="time-badge">6:00 PM</span>
+                    </div>
+                    <div class="available-doctor">
+                        <div class="doctor-avatar">NH</div>
+                        <div class="available-doctor-info">
+                            <strong>Dr. Nour Hassan</strong>
+                            <span>Pediatrics</span>
+                        </div>
+                        <span class="time-badge">Tmrw 10:00 AM</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="doctors-section">
+    <div class="container">
+        <div id="specializations">
+            <h2 class="section-title">Browse by specialization</h2>
+            <div class="specialization-list">
+                <button type="button" class="specialization-btn active" data-specialization="All">All</button>
+                <button type="button" class="specialization-btn" data-specialization="Cardiology">Cardiology</button>
+                <button type="button" class="specialization-btn" data-specialization="Dermatology">Dermatology</button>
+                <button type="button" class="specialization-btn" data-specialization="Pediatrics">Pediatrics</button>
+                <button type="button" class="specialization-btn" data-specialization="Orthopedics">Orthopedics</button>
+                <button type="button" class="specialization-btn" data-specialization="Neurology">Neurology</button>
+                <button type="button" class="specialization-btn" data-specialization="Dentistry">Dentistry</button>
+            </div>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-lg-3">
+                <aside class="filters-card">
+                    <h3>Filters</h3>
+                    <div class="filter-group">
+                        <h4>AVAILABILITY</h4>
+                        <label><input type="checkbox" id="availableToday" /> Available today</label>
+                        <label><input type="checkbox" id="availableWeek" /> This week</label>
+                        <label><input type="checkbox" id="weekendSlots" /> Weekend slots</label>
+                    </div>
+                    <div class="filter-group">
+                        <h4>LOCATION</h4>
+                        <label><input type="checkbox" class="branch-filter" value="Downtown" /> Downtown branch</label>
+                        <label><input type="checkbox" class="branch-filter" value="North" /> North branch</label>
+                    </div>
+                    <div class="filter-group">
+                        <h4>CONSULTATION FEE</h4>
+                        <input type="range" min="0" max="100" value="65" class="fee-range" />
+                        <small>Up to [MAX FEE]</small>
+                    </div>
+                </aside>
+            </div>
+
+            <div class="col-lg-9">
+                <div class="doctors-heading" id="doctors">
+                    <h2 id="doctorsCount">All doctors · 6 available</h2>
+                    <label>
+                        Sort by
+                        <select id="doctorSort">
+                            <option value="default">Earliest available</option>
+                            <option value="rating">Highest rated</option>
+                        </select>
+                    </label>
+                </div>
+
+                <div class="row g-3" id="doctorList">
+                    <div class="col-md-6 col-xl-4 doctor-item" data-specialization="Cardiology" data-location="Downtown" data-name="Dr. Sara Mansour" data-rating="4.9" data-day="today">
+                        <div class="doctor-card">
+                            <div class="doctor-card-header">
+                                <div class="doctor-avatar light-avatar">SM</div>
+                                <div><h3>Dr. Sara Mansour</h3><p>Cardiology</p></div>
+                            </div>
+                            <div class="doctor-details"><span>★ 4.9</span><span>14 yrs exp.</span><span>Downtown</span></div>
+                            <div class="next-slot"><div><small>Next slot</small><strong>Today, 4:30 PM</strong></div><a href="/Booking/Index" class="doctor-book-btn">Book</a></div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 col-xl-4 doctor-item" data-specialization="Dermatology" data-location="North" data-name="Dr. Karim Adel" data-rating="4.8" data-day="today">
+                        <div class="doctor-card">
+                            <div class="doctor-card-header">
+                                <div class="doctor-avatar light-avatar">KA</div>
+                                <div><h3>Dr. Karim Adel</h3><p>Dermatology</p></div>
+                            </div>
+                            <div class="doctor-details"><span>★ 4.8</span><span>9 yrs exp.</span><span>North</span></div>
+                            <div class="next-slot"><div><small>Next slot</small><strong>Today, 6:00 PM</strong></div><a href="/Booking/Index" class="doctor-book-btn">Book</a></div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 col-xl-4 doctor-item" data-specialization="Pediatrics" data-location="Downtown" data-name="Dr. Nour Hassan" data-rating="4.9" data-day="tomorrow">
+                        <div class="doctor-card">
+                            <div class="doctor-card-header">
+                                <div class="doctor-avatar light-avatar">NH</div>
+                                <div><h3>Dr. Nour Hassan</h3><p>Pediatrics</p></div>
+                            </div>
+                            <div class="doctor-details"><span>★ 4.9</span><span>11 yrs exp.</span><span>Downtown</span></div>
+                            <div class="next-slot"><div><small>Next slot</small><strong>Tomorrow, 10:00 AM</strong></div><a href="/Booking/Index" class="doctor-book-btn">Book</a></div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 col-xl-4 doctor-item" data-specialization="Orthopedics" data-location="North" data-name="Dr. Omar Farouk" data-rating="4.7" data-day="tomorrow">
+                        <div class="doctor-card">
+                            <div class="doctor-card-header">
+                                <div class="doctor-avatar light-avatar">OF</div>
+                                <div><h3>Dr. Omar Farouk</h3><p>Orthopedics</p></div>
+                            </div>
+                            <div class="doctor-details"><span>★ 4.7</span><span>17 yrs exp.</span><span>North</span></div>
+                            <div class="next-slot"><div><small>Next slot</small><strong>Tomorrow, 1:15 PM</strong></div><a href="/Booking/Index" class="doctor-book-btn">Book</a></div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 col-xl-4 doctor-item" data-specialization="Neurology" data-location="Downtown" data-name="Dr. Laila Ragab" data-rating="4.8" data-day="weekend">
+                        <div class="doctor-card">
+                            <div class="doctor-card-header">
+                                <div class="doctor-avatar light-avatar">LR</div>
+                                <div><h3>Dr. Laila Ragab</h3><p>Neurology</p></div>
+                            </div>
+                            <div class="doctor-details"><span>★ 4.8</span><span>12 yrs exp.</span><span>Downtown</span></div>
+                            <div class="next-slot"><div><small>Next slot</small><strong>Sun, 11:30 AM</strong></div><a href="/Booking/Index" class="doctor-book-btn">Book</a></div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 col-xl-4 doctor-item" data-specialization="Cardiology" data-location="North" data-name="Dr. Youssef Samir" data-rating="4.6" data-day="weekend">
+                        <div class="doctor-card">
+                            <div class="doctor-card-header">
+                                <div class="doctor-avatar light-avatar">YS</div>
+                                <div><h3>Dr. Youssef Samir</h3><p>Cardiology</p></div>
+                            </div>
+                            <div class="doctor-details"><span>★ 4.6</span><span>8 yrs exp.</span><span>North</span></div>
+                            <div class="next-slot"><div><small>Next slot</small><strong>Sun, 3:00 PM</strong></div><a href="/Booking/Index" class="doctor-book-btn">Book</a></div>
+                        </div>
+                    </div>
+                </div>
+                <p id="noDoctorsMessage" class="alert alert-light mt-3" style="display:none;">No doctors match your search. Try changing the filters.</p>
+            </div>
+        </div>
+
+        <div class="row g-3 user-types">
+            <div class="col-md-4">
+                <a href="/Patient/Index" class="user-type-card user-type-card-link">
+                    <h3>I'm a patient</h3>
+                    <p>Book visits, get SMS and email reminders, and download your prescriptions and test results.</p>
+                    <span class="user-type-action">Open patient profile →</span>
+                </a>
+            </div>
+            <div class="col-md-4" id="for-doctors">
+                <div class="user-type-card">
+                    <h3>I'm a doctor</h3>
+                    <p>Manage working hours and vacations, confirm requests, and write digital prescriptions.</p>
+                    <a href="/Doctor/Index">Open doctor dashboard →</a>
+                </div>
+            </div>
+            <div class="col-md-4" id="admin">
+                <div class="user-type-card">
+                    <h3>Clinic admin</h3>
+                    <p>Approve doctors, manage specializations and settings, and track revenue and trends.</p>
+                    <a href="/Admin/Index">Open admin panel →</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    /* Match the patient action to the teal link treatment in the supplied UI. */
+    .user-types .user-type-card-link {
+        display: block;
+        height: 100%;
+        color: inherit !important;
+        text-decoration: none !important;
+        cursor: pointer;
+        transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+    }
+
+        .user-types .user-type-card-link:hover {
+            color: inherit !important;
+            text-decoration: none !important;
+            transform: translateY(-3px);
+            border-color: #d9e8e6;
+            box-shadow: 0 8px 22px rgba(16, 35, 48, .08);
+        }
+
+        .user-types .user-type-card-link:focus-visible {
+            outline: 3px solid rgba(8, 123, 120, .2);
+            outline-offset: 3px;
+        }
+
+    .user-types .user-type-action {
+        display: inline-block;
+        margin-top: 2px;
+        color: #087b78 !important;
+        font-size: 12px;
+        font-weight: 700;
+        text-decoration: none !important;
+        transition: color .2s ease;
+    }
+
+    .user-types .user-type-card-link:hover .user-type-action {
+        color: #066966 !important;
+        text-decoration: underline !important;
+        text-underline-offset: 3px;
+    }
+</style>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const specializationSelect = document.getElementById("specialization");
+            const locationInput = document.getElementById("location");
+            const dateInput = document.getElementById("date");
+            const searchForm = document.getElementById("doctorSearchForm");
+            const buttons = [...document.querySelectorAll(".specialization-btn")];
+            const doctors = [...document.querySelectorAll(".doctor-item")];
+            const countTitle = document.getElementById("doctorsCount");
+            const noDoctorsMessage = document.getElementById("noDoctorsMessage");
+            const searchMessage = document.getElementById("searchMessage");
+            const sortSelect = document.getElementById("doctorSort");
+            const doctorList = document.getElementById("doctorList");
+
+            let activeSpecialization = "All";
+
+            function applyFilters(scrollToResults) {
+                const selectedSpecialization = activeSpecialization;
+                const locationTerm = (locationInput.value || "").trim().toLowerCase();
+                const selectedBranches = [...document.querySelectorAll(".branch-filter:checked")].map(x => x.value);
+                const todayOnly = document.getElementById("availableToday").checked;
+                const weekOnly = document.getElementById("availableWeek").checked;
+                const weekendOnly = document.getElementById("weekendSlots").checked;
+                const requestedDate = dateInput.value;
+                let visibleCount = 0;
+
+                doctors.forEach(doctor => {
+                    const specializationMatch = selectedSpecialization === "All" ||
+                        doctor.dataset.specialization === selectedSpecialization;
+                    const locationMatch = !locationTerm ||
+                        doctor.dataset.location.toLowerCase().includes(locationTerm) ||
+                        doctor.dataset.name.toLowerCase().includes(locationTerm);
+                    const branchMatch = selectedBranches.length === 0 ||
+                        selectedBranches.includes(doctor.dataset.location);
+                    let dateMatch = true;
+
+                    if (todayOnly) dateMatch = dateMatch && doctor.dataset.day === "today";
+                    if (weekOnly) dateMatch = dateMatch && ["today", "tomorrow", "weekend"].includes(doctor.dataset.day);
+                    if (weekendOnly) dateMatch = dateMatch && doctor.dataset.day === "weekend";
+
+                    // The displayed demo schedule has relative labels, not real appointment dates.
+                    // A selected date is therefore not used to claim live availability.
+                    const show = specializationMatch && locationMatch && branchMatch && dateMatch;
+                    doctor.style.display = show ? "" : "none";
+                    if (show) visibleCount++;
+                });
+
+                const label = selectedSpecialization === "All" ? "All doctors" : selectedSpecialization;
+                countTitle.textContent = `${label} · ${visibleCount} available`;
+                noDoctorsMessage.style.display = visibleCount === 0 ? "block" : "none";
+
+                if (requestedDate) {
+                    searchMessage.textContent = "Date selected. The displayed doctor slots are sample data; live date availability is not connected yet.";
+                } else {
+                    searchMessage.textContent = visibleCount ? `${visibleCount} doctor(s) found.` : "No matching doctors found.";
+                }
+
+                if (scrollToResults) document.getElementById("doctors").scrollIntoView({ behavior: "smooth" });
+            }
+
+            function setSpecialization(value) {
+                activeSpecialization = value;
+                specializationSelect.value = value;
+                buttons.forEach(button => button.classList.toggle("active", button.dataset.specialization === value));
+                applyFilters(false);
+            }
+
+            buttons.forEach(button => {
+                button.addEventListener("click", () => {
+                    setSpecialization(button.dataset.specialization);
+                });
+            });
+
+            searchForm.addEventListener("submit", function (event) {
+                event.preventDefault();
+                setSpecialization(specializationSelect.value || "All");
+                applyFilters(true);
+            });
+
+            document.querySelectorAll(".branch-filter, #availableToday, #availableWeek, #weekendSlots")
+                .forEach(input => input.addEventListener("change", () => applyFilters(false)));
+
+            sortSelect.addEventListener("change", function () {
+                if (this.value === "rating") {
+                    const sorted = [...doctors].sort((a, b) => Number(b.dataset.rating) - Number(a.dataset.rating));
+                    sorted.forEach(item => doctorList.appendChild(item));
+                }
+            });
+
+            setSpecialization("All");
+        });
+    </script>
+}

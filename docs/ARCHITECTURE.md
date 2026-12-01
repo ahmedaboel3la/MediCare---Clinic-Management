@@ -216,8 +216,5 @@ when the server runs in UTC (Azure). Dates the services store in UTC (`VisitDate
 
 | Item | Owner | Effect today |
 |---|---|---|
-| Duplicate `HomeController` / views in `MediCare.Web/Controllers/Controllers` (fix is on branch `omnia_mostafa`) | Omnia | `/` and `/Doctor` return 500 |
-| No seed for specializations, branches or the first Admin account (T06) | Ahmed | Must be added by SQL – see SETUP.md |
-| Notifications on booking / confirm / reject (T22) | Saleh | `NotificationService.NotifyAsync` exists but is not called yet |
-| Patient area (`PatientController`, T19/T30) | Omnia | After sign-in a patient lands on the home page |
-| One failing test (`PatientAlreadyHasAppointmentAtThatTime`) expects a different message | Ahmed | 19/20 tests pass |
+| Branches have no admin screen | – | Add them with SQL (the seeder adds 3 on an empty database) |
+| Patient area (`PatientController`, T19/T30) | Omnia | `/Patient` shows the static design, not real data yet |

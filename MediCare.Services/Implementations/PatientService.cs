@@ -39,7 +39,7 @@ public class PatientService : IPatientService
         {
             Id = patient.Id,
             FullName = patient.User.FullName,
-            Email = patient.User.Email,
+            Email = patient.User.Email ?? string.Empty,
             PhoneNumber = patient.User.PhoneNumber,
             ProfileImagePath = patient.User.ProfileImagePath,
             DateOfBirth = patient.DateOfBirth,
