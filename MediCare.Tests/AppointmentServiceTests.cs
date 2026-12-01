@@ -108,7 +108,7 @@ public class AppointmentServiceTests
             fixture.PatientId, NewBooking(fixture.SecondDoctorId));
 
         Assert.False(result.Succeeded);
-        Assert.Contains("another appointment", result.Error!, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("already booked", result.Error!, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]
