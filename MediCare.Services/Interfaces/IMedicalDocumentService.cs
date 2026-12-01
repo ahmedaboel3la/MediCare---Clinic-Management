@@ -10,8 +10,9 @@ public interface IMedicalDocumentService
     Task<MedicalDocumentDto?> GetDocumentByIdAsync(int id);
 
     Task<bool> UploadDocumentAsync(
-        int medicalRecordId,
-        CreateMedicalDocumentDto dto);
+    int medicalRecordId,
+    Stream fileStream,
+    CreateMedicalDocumentDto dto);
 
     Task<bool> DeleteDocumentAsync(int id);
 }
