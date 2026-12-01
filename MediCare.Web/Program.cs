@@ -7,6 +7,10 @@ using MediCare.Services.Identity;
 using MediCare.Services.Implementations;
 using MediCare.Services.Interfaces;
 using MediCare.Services.Services;
+<<<<<<< Updated upstream
+=======
+using MediCare.Web.BackgroundJobs;
+>>>>>>> Stashed changes
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -58,6 +62,16 @@ builder.Services.AddScoped<IAccountService, AccountService>();
 builder.Services.AddScoped<IDoctorService, DoctorService>();
 builder.Services.AddScoped<IPatientService, PatientService>();
 builder.Services.AddScoped<ISpecializationService, SpecializationService>();
+<<<<<<< Updated upstream
+=======
+builder.Services.AddScoped<IPrescriptionService, PrescriptionService>();
+builder.Services.AddScoped<IMedicalRecordService, MedicalRecordService>();
+builder.Services.AddScoped<IFileStorageService, LocalFileStorageService>();
+builder.Services.AddScoped<IMedicalDocumentService, MedicalDocumentService>();
+builder.Services.AddScoped<IEmailService, EmailService>();
+builder.Services.AddScoped<ISmsService, SmsService>();
+builder.Services.AddHostedService<AppointmentReminderService>();
+>>>>>>> Stashed changes
 
 builder.Services.AddControllersWithViews();
 
