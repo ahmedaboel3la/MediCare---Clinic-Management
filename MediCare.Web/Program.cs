@@ -76,13 +76,27 @@ builder.Services.AddScoped<IPatientService, PatientService>();
 builder.Services.AddScoped<ISpecializationService, SpecializationService>();
 builder.Services.AddScoped<IPrescriptionService, PrescriptionService>();
 builder.Services.AddScoped<IMedicalRecordService, MedicalRecordService>();
-builder.Services.AddScoped<IFileStorageService, LocalFileStorageService>();
+// Files (T24): Azure Blob Storage when configured (T29), otherwise the local disk.
+var blobConnectionString = builder.Configuration["AzureStorage:ConnectionString"];
+if (!string.IsNullOrWhiteSpace(blobConnectionString))
+{
+    var containerName = builder.Configuration["AzureStorage:ContainerName"] ?? "medical-documents";
+    builder.Services.AddSingleton<IFileStorageService>(new AzureBlobFileStorageService(blobConnectionString, containerName));
+}
+else
+{
+    builder.Services.AddScoped<IFileStorageService, LocalFileStorageService>();
+}
 builder.Services.AddScoped<IMedicalDocumentService, MedicalDocumentService>();
 builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddScoped<ISmsService, SmsService>();
 
 // ---------- Notifications + SignalR (T18) ----------
-builder.Services.AddSignalR();   // T29 adds .AddAzureSignalR() for Azure SignalR Service
+var signalR = builder.Services.AddSignalR();
+// T29: on Azure, connections go through Azure SignalR Service (scales past one server).
+// AddAzureSignalR() reads "Azure:SignalR:ConnectionString"; locally it's empty and SignalR runs in-process.
+if (!string.IsNullOrWhiteSpace(builder.Configuration["Azure:SignalR:ConnectionString"]))
+    signalR.AddAzureSignalR();
 builder.Services.AddSingleton<INotificationFactory, NotificationFactory>();
 builder.Services.AddScoped<INotificationPusher, SignalRNotificationPusher>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
@@ -94,9 +108,10 @@ var app = builder.Build();
 // ---------- Database + roles ----------
 using (var scope = app.Services.CreateScope())
 {
-    if (app.Environment.IsDevelopment())
+    // Development: keeps every teammate's local DB on the latest migration.
+    // Azure (T29/T34): set the app setting Database__MigrateOnStartup = true to update Azure SQL on deploy.
+    if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
     {
-        // Keeps every teammate's local DB on the latest migration.
         await scope.ServiceProvider.GetRequiredService<ApplicationDbContext>().Database.MigrateAsync();
     }
 
