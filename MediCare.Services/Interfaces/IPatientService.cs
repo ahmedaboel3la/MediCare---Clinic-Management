@@ -12,7 +12,7 @@ public interface IPatientService
 
     Task<IEnumerable<PatientDto>> GetAllPatientsAsync();
 
-    Task<bool> CreatePatientAsync(int userId,CreatePatientDto dto);
+    Task<bool> CreatePatientAsync(string userId,CreatePatientDto dto);
 
     Task<bool> UpdatePatientAsync(int id,UpdatePatientDto dto);
 

@@ -1,4 +1,5 @@
-﻿namespace MediCare.Services.DTOs.Doctor;
+﻿
+namespace MediCare.Services.DTOs.Doctor;
 
 public class DoctorSearchDto
 {
@@ -13,6 +14,10 @@ public class DoctorSearchDto
     public decimal? MaxFee { get; set; }
 
     public int? MinYearsOfExperience { get; set; }
+
+    public DateTime? AvailableDate { get; set; }
+
+    public TimeSpan? AvailableTime { get; set; }
 
     public int PageNumber { get; set; } = 1;
 

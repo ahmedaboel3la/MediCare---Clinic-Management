@@ -9,7 +9,7 @@ public interface IDoctorService
     Task<DoctorDto?> GetDoctorByIdAsync(int id);
     Task<DoctorDetailsDto?> GetDoctorDetailsAsync(int id);
     Task<IEnumerable<DoctorDto>> GetAllDoctorsAsync();
-    Task<bool> CreateDoctorAsync(CreateDoctorDto dto);
+    Task<bool> CreateDoctorAsync(string userId, CreateDoctorDto dto);
     Task<bool> UpdateDoctorAsync(int id, UpdateDoctorDto dto);
 
     // Doctor Search
