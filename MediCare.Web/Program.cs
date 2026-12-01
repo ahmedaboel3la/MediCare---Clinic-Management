@@ -1,14 +1,15 @@
 using MediCare.Data.DbContexts;
 using MediCare.Data.Identity;
 using MediCare.Data.Models;
+using MediCare.Data.Repositories;
+using MediCare.Data.Repositories.Interfaces;
 using MediCare.Services.Identity;
 using MediCare.Services.Implementations;
 using MediCare.Services.Interfaces;
+using MediCare.Services.Services;
 using MediCare.Web.Hubs;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using MediCare.Data.Repositories;
-using MediCare.Data.Repositories.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -54,6 +55,14 @@ builder.Services.ConfigureApplicationCookie(options =>
 
 // ---------- Services ----------
 builder.Services.AddScoped<IAccountService, AccountService>();
+
+builder.Services.AddScoped<IDoctorService, DoctorService>();
+builder.Services.AddScoped<IPatientService, PatientService>();
+builder.Services.AddScoped<ISpecializationService, SpecializationService>();
+builder.Services.AddScoped<IPrescriptionService, PrescriptionService>();
+builder.Services.AddScoped<IMedicalRecordService, MedicalRecordService>();
+builder.Services.AddScoped<IFileStorageService, LocalFileStorageService>();
+builder.Services.AddScoped<IMedicalDocumentService, MedicalDocumentService>();
 
 // ---------- Notifications + SignalR (T18) ----------
 builder.Services.AddSignalR();   // T29 adds .AddAzureSignalR() for Azure SignalR Service
