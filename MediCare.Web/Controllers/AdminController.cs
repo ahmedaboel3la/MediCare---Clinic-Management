@@ -1,8 +1,8 @@
-﻿using MediCare.Services.Interfaces;
+using MediCare.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace MediCare.Web.Controllers.Controllers;
+namespace MediCare.Web.Controllers;
 
 [Authorize(Roles = "Admin")]
 public class AdminController(
