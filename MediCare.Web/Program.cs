@@ -159,9 +159,10 @@ using (var scope = app.Services.CreateScope())
     if (adminSeed is not null)
         app.Logger.LogInformation("{Message}", adminSeed);
 
-    // Demo doctors / patients / appointments for presenting locally: Development only, opt-in with
-    // DemoData:Seed, and only into a database that has no doctors yet.
-    if (app.Environment.IsDevelopment() && app.Configuration.GetValue<bool>("DemoData:Seed"))
+    // Demo doctors / patients / appointments for presenting: opt-in with DemoData:Seed (on in
+    // appsettings.Development.json; on the server only if appsettings.Production.json turns it on),
+    // and only into a database that has no doctors yet.
+    if (app.Configuration.GetValue<bool>("DemoData:Seed"))
     {
         var demoSeed = await DemoDataSeeder.SeedAsync(
             scope.ServiceProvider.GetRequiredService<ApplicationDbContext>(),

@@ -106,7 +106,10 @@ database has no doctors yet**, the app adds demo data: 5 approved doctors with w
 1 doctor waiting for approval, 4 patients with allergies, appointments around today (pending, confirmed,
 completed with a medical record and prescription `RX-1001`, cancelled) and a vacation for Dr. Laila Ragab.
 
-All demo accounts use the password **`Demo12345`** (development only):
+On the live server (MonsterASP) the same demo data is turned on with `"DemoData": { "Seed": true }` in the
+git-ignored `appsettings.Production.json`. It is added once, on the first start with an empty Doctors table.
+
+All demo accounts use the password **`Demo12345`**:
 
 | Role | Email |
 |---|---|

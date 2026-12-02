@@ -12,9 +12,9 @@ namespace MediCare.Data.Identity;
 /// waiting for approval, patients with allergies, and appointments around "today" (pending, confirmed,
 /// completed with a medical record + prescription, cancelled).
 ///
-/// Runs only when DemoData:Seed = true (appsettings.Development.json) AND the database has no doctors yet,
+/// Runs only when DemoData:Seed = true (on in appsettings.Development.json; on a server only if its settings turn it on) AND the database has no doctors yet,
 /// so it never touches a database that already has real data. All demo accounts use the password in
-/// <see cref="Password"/> (development only; documented in docs/SETUP.md).
+/// <see cref="Password"/> (demo accounts only; documented in docs/SETUP.md).
 /// </summary>
 public static class DemoDataSeeder
 {
