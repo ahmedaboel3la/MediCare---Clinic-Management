@@ -60,6 +60,7 @@ else
                     </div>
                     <div class="card-footer bg-transparent">
                         <a asp-action="Details" asp-route-id="@d.Id" class="btn btn-outline-primary btn-sm">View profile</a>
+                        <a asp-controller="Booking" asp-action="Index" asp-route-doctorId="@d.Id" class="btn btn-primary btn-sm">Book</a>
                     </div>
                 </div>
             </div>

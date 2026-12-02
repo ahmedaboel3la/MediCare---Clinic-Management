@@ -1,6 +1,8 @@
-﻿@{
+@model MediCare.Web.Models.Patient.PatientProfileViewModel
+@{
     ViewData["Title"] = "Patient Profile";
 }
+@* Design: Omnia (T19). Real data, editing and downloads: T30. *@
 
 <style>
     .patient-page {
@@ -555,8 +557,68 @@
     }
 </style>
 
+@* T30: small additions to Omnia's design for real states and the small forms. *@
+<style>
+    .profile-alert {
+        border-radius: 10px;
+        padding: 12px 14px;
+        margin-bottom: 16px;
+        font-size: 14px;
+    }
+
+    .profile-alert.ok { background: #e8f6f5; color: #0b6466; border: 1px solid #bfe3e0; }
+    .profile-alert.error { background: #fdecec; color: #a12a2a; border: 1px solid #f5c2c2; }
+
+    .tag-form { display: inline; }
+
+    .tag-remove {
+        border: 0;
+        background: transparent;
+        color: inherit;
+        margin-left: 4px;
+        padding: 0;
+        cursor: pointer;
+        font-weight: 700;
+    }
+
+    .add-allergy { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+    .add-allergy input, .add-allergy select { flex: 1 1 110px; min-width: 0; }
+
+    .rx-list { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .rx-list a { font-size: 12px; text-decoration: none; padding: 3px 8px; border-radius: 6px; border: 1px solid #d5e3e6; color: #087e8b; }
+    .rx-list a.active { background: #087e8b; color: #fff; border-color: #087e8b; }
+
+    .past-list { margin: 0; padding: 0; list-style: none; }
+    .past-list li { display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid #eef1f4; font-size: 14px; }
+    .past-list li:last-child { border-bottom: 0; }
+
+    .muted-empty { color: #6b778c; font-size: 14px; margin: 0; }
+</style>
+
+@{
+    var p = Model.Patient;
+    string StatusClass(string status) => status switch
+    {
+        "Confirmed" => "status-confirmed",
+        "Pending" => "status-pending",
+        _ => "status-cancelled"
+    };
+    string When(DateTime date, TimeSpan start) => (date.Date + start).ToString("ddd d MMM yyyy · h:mm tt");
+    string VisitType(string type) => type switch { "Video" => "Video consultation", "FollowUp" => "Follow-up", _ => "In-clinic visit" };
+}
+
 <div class="patient-page">
     <div class="container patient-container">
+
+        @if (TempData["StatusMessage"] is string ok)
+        {
+            <div class="profile-alert ok no-print" role="status">@ok</div>
+        }
+        @if (TempData["ErrorMessage"] is string error)
+        {
+            <div class="profile-alert error no-print" role="alert">@error</div>
+        }
+
         <div class="row">
 
             <!-- Left column -->
@@ -564,29 +626,33 @@
 
                 <div class="patient-card">
                     <div class="patient-profile-header">
-                        <div class="patient-avatar" id="patientAvatar">?</div>
+                        <div class="patient-avatar" aria-hidden="true">@Model.Initials</div>
                         <div>
-                            <h3 id="patientName">Your name</h3>
-                            <p class="patient-id">Patient ID · MC-20481</p>
+                            <h3>@p.FullName</h3>
+                            <p class="patient-id">Patient ID · @Model.PatientCode</p>
                         </div>
                     </div>
 
                     <div class="patient-info-list">
                         <div class="patient-info-row">
                             <span>Age</span>
-                            <strong id="patientAge" class="empty-value">—</strong>
+                            <strong>@p.Age</strong>
+                        </div>
+                        <div class="patient-info-row">
+                            <span>Gender</span>
+                            <strong>@p.Gender</strong>
                         </div>
                         <div class="patient-info-row">
                             <span>Blood type</span>
-                            <strong id="patientBloodType" class="empty-value">—</strong>
+                            <strong class="@(string.IsNullOrEmpty(p.BloodType) ? "empty-value" : "")">@(p.BloodType ?? "—")</strong>
                         </div>
                         <div class="patient-info-row">
                             <span>Phone</span>
-                            <strong id="patientPhone" class="empty-value">—</strong>
+                            <strong class="@(string.IsNullOrEmpty(p.PhoneNumber) ? "empty-value" : "")">@(p.PhoneNumber ?? "—")</strong>
                         </div>
                         <div class="patient-info-row">
                             <span>Email</span>
-                            <strong id="patientEmail" class="empty-value">—</strong>
+                            <strong>@p.Email</strong>
                         </div>
                     </div>
 
@@ -598,42 +664,64 @@
                 <!-- Allergies and conditions -->
                 <div class="patient-card">
                     <h4 class="patient-section-title">Allergies &amp; conditions</h4>
+
+                    @if (!p.Allergies.Any())
+                    {
+                        <p class="muted-empty">None recorded.</p>
+                    }
                     <div>
-                        <span class="allergy-tag">Penicillin</span>
-                        <span class="allergy-tag">Peanuts</span>
-                        <br />
-                        <span class="condition-tag">Mild asthma</span>
+                        @foreach (var a in p.Allergies.OrderBy(a => a.Kind).ThenBy(a => a.Name))
+                        {
+                            <form asp-action="DeleteAllergy" method="post" class="tag-form">
+                                <input type="hidden" name="id" value="@a.Id" />
+                                <span class="@(a.Kind == MediCare.Data.Models.Enums.AllergyKind.Allergy ? "allergy-tag" : "condition-tag")">
+                                    @a.Name
+                                    <button type="submit" class="tag-remove no-print" aria-label="Remove @a.Name" title="Remove">×</button>
+                                </span>
+                            </form>
+                        }
                     </div>
+
+                    <form asp-action="AddAllergy" method="post" class="add-allergy no-print">
+                        <input name="name" class="patient-select" placeholder="e.g. Penicillin" maxlength="100" required aria-label="Allergy or condition" />
+                        <select name="kind" class="patient-select" aria-label="Type">
+                            <option value="Allergy">Allergy</option>
+                            <option value="ChronicCondition">Condition</option>
+                        </select>
+                        <button type="submit" class="small-action">Add</button>
+                    </form>
                 </div>
 
                 <!-- Notification preferences -->
-                <div class="patient-card">
+                <form asp-action="SavePreferences" method="post" class="patient-card no-print">
                     <h4 class="patient-section-title">Notification preferences</h4>
 
                     <label class="notification-option">
                         <span>SMS reminders</span>
-                        <input type="checkbox" checked />
+                        <input type="checkbox" asp-for="Preferences.SmsEnabled" />
                     </label>
 
                     <label class="notification-option">
                         <span>Email updates</span>
-                        <input type="checkbox" checked />
+                        <input type="checkbox" asp-for="Preferences.EmailEnabled" />
                     </label>
 
                     <label class="notification-option">
                         <span>In-app alerts</span>
-                        <input type="checkbox" checked />
+                        <input type="checkbox" asp-for="Preferences.InAppEnabled" />
                     </label>
 
                     <label class="d-block mt-3">
                         <span class="small text-muted">Remind me</span>
-                        <select class="patient-select">
-                            <option>24 hours before</option>
-                            <option>12 hours before</option>
-                            <option>1 hour before</option>
+                        <select asp-for="Preferences.ReminderTiming" class="patient-select">
+                            <option value="Hours24">24 hours before</option>
+                            <option value="Hours2">2 hours before</option>
+                            <option value="Both">24 hours and 2 hours before</option>
                         </select>
                     </label>
-                </div>
+
+                    <button type="submit" class="outline-button mt-3">Save preferences</button>
+                </form>
             </div>
 
             <!-- Right column -->
@@ -643,16 +731,60 @@
                 <div class="patient-card">
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <h4 class="patient-section-title mb-0">Upcoming appointments</h4>
-                        <a href="/Booking/Index" class="small text-decoration-none" style="color:#087e8b;">
+                        <a asp-controller="Doctors" asp-action="Index" class="small text-decoration-none no-print" style="color:#087e8b;">
                             Book appointment
                         </a>
                     </div>
 
-                    <div class="row g-3" id="appointmentsContainer">
-                        <div class="col-12 text-center text-muted py-3">
-                            Loading appointments...
-                        </div>
+                    <div class="row g-3">
+                        @if (!Model.Upcoming.Any())
+                        {
+                            <div class="col-12 text-center text-muted py-3">
+                                No upcoming appointments. <a asp-controller="Doctors" asp-action="Index">Find a doctor</a> to book one.
+                            </div>
+                        }
+                        @foreach (var a in Model.Upcoming)
+                        {
+                            <div class="col-md-6">
+                                <div class="appointment-card @(a.Status == "Pending" ? "pending" : "")">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <p class="appointment-date">@When(a.AppointmentDate, a.StartTime)</p>
+                                        <span class="status-badge @StatusClass(a.Status)">@a.Status</span>
+                                    </div>
+
+                                    <p class="appointment-doctor">
+                                        Dr. @a.DoctorName · @a.SpecializationName · @VisitType(a.Type)
+                                    </p>
+                                    <p class="small text-muted mb-2">Fee: @a.Fee.ToString("0.##") EGP</p>
+
+                                    <div class="appointment-actions no-print">
+                                        <a asp-controller="Booking" asp-action="Reschedule" asp-route-id="@a.Id" class="small-action text-decoration-none">
+                                            Reschedule
+                                        </a>
+                                        <form asp-action="CancelAppointment" method="post" class="d-inline"
+                                              onsubmit="return confirm('Cancel this appointment? The doctor will be notified.');">
+                                            <input type="hidden" name="id" value="@a.Id" />
+                                            <button type="submit" class="cancel-action">Cancel</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        }
                     </div>
+
+                    @if (Model.Past.Any())
+                    {
+                        <h4 class="patient-section-title mt-4">Past &amp; cancelled</h4>
+                        <ul class="past-list">
+                            @foreach (var a in Model.Past.Take(10))
+                            {
+                                <li>
+                                    <span>@When(a.AppointmentDate, a.StartTime) · Dr. @a.DoctorName</span>
+                                    <span class="status-badge @StatusClass(a.Status)">@a.Status</span>
+                                </li>
+                            }
+                        </ul>
+                    }
                 </div>
 
                 <!-- Medical history and prescription -->
@@ -662,41 +794,28 @@
                         <div class="patient-card h-100">
                             <h4 class="patient-section-title">Medical history</h4>
 
-                            <div class="history-item">
-                                <div class="history-date">18 Nov 2026 · Dr. Sara Mansour</div>
-                                <h5>Stage 1 hypertension</h5>
-                                <p>
-                                    Symptoms: headaches, fatigue. BP 142/91.
-                                    Started medication and lifestyle plan.
-                                </p>
-                                <a href="#" class="attachment-link file-preview" data-file="ECG_report.pdf">
-                                    ↓ ECG_report.pdf
-                                </a>
-                            </div>
-
-                            <div class="history-item">
-                                <div class="history-date">02 Sep 2026 · Dr. Karim Adel</div>
-                                <h5>Contact dermatitis</h5>
-                                <p>
-                                    Rash on forearms after new detergent.
-                                    Topical treatment, avoid trigger.
-                                </p>
-                                <a href="#" class="attachment-link file-preview" data-file="Skin_photo.jpg">
-                                    ↓ Skin_photo.jpg
-                                </a>
-                            </div>
-
-                            <div class="history-item">
-                                <div class="history-date">14 May 2026 · Dr. Laila Ragab</div>
-                                <h5>Tension headache</h5>
-                                <p>
-                                    MRI clear. Advised posture correction
-                                    and sleep routine.
-                                </p>
-                                <a href="#" class="attachment-link file-preview" data-file="MRI_brain.pdf">
-                                    ↓ MRI_brain.pdf
-                                </a>
-                            </div>
+                            @if (!Model.Records.Any())
+                            {
+                                <p class="muted-empty">No visits recorded yet. Your doctor adds them after each visit.</p>
+                            }
+                            @foreach (var r in Model.Records)
+                            {
+                                <div class="history-item">
+                                    <div class="history-date">@r.VisitDate.ToString("dd MMM yyyy") · Dr. @r.DoctorName</div>
+                                    <h5>@r.Diagnosis</h5>
+                                    <p>
+                                        Symptoms: @r.Symptoms.
+                                        @if (!string.IsNullOrWhiteSpace(r.TreatmentNotes))
+                                        {
+                                            <text>Treatment: @r.TreatmentNotes</text>
+                                        }
+                                    </p>
+                                    @foreach (var doc in r.Documents ?? [])
+                                    {
+                                        <a asp-action="Document" asp-route-id="@doc.Id" class="attachment-link">↓ @doc.FileName</a>
+                                    }
+                                </div>
+                            }
                         </div>
                     </div>
 
@@ -708,61 +827,66 @@
                                 <span class="prescription-symbol">℞</span>
                             </div>
 
-                            <p class="prescription-code">
-                                RX-7741 · 18 Nov 2026 · Dr. Sara Mansour
-                            </p>
+                            @if (Model.SelectedPrescription is not { } rx)
+                            {
+                                <p class="muted-empty">No prescriptions yet.</p>
+                            }
+                            else
+                            {
+                                @if (Model.Prescriptions.Count > 1)
+                                {
+                                    <div class="rx-list no-print">
+                                        @foreach (var item in Model.Prescriptions)
+                                        {
+                                            <a asp-action="Index" asp-route-rx="@item.Id" class="@(item.Id == rx.Id ? "active" : "")">@item.PrescriptionNumber</a>
+                                        }
+                                    </div>
+                                }
 
-                            <div class="diagnosis-text">
-                                <strong>Diagnosis:</strong>
-                                Stage 1 hypertension
-                            </div>
+                                <p class="prescription-code">
+                                    @rx.PrescriptionNumber · @rx.IssuedDate.ToString("dd MMM yyyy") · Dr. @rx.DoctorName
+                                </p>
 
-                            <div class="table-responsive">
-                                <table class="prescription-table">
-                                    <thead>
-                                        <tr>
-                                            <th>Medication</th>
-                                            <th>Dosage</th>
-                                            <th>Frequency</th>
-                                            <th>Duration</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr>
-                                            <td>Amlodipine</td>
-                                            <td>5 mg</td>
-                                            <td>Once daily, morning</td>
-                                            <td>30 days</td>
-                                        </tr>
-                                        <tr>
-                                            <td>Aspirin</td>
-                                            <td>75 mg</td>
-                                            <td>Once daily, after food</td>
-                                            <td>30 days</td>
-                                        </tr>
-                                        <tr>
-                                            <td>Vitamin D3</td>
-                                            <td>1000 IU</td>
-                                            <td>Once daily</td>
-                                            <td>60 days</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
+                                <div class="diagnosis-text">
+                                    <strong>Diagnosis:</strong> @rx.Diagnosis
+                                </div>
 
-                            <div class="prescription-notes">
-                                Notes: Reduce salt intake, walk 30 minutes daily,
-                                re-check blood pressure in 4 weeks.
-                            </div>
+                                <div class="table-responsive">
+                                    <table class="prescription-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Medication</th>
+                                                <th>Dosage</th>
+                                                <th>Frequency</th>
+                                                <th>Duration</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var item in rx.Items ?? [])
+                                            {
+                                                <tr>
+                                                    <td>@item.MedicationName</td>
+                                                    <td>@item.Dosage</td>
+                                                    <td>@item.Frequency</td>
+                                                    <td>@item.Duration</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
 
-                            <div class="prescription-actions no-print">
-                                <button type="button" class="print-button" id="printPrescription">
-                                    Print
-                                </button>
-                                <button type="button" class="download-button" id="downloadPrescription">
-                                    Download PDF
-                                </button>
-                            </div>
+                                @if (!string.IsNullOrWhiteSpace(rx.Notes))
+                                {
+                                    <div class="prescription-notes">Notes: @rx.Notes</div>
+                                }
+
+                                <div class="prescription-actions no-print">
+                                    <button type="button" class="print-button" onclick="window.print()">Print</button>
+                                    <button type="button" class="download-button" onclick="window.print()" title="Choose 'Save as PDF' in the print window">
+                                        Save as PDF
+                                    </button>
+                                </div>
+                            }
                         </div>
                     </div>
                 </div>
@@ -773,55 +897,72 @@
 
 <!-- Personal information modal -->
 <div class="personal-modal" id="personalInfoModal" aria-hidden="true">
-    <div class="personal-modal-box">
+    <div class="personal-modal-box" role="dialog" aria-modal="true" aria-labelledby="personalInfoTitle">
         <div class="personal-modal-header">
             <div>
-                <h4>Personal Information</h4>
-                <p>Enter your details to complete your patient profile</p>
+                <h4 id="personalInfoTitle">Personal Information</h4>
+                <p>Keep your details up to date for your doctors</p>
             </div>
             <button type="button" class="modal-close" id="closePersonalModal" aria-label="Close">&times;</button>
         </div>
 
-        <form id="personalInfoForm">
+        <form asp-action="UpdateInfo" method="post">
             <div class="personal-modal-body">
                 <div class="personal-form-group">
-                    <label for="inputPatientName">Full name</label>
-                    <input type="text" id="inputPatientName" placeholder="Enter your full name" />
+                    <label asp-for="PersonalInfo.FullName"></label>
+                    <input asp-for="PersonalInfo.FullName" />
                 </div>
 
                 <div class="row">
                     <div class="col-sm-6">
                         <div class="personal-form-group">
-                            <label for="inputPatientAge">Age</label>
-                            <input type="number" id="inputPatientAge" min="1" max="120" placeholder="Enter your age" />
+                            <label asp-for="PersonalInfo.DateOfBirth"></label>
+                            <input asp-for="PersonalInfo.DateOfBirth" type="date" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
                         </div>
                     </div>
                     <div class="col-sm-6">
                         <div class="personal-form-group">
-                            <label for="inputBloodType">Blood type</label>
-                            <select id="inputBloodType">
+                            <label asp-for="PersonalInfo.Gender"></label>
+                            <select asp-for="PersonalInfo.Gender" asp-items="Html.GetEnumSelectList<MediCare.Data.Models.Enums.Gender>()"></select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-sm-6">
+                        <div class="personal-form-group">
+                            <label asp-for="PersonalInfo.BloodType"></label>
+                            <select asp-for="PersonalInfo.BloodType">
                                 <option value="">Select blood type</option>
-                                <option value="A+">A+</option>
-                                <option value="A-">A-</option>
-                                <option value="B+">B+</option>
-                                <option value="B-">B-</option>
-                                <option value="AB+">AB+</option>
-                                <option value="AB-">AB-</option>
-                                <option value="O+">O+</option>
-                                <option value="O-">O-</option>
+                                @foreach (var type in new[] { "A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-" })
+                                {
+                                    <option value="@type">@type</option>
+                                }
                             </select>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="personal-form-group">
+                            <label asp-for="PersonalInfo.PhoneNumber"></label>
+                            <input asp-for="PersonalInfo.PhoneNumber" type="tel" />
                         </div>
                     </div>
                 </div>
 
                 <div class="personal-form-group">
-                    <label for="inputPatientPhone">Phone number</label>
-                    <input type="tel" id="inputPatientPhone" placeholder="Enter your phone number" />
+                    <label asp-for="PersonalInfo.Address"></label>
+                    <input asp-for="PersonalInfo.Address" />
+                </div>
+
+                <div class="personal-form-group">
+                    <label asp-for="PersonalInfo.EmergencyContact"></label>
+                    <input asp-for="PersonalInfo.EmergencyContact" placeholder="Name and phone" />
                 </div>
 
                 <div class="personal-form-group mb-0">
-                    <label for="inputPatientEmail">Email address</label>
-                    <input type="email" id="inputPatientEmail" placeholder="Enter your email address" />
+                    <label asp-for="PersonalInfo.MedicalHistorySummary"></label>
+                    <textarea asp-for="PersonalInfo.MedicalHistorySummary" rows="3" class="form-control"
+                              placeholder="Past surgeries, long-term medication, family history..."></textarea>
                 </div>
             </div>
 
@@ -834,288 +975,26 @@
 </div>
 
 <script>
+    // Only opens / closes the modal now; all data comes from the server (T30).
     document.addEventListener('DOMContentLoaded', function () {
+        const modal = document.getElementById('personalInfoModal');
 
-        // Appointments storage
-        const storageKey = 'mediCareAppointments';
-        const container = document.getElementById('appointmentsContainer');
-
-        function getAppointments() {
-            try {
-                const data = JSON.parse(localStorage.getItem(storageKey) || '[]');
-                return Array.isArray(data) ? data : [];
-            } catch (error) {
-                console.error('Could not read appointments:', error);
-                return [];
-            }
+        function openModal() {
+            modal.classList.add('show');
+            modal.setAttribute('aria-hidden', 'false');
+            modal.querySelector('input')?.focus();
         }
 
-        function saveAppointments(appointments) {
-            localStorage.setItem(storageKey, JSON.stringify(appointments));
+        function closeModal() {
+            modal.classList.remove('show');
+            modal.setAttribute('aria-hidden', 'true');
+            document.getElementById('editPatientInfo').focus();
         }
 
-        function escapeHTML(value) {
-            return String(value ?? '').replace(/[&<>"']/g, function (char) {
-                return {
-                    '&': '&amp;',
-                    '<': '&lt;',
-                    '>': '&gt;',
-                    '"': '&quot;',
-                    "'": '&#039;'
-                }[char];
-            });
-        }
-
-        function formatDate(value) {
-            if (!value) return 'Date not specified';
-
-            const date = new Date(value + 'T00:00:00');
-
-            if (isNaN(date.getTime())) return escapeHTML(value);
-
-            return date.toLocaleDateString('en-GB', {
-                weekday: 'short',
-                day: '2-digit',
-                month: 'short',
-                year: 'numeric'
-            });
-        }
-
-        function renderAppointments() {
-            const appointments = getAppointments();
-
-            if (!appointments.length) {
-                container.innerHTML = `
-                        <div class="col-12 text-center text-muted py-4">
-                            No appointments found. Book an appointment to see it here.
-                        </div>`;
-                return;
-            }
-
-            container.innerHTML = appointments.map(function (appointment, index) {
-                const status = appointment.status || 'Pending';
-                const cancelled = status.toLowerCase() === 'cancelled';
-
-                const statusClass = cancelled
-                    ? 'status-cancelled'
-                    : status.toLowerCase() === 'confirmed'
-                        ? 'status-confirmed'
-                        : 'status-pending';
-
-                return `
-                        <div class="col-md-6">
-                            <div class="appointment-card ${cancelled ? '' : 'pending'}">
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <p class="appointment-date">
-                                        ${escapeHTML(formatDate(appointment.date))}
-                                        · ${escapeHTML(appointment.time || 'Time not specified')}
-                                    </p>
-                                    <span class="status-badge ${statusClass}">
-                                        ${escapeHTML(status)}
-                                    </span>
-                                </div>
-
-                                <p class="appointment-doctor">
-                                    ${escapeHTML(appointment.doctor || 'Doctor')}
-                                    · ${escapeHTML(appointment.specialization || 'Specialization')}
-                                    · ${escapeHTML(appointment.visitType || 'In-clinic')}
-                                </p>
-
-                                ${appointment.reason ? `
-                                    <p class="small text-muted mb-2">
-                                        Reason: ${escapeHTML(appointment.reason)}
-                                    </p>` : ''}
-
-                                ${!cancelled ? `
-                                    <div class="appointment-actions no-print">
-                                        <button type="button" class="small-action reschedule-btn" data-index="${index}">
-                                            Reschedule
-                                        </button>
-                                        <button type="button" class="cancel-action cancel-btn" data-index="${index}">
-                                            Cancel
-                                        </button>
-                                    </div>` : ''}
-                            </div>
-                        </div>`;
-            }).join('');
-        }
-
-        // Cancel and reschedule appointments
-        container.addEventListener('click', function (event) {
-            const cancelButton = event.target.closest('.cancel-btn');
-            const rescheduleButton = event.target.closest('.reschedule-btn');
-
-            if (cancelButton) {
-                const index = Number(cancelButton.dataset.index);
-                const appointments = getAppointments();
-
-                if (!appointments[index]) return;
-
-                if (confirm('Are you sure you want to cancel this appointment?')) {
-                    appointments[index].status = 'Cancelled';
-                    saveAppointments(appointments);
-                    renderAppointments();
-                    alert('Appointment cancelled successfully.');
-                }
-            }
-
-            if (rescheduleButton) {
-                const index = Number(rescheduleButton.dataset.index);
-                const appointments = getAppointments();
-
-                if (!appointments[index]) return;
-
-                const newDate = prompt(
-                    'Enter the new date (YYYY-MM-DD):',
-                    appointments[index].date || ''
-                );
-
-                if (newDate === null) return;
-
-                if (!/^\d{4}-\d{2}-\d{2}$/.test(newDate)) {
-                    alert('Please enter the date in YYYY-MM-DD format.');
-                    return;
-                }
-
-                const newTime = prompt(
-                    'Enter the new time:',
-                    appointments[index].time || ''
-                );
-
-                if (newTime === null || !newTime.trim()) return;
-
-                appointments[index].date = newDate;
-                appointments[index].time = newTime.trim();
-                appointments[index].status = 'Pending';
-
-                saveAppointments(appointments);
-                renderAppointments();
-                alert('Appointment rescheduled successfully.');
-            }
-        });
-
-        // Personal information
-        const patientInfoKey = 'mediCarePatientInfo';
-        const personalModal = document.getElementById('personalInfoModal');
-        const personalForm = document.getElementById('personalInfoForm');
-
-        const fields = {
-            name: document.getElementById('inputPatientName'),
-            age: document.getElementById('inputPatientAge'),
-            bloodType: document.getElementById('inputBloodType'),
-            phone: document.getElementById('inputPatientPhone'),
-            email: document.getElementById('inputPatientEmail')
-        };
-
-        function getPatientInfo() {
-            try {
-                return JSON.parse(localStorage.getItem(patientInfoKey) || '{}') || {};
-            } catch (error) {
-                return {};
-            }
-        }
-
-        function displayValue(elementId, value) {
-            const element = document.getElementById(elementId);
-            element.textContent = value || '—';
-            element.classList.toggle('empty-value', !value);
-        }
-
-        function renderPatientInfo() {
-            const info = getPatientInfo();
-
-            const name = info.name || '';
-            displayValue('patientName', name || 'Your name');
-            displayValue('patientAge', info.age || '');
-            displayValue('patientBloodType', info.bloodType || '');
-            displayValue('patientPhone', info.phone || '');
-            displayValue('patientEmail', info.email || '');
-
-            const initials = name.trim()
-                ? name.trim().split(/\s+/).slice(0, 2).map(part => part.charAt(0).toUpperCase()).join('')
-                : '?';
-
-            document.getElementById('patientAvatar').textContent = initials;
-        }
-
-        function openPersonalModal() {
-            const info = getPatientInfo();
-
-            fields.name.value = info.name || '';
-            fields.age.value = info.age || '';
-            fields.bloodType.value = info.bloodType || '';
-            fields.phone.value = info.phone || '';
-            fields.email.value = info.email || '';
-
-            personalModal.classList.add('show');
-            personalModal.setAttribute('aria-hidden', 'false');
-            document.body.style.overflow = 'hidden';
-            fields.name.focus();
-        }
-
-        function closePersonalModal() {
-            personalModal.classList.remove('show');
-            personalModal.setAttribute('aria-hidden', 'true');
-            document.body.style.overflow = '';
-        }
-
-        document.getElementById('editPatientInfo').addEventListener('click', openPersonalModal);
-        document.getElementById('closePersonalModal').addEventListener('click', closePersonalModal);
-        document.getElementById('cancelPersonalInfo').addEventListener('click', closePersonalModal);
-
-        personalModal.addEventListener('click', function (event) {
-            if (event.target === personalModal) closePersonalModal();
-        });
-
-        document.addEventListener('keydown', function (event) {
-            if (event.key === 'Escape' && personalModal.classList.contains('show')) {
-                closePersonalModal();
-            }
-        });
-
-        personalForm.addEventListener('submit', function (event) {
-            event.preventDefault();
-
-            const info = {
-                name: fields.name.value.trim(),
-                age: fields.age.value.trim(),
-                bloodType: fields.bloodType.value,
-                phone: fields.phone.value.trim(),
-                email: fields.email.value.trim()
-            };
-
-            try {
-                localStorage.setItem(patientInfoKey, JSON.stringify(info));
-                renderPatientInfo();
-                closePersonalModal();
-                alert('Your personal information has been saved successfully.');
-            } catch (error) {
-                alert('Could not save your information. Please try again.');
-                console.error(error);
-            }
-        });
-
-        // Medical attachments are not uploaded yet
-        document.querySelectorAll('.file-preview').forEach(function (link) {
-            link.addEventListener('click', function (event) {
-                event.preventDefault();
-
-                const fileName = link.dataset.file;
-                alert(fileName + ' is not available yet. The medical file has not been uploaded.');
-            });
-        });
-
-        // Print page
-        document.getElementById('printPrescription').addEventListener('click', function () {
-            window.print();
-        });
-
-        // Download PDF through browser print dialog
-        document.getElementById('downloadPrescription').addEventListener('click', function () {
-            window.print();
-        });
-
-        renderPatientInfo();
-        renderAppointments();
+        document.getElementById('editPatientInfo').addEventListener('click', openModal);
+        document.getElementById('closePersonalModal').addEventListener('click', closeModal);
+        document.getElementById('cancelPersonalInfo').addEventListener('click', closeModal);
+        modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('show')) closeModal(); });
     });
 </script>

@@ -38,6 +38,7 @@
             <dd class="col-sm-8">@Model.LicenseNumber</dd>
         </dl>
 
-        @* Booking page arrives in T13/T20. *@
+        @* T20: patients book here; anyone else is asked to sign in as a patient first. *@
+        <a asp-controller="Booking" asp-action="Index" asp-route-doctorId="@Model.Id" class="btn btn-primary">Book an appointment</a>
     </div>
 </div>

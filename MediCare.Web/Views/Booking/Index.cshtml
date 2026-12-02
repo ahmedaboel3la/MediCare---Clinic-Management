@@ -1,6 +1,8 @@
-﻿@{
-    ViewData["Title"] = "Book Appointment";
+@model MediCare.Web.Models.Booking.BookingViewModel
+@{
+    ViewData["Title"] = Model.Reschedule is null ? "Book Appointment" : "Reschedule Appointment";
 }
+@* Design: Omnia (T13). Real data and booking: T20. *@
 
 <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.css" rel="stylesheet" />
 
@@ -270,22 +272,60 @@
     }
 </style>
 
+@* T20: small additions to Omnia's design for real states (loading, empty day, server error). *@
+<style>
+    .booking-alert {
+        border-radius: 10px;
+        padding: 12px 14px;
+        margin-bottom: 14px;
+        font-size: 14px;
+    }
+
+    .booking-alert.error {
+        background: #fdecec;
+        color: #a12a2a;
+        border: 1px solid #f5c2c2;
+    }
+
+    .booking-alert.info {
+        background: #e8f6f5;
+        color: #0b6466;
+        border: 1px solid #bfe3e0;
+    }
+
+    .slots-empty {
+        color: #6b778c;
+        font-size: 14px;
+        margin: 4px 0 0;
+    }
+
+    .request-button[disabled] {
+        opacity: .6;
+        cursor: not-allowed;
+    }
+</style>
+
+@{
+    var d = Model.Doctor;
+    var isReschedule = Model.Reschedule is not null;
+}
+
 <div class="booking-page">
     <div class="container booking-container">
 
         <div class="booking-steps">
-            <span class="booking-step completed" id="stepDoctor">
-                1 · Doctor
-            </span>
-
-            <span class="booking-step active" id="stepDateTime">
-                2 · Date &amp; time
-            </span>
-
-            <span class="booking-step" id="stepConfirm">
-                3 · Confirm
-            </span>
+            <span class="booking-step completed" id="stepDoctor">1 · Doctor</span>
+            <span class="booking-step active" id="stepDateTime">2 · Date &amp; time</span>
+            <span class="booking-step" id="stepConfirm">3 · Confirm</span>
         </div>
+
+        @if (isReschedule)
+        {
+            <div class="booking-alert info" role="status">
+                Moving your appointment of <strong>@Model.Reschedule!.CurrentStart.ToString("ddd d MMM 'at' h:mm tt")</strong>.
+                Pick a new free time below — the doctor will need to confirm it again.
+            </div>
+        }
 
         <div class="row">
 
@@ -293,16 +333,23 @@
 
                 <div class="booking-card">
 
-                    <a href="/Home/Index" class="back-link">
-                        ← Back to doctors
+                    <a asp-controller="@(isReschedule ? "Patient" : "Doctors")" asp-action="Index" class="back-link">
+                        ← @(isReschedule ? "Back to my appointments" : "Back to doctors")
                     </a>
 
                     <div class="doctor-info">
-                        <div class="doctor-avatar">SM</div>
+                        @if (!string.IsNullOrEmpty(d.ProfileImagePath))
+                        {
+                            <img src="@d.ProfileImagePath" alt="" class="doctor-avatar" style="object-fit:cover" />
+                        }
+                        else
+                        {
+                            <div class="doctor-avatar" aria-hidden="true">@Model.Initials</div>
+                        }
 
                         <div>
-                            <h3>Dr. Sara Mansour</h3>
-                            <p>Cardiology · Downtown branch · 14 yrs experience</p>
+                            <h3>Dr. @d.FullName</h3>
+                            <p>@d.SpecializationName · @d.BranchName branch · @d.YearsOfExperience yrs experience</p>
                         </div>
                     </div>
 
@@ -313,7 +360,7 @@
                     <div class="calendar-legend">
                         <span><i class="legend-dot available-dot"></i>Available</span>
                         <span><i class="legend-dot few-dot"></i>Few slots left</span>
-                        <span><i class="legend-dot vacation-dot"></i>Doctor off / vacation</span>
+                        <span><i class="legend-dot vacation-dot"></i>No free times (off / vacation / full)</span>
                     </div>
 
                 </div>
@@ -321,26 +368,14 @@
                 <div class="booking-card">
 
                     <h4 class="section-heading">
-                        Available times · <span id="selectedDateLabel">Wed, Dec 9</span>
+                        Available times · <span id="selectedDateLabel">choose a date</span>
                     </h4>
 
-                    <div class="time-slots" id="timeSlots">
-                        <button type="button" class="time-slot">9:00 AM</button>
-                        <button type="button" class="time-slot">9:30 AM</button>
-                        <button type="button" class="time-slot">10:00 AM</button>
-                        <button type="button" class="time-slot selected">10:30 AM</button>
-                        <button type="button" class="time-slot">11:00 AM</button>
-                        <button type="button" class="time-slot">11:30 AM</button>
-                        <button type="button" class="time-slot">1:00 PM</button>
-                        <button type="button" class="time-slot">1:30 PM</button>
-                        <button type="button" class="time-slot">2:00 PM</button>
-                        <button type="button" class="time-slot">4:30 PM</button>
-                        <button type="button" class="time-slot">5:00 PM</button>
-                        <button type="button" class="time-slot">5:30 PM</button>
-                    </div>
+                    <div class="time-slots" id="timeSlots" aria-live="polite"></div>
+                    <p class="slots-empty" id="slotsEmpty">Pick a highlighted day in the calendar to see the free times.</p>
 
                     <p class="note-text">
-                        Struck-through times are already booked — the system blocks double bookings.
+                        Only free times are shown — the system blocks double bookings.
                     </p>
 
                 </div>
@@ -353,81 +388,86 @@
 
                     <h4 class="section-heading">Appointment summary</h4>
 
-                    <div class="summary-label">VISIT TYPE</div>
-                    <div class="fee-text">[FEE]</div>
+                    <div id="bookingError" class="booking-alert error" role="alert" hidden></div>
+
+                    <div class="fee-text">@d.ConsultationFee.ToString("0.##") EGP</div>
                     <p class="text-muted small mb-3">Consultation fee</p>
 
-                    <label class="visit-option">
-                        <input type="radio" name="visitType" value="In-clinic visit" checked />
-                        <strong>In-clinic visit</strong>
-                        <small>Face-to-face at the branch</small>
-                    </label>
+                    @if (!isReschedule)
+                    {
+                        <div class="summary-label">VISIT TYPE</div>
 
-                    <label class="visit-option">
-                        <input type="radio" name="visitType" value="Video consultation" />
-                        <strong>Video consultation</strong>
-                        <small>Join from your phone or laptop</small>
-                    </label>
+                        <label class="visit-option">
+                            <input type="radio" name="visitType" value="Clinic" checked />
+                            <strong>In-clinic visit</strong>
+                            <small>Face-to-face at the branch</small>
+                        </label>
 
-                    <label class="visit-option">
-                        <input type="radio" name="visitType" value="Follow-up" />
-                        <strong>Follow-up</strong>
-                        <small>Review results from a past visit</small>
-                    </label>
+                        <label class="visit-option">
+                            <input type="radio" name="visitType" value="Video" />
+                            <strong>Video consultation</strong>
+                            <small>Join from your phone or laptop</small>
+                        </label>
+
+                        <label class="visit-option">
+                            <input type="radio" name="visitType" value="FollowUp" />
+                            <strong>Follow-up</strong>
+                            <small>Within 30 days of a completed visit with this doctor</small>
+                        </label>
+                    }
 
                     <div class="summary-label">APPOINTMENT DETAILS</div>
 
                     <div class="summary-row">
                         <span>Doctor</span>
-                        <strong>Dr. Sara Mansour</strong>
+                        <strong>Dr. @d.FullName</strong>
                     </div>
 
                     <div class="summary-row">
                         <span>Date</span>
-                        <strong id="summaryDate">Wed, Dec 9</strong>
+                        <strong id="summaryDate">Not selected</strong>
                     </div>
 
                     <div class="summary-row">
                         <span>Time</span>
-                        <strong id="summaryTime">10:30 AM</strong>
+                        <strong id="summaryTime">Not selected</strong>
                     </div>
 
                     <div class="summary-row">
                         <span>Fee</span>
-                        <strong>[FEE]</strong>
+                        <strong>@d.ConsultationFee.ToString("0.##") EGP</strong>
                     </div>
 
-                    <hr />
+                    @if (!isReschedule)
+                    {
+                        <hr />
 
-                    <label for="visitReason" class="section-heading">
-                        Reason for visit (optional)
-                    </label>
+                        <label for="visitReason" class="section-heading">Reason for visit (optional)</label>
+                        <textarea id="visitReason" class="form-control" rows="3" maxlength="500"
+                                  placeholder="Tell us briefly why you're booking..."></textarea>
 
-                    <textarea id="visitReason"
-                              class="form-control"
-                              rows="3"
-                              placeholder="Tell us briefly why you're booking..."></textarea>
+                        <div class="summary-label">REMIND ME 24H BEFORE</div>
 
-                    <div class="summary-label">REMIND ME 24H BEFORE</div>
+                        <label class="reminder-option">
+                            <input type="checkbox" id="smsReminder" checked />
+                            SMS
+                        </label>
 
-                    <label class="reminder-option">
-                        <input type="checkbox" id="smsReminder" checked />
-                        SMS
-                    </label>
+                        <label class="reminder-option">
+                            <input type="checkbox" id="emailReminder" checked />
+                            Email
+                        </label>
+                    }
 
-                    <label class="reminder-option">
-                        <input type="checkbox" id="emailReminder" checked />
-                        Email
-                    </label>
-
-                    <button type="button" class="request-button" id="requestAppointment">
-                        Request appointment
+                    <button type="button" class="request-button" id="requestAppointment" disabled>
+                        @(isReschedule ? "Move appointment" : "Request appointment")
                     </button>
 
                     <p class="note-text text-center">
                         You'll get a notification once the doctor confirms.
                     </p>
 
+                    @Html.AntiForgeryToken()
                 </div>
 
             </div>
@@ -438,223 +478,214 @@
 <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
 
 <script>
+    // T20 – real booking.
+    //  1) The calendar asks GET /api/doctors/{id}/slots for the visible month (only free slots come back).
+    //  2) Each day shows how many free times it has; clicking a day lists them.
+    //  3) "Request appointment" sends JSON to POST /Booking/Create; the server re-checks everything
+    //     (working hours, vacation, double booking) and notifies the doctor.
     document.addEventListener('DOMContentLoaded', function () {
 
-        let selectedDate = '2026-12-09';
-        let selectedTime = '10:30 AM';
+        const config = {
+            doctorId: @d.Id,
+            slotsUrl: '@Url.Content($"~/api/doctors/{d.Id}/slots")',
+            createUrl: '@Url.Action("Create", "Booking")',
+            today: '@Model.Today.ToString("yyyy-MM-dd")',
+            lastDay: '@Model.Today.AddDays(Model.BookingWindowDays).ToString("yyyy-MM-dd")',
+            rescheduleId: @(Model.Reschedule?.AppointmentId.ToString() ?? "null"),
+            token: document.querySelector('input[name="__RequestVerificationToken"]').value
+        };
+
+        const FEW_SLOTS = 3;
+        const slotsByDate = {};   // 'yyyy-MM-dd' -> ['09:00', '09:30', ...]
+
+        let selectedDate = '';
+        let selectedTime = '';
 
         const selectedDateLabel = document.getElementById('selectedDateLabel');
         const summaryDate = document.getElementById('summaryDate');
         const summaryTime = document.getElementById('summaryTime');
         const timeSlots = document.getElementById('timeSlots');
+        const slotsEmpty = document.getElementById('slotsEmpty');
+        const requestButton = document.getElementById('requestAppointment');
+        const errorBox = document.getElementById('bookingError');
 
         const stepDoctor = document.getElementById('stepDoctor');
         const stepDateTime = document.getElementById('stepDateTime');
         const stepConfirm = document.getElementById('stepConfirm');
 
         function updateBookingSteps(currentStep) {
-
             stepDoctor.classList.remove('active', 'completed');
             stepDateTime.classList.remove('active', 'completed');
             stepConfirm.classList.remove('active', 'completed');
 
+            stepDoctor.classList.add('completed');
             if (currentStep === 2) {
-                stepDoctor.classList.add('completed');
                 stepDateTime.classList.add('active');
-            }
-
-            if (currentStep === 3) {
-                stepDoctor.classList.add('completed');
+            } else {
                 stepDateTime.classList.add('completed');
                 stepConfirm.classList.add('active');
             }
         }
 
-        const vacationDates = [
-            '2026-12-24',
-            '2026-12-25',
-            '2026-12-26'
-        ];
-
         function formatDate(dateString) {
-            const date = new Date(dateString + 'T00:00:00');
-
-            return date.toLocaleDateString('en-US', {
-                weekday: 'short',
-                month: 'short',
-                day: 'numeric'
+            return new Date(dateString + 'T00:00:00').toLocaleDateString('en-US', {
+                weekday: 'short', month: 'short', day: 'numeric'
             });
         }
 
-        function updateSelectedDate(dateString) {
+        function formatTime(hhmm) {
+            const [h, m] = hhmm.split(':').map(Number);
+            return new Date(2000, 0, 1, h, m).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+        }
 
+        function showError(message) {
+            errorBox.textContent = message;
+            errorBox.hidden = !message;
+        }
+
+        function refreshButton() {
+            requestButton.disabled = !(selectedDate && selectedTime);
+            if (selectedDate && selectedTime) updateBookingSteps(3); else updateBookingSteps(2);
+        }
+
+        // ---------- Times of one day ----------
+
+        function renderTimes(dateString) {
+            const times = slotsByDate[dateString] || [];
+            timeSlots.replaceChildren(...times.map(function (time) {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'time-slot' + (time === selectedTime && dateString === selectedDate ? ' selected' : '');
+                button.dataset.time = time;
+                button.textContent = formatTime(time);
+                return button;
+            }));
+            slotsEmpty.hidden = times.length > 0;
+            slotsEmpty.textContent = 'No free times on this day. Please choose another date.';
+        }
+
+        function selectDate(dateString) {
             selectedDate = dateString;
-
-            const formattedDate = formatDate(dateString);
-
-            selectedDateLabel.textContent = formattedDate;
-            summaryDate.textContent = formattedDate;
-
-            timeSlots.querySelectorAll('.time-slot').forEach(function (button) {
-                button.classList.remove('selected');
-            });
-
             selectedTime = '';
+            selectedDateLabel.textContent = formatDate(dateString);
+            summaryDate.textContent = formatDate(dateString);
             summaryTime.textContent = 'Not selected';
-
-            updateBookingSteps(2);
+            showError('');
+            renderTimes(dateString);
+            refreshButton();
         }
 
         timeSlots.addEventListener('click', function (event) {
-
             const button = event.target.closest('.time-slot');
+            if (!button) return;
 
-            if (!button || button.classList.contains('booked')) {
-                return;
-            }
-
-            timeSlots.querySelectorAll('.time-slot').forEach(function (slot) {
-                slot.classList.remove('selected');
-            });
-
+            timeSlots.querySelectorAll('.time-slot').forEach(slot => slot.classList.remove('selected'));
             button.classList.add('selected');
 
-            selectedTime = button.textContent.trim();
-            summaryTime.textContent = selectedTime;
-
-            updateBookingSteps(2);
+            selectedTime = button.dataset.time;
+            summaryTime.textContent = formatTime(selectedTime);
+            showError('');
+            refreshButton();
         });
 
-        const calendarElement = document.getElementById('bookingCalendar');
+        // ---------- Calendar ----------
 
-        const calendar = new FullCalendar.Calendar(calendarElement, {
+        function toIsoDate(date) {
+            const pad = n => String(n).padStart(2, '0');
+            return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+        }
 
+        const calendar = new FullCalendar.Calendar(document.getElementById('bookingCalendar'), {
             initialView: 'dayGridMonth',
-            initialDate: '2026-12-01',
-
-            headerToolbar: {
-                left: 'title',
-                center: '',
-                right: 'prev,next'
-            },
-
+            headerToolbar: { left: 'title', center: '', right: 'prev,next' },
             height: 'auto',
             fixedWeekCount: false,
+            validRange: { start: config.today, end: config.lastDay },
 
-            validRange: {
-                start: '2026-12-01',
-                end: '2027-01-01'
+            // Free slots for the visible range; one small marker per day.
+            events: function (info, success, failure) {
+                const url = `${config.slotsUrl}?start=${toIsoDate(info.start)}&end=${toIsoDate(info.end)}`;
+                fetch(url, { headers: { 'Accept': 'application/json' } })
+                    .then(r => r.ok ? r.json() : Promise.reject(new Error('Could not load free times.')))
+                    .then(function (slots) {
+                        Object.keys(slotsByDate).forEach(k => delete slotsByDate[k]);
+                        slots.forEach(function (slot) {
+                            const day = slot.start.substring(0, 10);
+                            (slotsByDate[day] ||= []).push(slot.start.substring(11, 16));
+                        });
+
+                        const events = [];
+                        for (let day = new Date(info.start); day < info.end; day.setDate(day.getDate() + 1)) {
+                            const key = toIsoDate(day);
+                            if (key < config.today) continue;
+                            const count = (slotsByDate[key] || []).length;
+                            events.push(count === 0
+                                ? { start: key, title: 'Full / off', display: 'list-item', color: '#b9c1cc' }
+                                : { start: key, title: count <= FEW_SLOTS ? `${count} left` : `${count} free`, display: 'list-item',
+                                    color: count <= FEW_SLOTS ? '#f0a020' : '#087e8b' });
+                        }
+                        success(events);
+                        if (selectedDate) renderTimes(selectedDate);
+                    })
+                    .catch(function (error) {
+                        showError(error.message);
+                        failure(error);
+                    });
             },
 
-            events: [
-                {
-                    start: '2026-12-09',
-                    title: 'Few left',
-                    display: 'list-item'
-                },
-                {
-                    start: '2026-12-16',
-                    title: 'Few left',
-                    display: 'list-item'
-                },
-                {
-                    start: '2026-12-23',
-                    title: 'Few left',
-                    display: 'list-item'
-                },
-                {
-                    start: '2026-12-24',
-                    title: 'Vacation',
-                    display: 'list-item',
-                    color: '#b9c1cc'
-                },
-                {
-                    start: '2026-12-25',
-                    title: 'Vacation',
-                    display: 'list-item',
-                    color: '#b9c1cc'
-                },
-                {
-                    start: '2026-12-26',
-                    title: 'Vacation',
-                    display: 'list-item',
-                    color: '#b9c1cc'
-                }
-            ],
-
-            dateClick: function (info) {
-
-                if (vacationDates.includes(info.dateStr)) {
-                    alert('The doctor is on vacation on this date. Please choose another date.');
-                    return;
-                }
-
-                updateSelectedDate(info.dateStr);
-            }
+            dateClick: info => selectDate(info.dateStr),
+            eventClick: info => selectDate(info.event.startStr.substring(0, 10))
         });
 
         calendar.render();
 
-        // Save appointment and open Patient Profile
-        document.getElementById('requestAppointment').addEventListener('click', function () {
+        // ---------- Request ----------
 
-            if (!selectedTime) {
-                alert('Please select an available time first.');
-                updateBookingSteps(2);
+        requestButton.addEventListener('click', async function () {
+            if (!selectedDate || !selectedTime) {
+                showError('Please choose a date and a free time first.');
                 return;
             }
 
-            const visitTypeElement = document.querySelector('input[name="visitType"]:checked');
-
-            if (!visitTypeElement) {
-                alert('Please select a visit type first.');
-                return;
-            }
-
-            const appointment = {
-                id: Date.now(),
-                doctor: 'Dr. Sara Mansour',
-                specialization: 'Cardiology',
-                branch: 'Downtown branch',
+            const visitType = document.querySelector('input[name="visitType"]:checked');
+            const body = {
+                doctorId: config.doctorId,
                 date: selectedDate,
-                time: selectedTime,
-                visitType: visitTypeElement.value,
-                reason: document.getElementById('visitReason').value,
-                smsReminder: document.getElementById('smsReminder').checked,
-                emailReminder: document.getElementById('emailReminder').checked,
-                status: 'Pending'
+                startTime: selectedTime + ':00',
+                type: visitType ? visitType.value : 'Clinic',
+                reason: document.getElementById('visitReason')?.value || null,
+                remindBySms: document.getElementById('smsReminder')?.checked || false,
+                remindByEmail: document.getElementById('emailReminder')?.checked || false,
+                rescheduleAppointmentId: config.rescheduleId
             };
 
-            let appointments = [];
+            requestButton.disabled = true;
+            showError('');
 
             try {
-                appointments = JSON.parse(
-                    localStorage.getItem('mediCareAppointments') || '[]'
-                );
+                const response = await fetch(config.createUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': config.token },
+                    body: JSON.stringify(body)
+                });
+                const data = await response.json().catch(() => ({}));
 
-                if (!Array.isArray(appointments)) {
-                    appointments = [];
+                if (response.ok && data.ok) {
+                    window.location.href = data.redirectUrl;
+                    return;
                 }
 
-            } catch (error) {
-                appointments = [];
+                // e.g. someone booked this time a second ago, or it's outside working hours.
+                showError(data.error || 'Could not book this time. Please try another one.');
+                selectedTime = '';
+                summaryTime.textContent = 'Not selected';
+                calendar.refetchEvents();
+            } catch {
+                showError('Connection problem. Please try again.');
             }
-
-            appointments.push(appointment);
-
-            localStorage.setItem(
-                'mediCareAppointments',
-                JSON.stringify(appointments)
-            );
-
-            updateBookingSteps(3);
-
-            alert('Your appointment has been saved successfully.');
-
-            window.location.href = '/Patient/Index';
+            refreshButton();
         });
 
         updateBookingSteps(2);
-
     });
 </script>
