@@ -32,13 +32,13 @@ Work on your own branch (`feature/<your-name>-<task>`) and open a pull request i
 
 ## 3. Configure the database connection
 
-`MediCare.Web/appsettings.json` is **not** in Git (it can hold secrets). Create it from the example:
+`MediCare.Web/appsettings.json` **is in Git** and is ready for a local run: it points to LocalDB
+(`(localdb)\mssqllocaldb`) and has a development `SeedAdmin` account, so after `git pull` you can press
+**F5** straight away. It must only ever hold local, development values — never real keys or passwords
+(`appsettings.Production.json` stays out of Git).
 
-```powershell
-Copy-Item MediCare.Web/appsettings.example.json MediCare.Web/appsettings.json
-```
-
-Then set `ConnectionStrings:DefaultConnection` for your SQL Server:
+If you use another SQL Server, change `ConnectionStrings:DefaultConnection` **on your machine only** (don't commit
+that change):
 
 | SQL Server | Connection string |
 |---|---|

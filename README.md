@@ -9,8 +9,8 @@ A comprehensive Clinic Management System built with ASP.NET Core MVC &amp; N-Tie
 
 ## Run it (local)
 
-1. Copy `MediCare.Web/appsettings.example.json` to `MediCare.Web/appsettings.json`, set the connection string
-   (e.g. `Server=(localdb)\\mssqllocaldb;Database=MediCareDB;...`) and a `SeedAdmin` e-mail / password.
+1. `git pull` — `MediCare.Web/appsettings.json` is already set up for LocalDB with a development admin
+   account (`SeedAdmin` in that file).
 2. Open `MediCare.sln` in Visual Studio, set **MediCare.Web** as the startup project, press **F5**.
 3. In Development the database is created automatically and filled with demo data (doctors, patients,
    appointments) — demo accounts are listed in the [setup guide](docs/SETUP.md#demo-data-for-presenting).
