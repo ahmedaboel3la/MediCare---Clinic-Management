@@ -1,3 +1,4 @@
+
 using MediCare.Data.DbContexts;
 using MediCare.Data.Identity;
 using MediCare.Data.Models;
@@ -7,12 +8,12 @@ using MediCare.Services.Identity;
 using MediCare.Services.Implementations;
 using MediCare.Services.Interfaces;
 using MediCare.Services.Services;
+using MediCare.Services.Factories;
+using MediCare.Web.BackgroundJobs;
 using MediCare.Web.Hubs;
 using MediCare.Web.Infrastructure;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using MediCare.Services.Factories;
-
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -20,7 +21,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// Repositories (T10): one UnitOfWork per request, sharing the request's DbContext.
+// Repositories
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
 builder.Services.AddScoped<IAppointmentFactory, AppointmentFactory>();
@@ -50,8 +51,6 @@ builder.Services
         options.Lockout.MaxFailedAccessAttempts = 5;
         options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
 
-        // Sign-in asks IUserConfirmation whether the account may log in
-        // (inactive users and unapproved doctors may not).
         options.SignIn.RequireConfirmedAccount = true;
     })
     .AddEntityFrameworkStores<ApplicationDbContext>()
@@ -74,6 +73,7 @@ builder.Services.AddScoped<IAccountService, AccountService>();
 builder.Services.AddScoped<IDoctorService, DoctorService>();
 builder.Services.AddScoped<IPatientService, PatientService>();
 builder.Services.AddScoped<ISpecializationService, SpecializationService>();
+
 builder.Services.AddScoped<IPrescriptionService, PrescriptionService>();
 builder.Services.AddScoped<IMedicalRecordService, MedicalRecordService>();
 // Files (T24): Azure Blob Storage when configured (T29), otherwise the local disk.
@@ -88,8 +88,18 @@ else
     builder.Services.AddScoped<IFileStorageService, LocalFileStorageService>();
 }
 builder.Services.AddScoped<IMedicalDocumentService, MedicalDocumentService>();
+
 builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddScoped<ISmsService, SmsService>();
+
+// Report export (T32) – used by AdminController.Export.
+builder.Services.AddScoped<IReportExportService, ReportExportService>();
+
+// Doctor / admin pages (T21 / T25 / T31): read-only lookups for the signed-in doctor and admin tables.
+builder.Services.AddScoped<MediCare.Web.Services.IPortalQueries, MediCare.Web.Services.PortalQueries>();
+
+// ---------- Background Jobs ----------
+builder.Services.AddHostedService<AppointmentReminderService>();
 
 // ---------- Notifications + SignalR (T18) ----------
 var signalR = builder.Services.AddSignalR();
@@ -115,14 +125,24 @@ using (var scope = app.Services.CreateScope())
         await scope.ServiceProvider.GetRequiredService<ApplicationDbContext>().Database.MigrateAsync();
     }
 
-    await IdentitySeeder.SeedRolesAsync(scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>());
+    await IdentitySeeder.SeedRolesAsync(
+        scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>());
+
+    // Specializations + branches when the tables are empty, and the first Admin from config (SeedAdmin:*).
+    await DataSeeder.SeedReferenceDataAsync(scope.ServiceProvider.GetRequiredService<ApplicationDbContext>());
+    var adminSeed = await DataSeeder.SeedAdminAsync(
+        scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>(),
+        builder.Configuration["SeedAdmin:Email"],
+        builder.Configuration["SeedAdmin:Password"],
+        builder.Configuration["SeedAdmin:FullName"]);
+    if (adminSeed is not null)
+        app.Logger.LogInformation("{Message}", adminSeed);
 }
 
-// Configure the HTTP request pipeline.
+// Configure HTTP request pipeline
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
@@ -140,6 +160,5 @@ app.MapControllerRoute(
     .WithStaticAssets();
 
 app.MapHub<NotificationHub>(NotificationHub.Path);
-
 
 app.Run();

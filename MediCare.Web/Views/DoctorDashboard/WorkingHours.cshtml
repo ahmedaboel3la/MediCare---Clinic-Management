@@ -1,0 +1,131 @@
+@model MediCare.Web.Models.DoctorDashboard.WorkingHoursViewModel
+@{
+    ViewData["Title"] = "Working hours";
+}
+
+<div class="mc-page-header">
+    <div class="mc-page-title">
+        <h1>Working hours</h1>
+        <span class="mc-muted">Patients can only book inside these hours. Vacations block bookings for the whole day.</span>
+    </div>
+</div>
+
+<div class="mc-dashboard-grid">
+    <section class="mc-card mc-calendar-card">
+        <h2>Weekly schedule</h2>
+
+        <form asp-action="SaveWorkingHours" method="post" class="mc-form">
+            <div asp-validation-summary="All" class="mc-notice mc-notice-error" role="alert"></div>
+
+            <div class="mc-table-wrap">
+                <table class="mc-table mc-schedule">
+                    <thead>
+                        <tr><th>Day</th><th>Working</th><th>Start</th><th>End</th><th>Slot length</th></tr>
+                    </thead>
+                    <tbody>
+                        @for (var i = 0; i < Model.Days.Count; i++)
+                        {
+                            var day = Model.Days[i];
+                            <tr data-schedule-row class="@(day.IsWorking ? "" : "is-off")">
+                                <td>
+                                    <strong>@day.DayOfWeek</strong>
+                                    <input type="hidden" name="days[@i].DayOfWeek" value="@((int)day.DayOfWeek)" />
+                                </td>
+                                <td>
+                                    <label class="mc-switch">
+                                        <input type="checkbox" name="days[@i].IsWorking" value="true" checked="@day.IsWorking" data-working-toggle />
+                                        <span>@(day.IsWorking ? "Working" : "Day off")</span>
+                                    </label>
+                                    <input type="hidden" name="days[@i].IsWorking" value="false" />
+                                </td>
+                                <td><input class="mc-input" type="time" name="days[@i].StartTime" value="@day.StartTime.ToString(@"hh\:mm")" aria-label="@day.DayOfWeek start" /></td>
+                                <td><input class="mc-input" type="time" name="days[@i].EndTime" value="@day.EndTime.ToString(@"hh\:mm")" aria-label="@day.DayOfWeek end" /></td>
+                                <td>
+                                    <select class="mc-input" name="days[@i].SlotDurationMinutes" aria-label="@day.DayOfWeek slot length">
+                                        @foreach (var m in new[] { 15, 20, 30, 45, 60 })
+                                        {
+                                            <option value="@m" selected="@(day.SlotDurationMinutes == m)">@m min</option>
+                                        }
+                                    </select>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div>
+                <button type="submit" class="mc-btn mc-btn-primary">Save working hours</button>
+            </div>
+        </form>
+    </section>
+
+    <aside class="mc-side-column">
+        <section class="mc-card">
+            <h2>Add a vacation</h2>
+            <form asp-action="AddVacation" method="post" class="mc-form">
+                <div class="mc-form-grid">
+                    <div class="mc-field">
+                        <label asp-for="NewVacation.StartDate" class="mc-label"></label>
+                        <input asp-for="NewVacation.StartDate" class="mc-input" min="@MediCare.Web.Services.ClinicClock.Today.ToString("yyyy-MM-dd")" />
+                        <span asp-validation-for="NewVacation.StartDate" class="mc-field-error"></span>
+                    </div>
+                    <div class="mc-field">
+                        <label asp-for="NewVacation.EndDate" class="mc-label"></label>
+                        <input asp-for="NewVacation.EndDate" class="mc-input" min="@MediCare.Web.Services.ClinicClock.Today.ToString("yyyy-MM-dd")" />
+                        <span asp-validation-for="NewVacation.EndDate" class="mc-field-error"></span>
+                    </div>
+                    <div class="mc-field mc-span-2">
+                        <label asp-for="NewVacation.Reason" class="mc-label">Reason (optional)</label>
+                        <input asp-for="NewVacation.Reason" class="mc-input" placeholder="e.g. Conference" />
+                    </div>
+                </div>
+                <button type="submit" class="mc-btn-sm mc-btn-primary">Add vacation</button>
+            </form>
+        </section>
+
+        <section class="mc-card">
+            <h2>Vacations</h2>
+            @if (Model.Vacations.Count == 0)
+            {
+                <p class="mc-empty">No vacations planned.</p>
+            }
+            @foreach (var v in Model.Vacations)
+            {
+                <div class="mc-request @(v.IsPast ? "is-past" : "")">
+                    <div class="mc-request-head">
+                        <strong>@v.StartDate.ToString("d MMM") – @v.EndDate.ToString("d MMM yyyy")</strong>
+                        @if (!v.IsPast)
+                        {
+                            <form asp-action="DeleteVacation" asp-route-id="@v.Id" method="post">
+                                <button type="submit" class="mc-link-btn" aria-label="Remove vacation @v.StartDate.ToString("d MMM")">Remove</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <span class="mc-muted small">Past</span>
+                        }
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(v.Reason))
+                    {
+                        <span class="mc-request-reason">@v.Reason</span>
+                    }
+                </div>
+            }
+        </section>
+    </aside>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Dim the time inputs of days off and keep the label in sync.
+        document.querySelectorAll('[data-working-toggle]').forEach(function (box) {
+            box.addEventListener('change', function () {
+                const row = box.closest('[data-schedule-row]');
+                row.classList.toggle('is-off', !box.checked);
+                box.nextElementSibling.textContent = box.checked ? 'Working' : 'Day off';
+            });
+        });
+    </script>
+}

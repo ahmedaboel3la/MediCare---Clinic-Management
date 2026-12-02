@@ -1,0 +1,12 @@
+@model IReadOnlyList<MediCare.Web.Models.DoctorDashboard.StatCard>
+@* KPI cards. Used by the doctor dashboard (T21) and the admin overview (T31). *@
+<div class="mc-stats">
+    @foreach (var stat in Model)
+    {
+        <div class="mc-stat">
+            <span class="mc-stat-label">@stat.Label</span>
+            <strong class="mc-stat-value">@stat.Value</strong>
+            <span class="mc-stat-note">@stat.Note</span>
+        </div>
+    }
+</div>

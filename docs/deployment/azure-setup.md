@@ -64,6 +64,7 @@ App Service ← **Settings ← Environment variables**:
 | `Azure__SignalR__ConnectionString` | من الخطوة 4 |
 | `AzureStorage__ConnectionString` | من الخطوة 5 |
 | `AzureStorage__ContainerName` | `medical-documents` |
+| `SeedAdmin__Email` / `SeedAdmin__Password` / `SeedAdmin__FullName` | أول حساب Admin بيتعمل لوحده (باسورد قوي، وغيّره بعد أول دخول) |
 | `SendGrid__ApiKey` / `SendGrid__FromEmail` / `SendGrid__FromName` | من أمنية حسن (T26) |
 | `Twilio__AccountSid` / `Twilio__AuthToken` / `Twilio__PhoneNumber` | من أمنية حسن (T26) |
 

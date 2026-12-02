@@ -1,27 +1,38 @@
 @model MediCare.Web.Models.Account.RegisterViewModelBase
+@* Account fields shared by the patient and doctor registration forms. *@
 
-<div class="mb-3">
-    <label asp-for="FullName" class="form-label"></label>
-    <input asp-for="FullName" class="form-control" autocomplete="name" />
-    <span asp-validation-for="FullName" class="text-danger"></span>
-</div>
-<div class="mb-3">
-    <label asp-for="Email" class="form-label"></label>
-    <input asp-for="Email" class="form-control" autocomplete="email" />
-    <span asp-validation-for="Email" class="text-danger"></span>
-</div>
-<div class="mb-3">
-    <label asp-for="PhoneNumber" class="form-label"></label>
-    <input asp-for="PhoneNumber" class="form-control" autocomplete="tel" />
-    <span asp-validation-for="PhoneNumber" class="text-danger"></span>
-</div>
-<div class="mb-3">
-    <label asp-for="Password" class="form-label"></label>
-    <input asp-for="Password" class="form-control" autocomplete="new-password" />
-    <span asp-validation-for="Password" class="text-danger"></span>
-</div>
-<div class="mb-3">
-    <label asp-for="ConfirmPassword" class="form-label"></label>
-    <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" />
-    <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+<div class="mc-form-grid">
+    <div class="mc-field mc-span-2">
+        <label asp-for="FullName" class="mc-label"></label>
+        <input asp-for="FullName" class="mc-input" autocomplete="name" />
+        <span asp-validation-for="FullName" class="mc-field-error"></span>
+    </div>
+
+    <div class="mc-field">
+        <label asp-for="Email" class="mc-label"></label>
+        <input asp-for="Email" class="mc-input" autocomplete="email" placeholder="you@example.com" />
+        <span asp-validation-for="Email" class="mc-field-error"></span>
+    </div>
+
+    <div class="mc-field">
+        <label asp-for="PhoneNumber" class="mc-label"></label>
+        <input asp-for="PhoneNumber" class="mc-input" autocomplete="tel" placeholder="+20 1XX XXX XXXX" />
+        <span asp-validation-for="PhoneNumber" class="mc-field-error"></span>
+    </div>
+
+    <div class="mc-field">
+        <label asp-for="Password" class="mc-label"></label>
+        <div class="mc-password">
+            <input asp-for="Password" class="mc-input" autocomplete="new-password" aria-describedby="passwordHint" />
+            <button type="button" class="mc-password-toggle" data-password-toggle aria-label="Show password">Show</button>
+        </div>
+        <span id="passwordHint" class="mc-hint">At least 8 characters, with a lowercase letter and a number.</span>
+        <span asp-validation-for="Password" class="mc-field-error"></span>
+    </div>
+
+    <div class="mc-field">
+        <label asp-for="ConfirmPassword" class="mc-label"></label>
+        <input asp-for="ConfirmPassword" class="mc-input" autocomplete="new-password" />
+        <span asp-validation-for="ConfirmPassword" class="mc-field-error"></span>
+    </div>
 </div>

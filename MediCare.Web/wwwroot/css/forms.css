@@ -1,0 +1,99 @@
+/* =========================================================================
+   Form controls shared by the auth pages (T05) and the doctor / admin forms
+   (T21, T25, T31). Builds on the tokens in dashboard.css.
+   ========================================================================= */
+
+.mc-form { display: flex; flex-direction: column; gap: 16px; }
+
+.mc-form-section {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--mc-muted);
+    margin: 6px 0 -4px;
+}
+
+.mc-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 16px;
+}
+
+.mc-span-2 { grid-column: 1 / -1; }
+
+.mc-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.mc-label { font-size: 13px; font-weight: 600; color: var(--mc-navy); margin: 0; }
+.mc-hint { font-size: 12px; color: var(--mc-muted); }
+
+.mc-input {
+    width: 100%;
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--mc-navy);
+    background: #FFFFFF;
+    border: 1px solid var(--mc-input-border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    min-height: 42px;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.mc-input:focus {
+    outline: none;
+    border-color: var(--mc-teal);
+    box-shadow: 0 0 0 3px rgba(11, 110, 110, 0.15);
+}
+
+textarea.mc-input { min-height: 84px; resize: vertical; }
+input[type="file"].mc-input { padding: 8px; }
+
+/* Errors from ASP.NET validation (server) and jquery-validation-unobtrusive (browser) */
+.mc-input.input-validation-error { border-color: #B42318; }
+.mc-input.input-validation-error:focus { box-shadow: 0 0 0 3px rgba(180, 35, 24, 0.15); }
+.mc-field-error { font-size: 12px; color: #B42318; }
+.mc-field-error:empty { display: none; }
+
+.mc-password { position: relative; }
+.mc-password .mc-input { padding-right: 64px; }
+.mc-password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    transform: translateY(-50%);
+    border: 0;
+    background: transparent;
+    color: var(--mc-teal);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+.mc-password-toggle:focus-visible { outline: 2px solid var(--mc-teal); }
+
+.mc-check { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; margin: 0; }
+.mc-check input { width: 16px; height: 16px; accent-color: var(--mc-teal); }
+
+.mc-photo { display: flex; gap: 10px; align-items: center; }
+.mc-photo-preview { width: 42px; height: 42px; border-radius: 10px; object-fit: cover; flex-shrink: 0; }
+
+.mc-btn-wide { width: 100%; text-align: center; }
+.mc-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Notices (status / errors). The validation summary is empty until there is an error. */
+.mc-notice {
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 14px;
+}
+.mc-notice ul { margin: 0; padding-left: 18px; }
+.mc-notice-info { background: var(--mc-teal-bg); color: var(--mc-teal-dark); }
+.mc-notice-warn { background: var(--mc-amber-bg); color: var(--mc-amber-text); }
+.mc-notice-error { background: #FEF3F2; color: #B42318; }
+.mc-notice-error.validation-summary-valid { display: none; }
+
+@media (max-width: 560px) {
+    .mc-form-grid { grid-template-columns: 1fr; }
+}

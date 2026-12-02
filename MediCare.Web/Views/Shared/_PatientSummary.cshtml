@@ -1,0 +1,44 @@
+@model MediCare.Services.DTOs.Patient.PatientDetailsDto
+@using MediCare.Data.Models.Enums
+@* T25: patient card used on the patient file, the record form and the prescription form. *@
+@{
+    var initials = string.Concat(Model.FullName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => char.ToUpperInvariant(p[0])));
+    var allergies = Model.Allergies.Where(a => a.Kind == AllergyKind.Allergy).ToList();
+    var conditions = Model.Allergies.Where(a => a.Kind == AllergyKind.ChronicCondition).ToList();
+}
+<section class="mc-card mc-patient-card">
+    <div class="mc-patient-head">
+        <span class="mc-avatar mc-avatar-lg">@initials</span>
+        <div>
+            <a class="mc-patient-name" asp-controller="DoctorPatients" asp-action="Details" asp-route-id="@Model.Id">@Model.FullName</a>
+            <span class="mc-muted small d-block">Patient ID · MC-@Model.Id.ToString("D5")</span>
+        </div>
+    </div>
+    <dl class="mc-details">
+        <dt>Age</dt><dd>@Model.Age</dd>
+        <dt>Gender</dt><dd>@Model.Gender</dd>
+        <dt>Blood type</dt><dd>@(Model.BloodType ?? "—")</dd>
+        <dt>Phone</dt><dd>@(Model.PhoneNumber ?? "—")</dd>
+    </dl>
+    <div>
+        <span class="mc-label d-block mb-1">Allergies &amp; conditions</span>
+        <div class="mc-allergies">
+            @foreach (var a in allergies)
+            {
+                <span class="mc-tag mc-tag-danger">@a.Name</span>
+            }
+            @foreach (var c in conditions)
+            {
+                <span class="mc-tag">@c.Name</span>
+            }
+            @if (Model.Allergies.Count == 0)
+            {
+                <span class="mc-muted small">None recorded</span>
+            }
+        </div>
+    </div>
+    @if (!string.IsNullOrWhiteSpace(Model.MedicalHistorySummary))
+    {
+        <p class="mc-muted small mb-0"><strong>History:</strong> @Model.MedicalHistorySummary</p>
+    }
+</section>

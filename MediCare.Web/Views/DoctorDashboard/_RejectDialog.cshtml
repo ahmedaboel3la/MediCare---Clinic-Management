@@ -1,0 +1,26 @@
+@* Reject dialog: any button with data-reject-appointment="id" opens it (wired in doctor-dashboard.js). *@
+<div class="modal fade" id="rejectModal" tabindex="-1" aria-labelledby="rejectModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content mc-modal" asp-controller="DoctorDashboard" asp-action="UpdateStatus" method="post">
+            <div class="modal-header">
+                <h2 class="modal-title" id="rejectModalTitle">Reject request</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body mc-form">
+                <p class="mb-0">Reject the booking from <strong data-reject-patient></strong>? The time slot becomes free again.</p>
+                <input type="hidden" name="id" data-reject-id />
+                <input type="hidden" name="status" value="Rejected" />
+                <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+                <div class="mc-field">
+                    <label class="mc-label" for="rejectionReason">Reason (shared with the patient)</label>
+                    <textarea class="mc-input" id="rejectionReason" name="rejectionReason" maxlength="500" rows="3"
+                              placeholder="e.g. I'm unavailable at this time, please choose another slot."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="mc-btn-sm mc-btn-outline" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="mc-btn-sm mc-btn-danger">Reject request</button>
+            </div>
+        </form>
+    </div>
+</div>
