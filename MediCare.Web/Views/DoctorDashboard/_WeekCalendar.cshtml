@@ -8,20 +8,20 @@
     <div class="mc-card-head">
         <div class="mc-cal-title">
             <div class="mc-cal-nav">
-                <button type="button" class="mc-cal-arrow" data-cal-action="prev" aria-label="Previous">
+                <button type="button" class="mc-cal-arrow" data-cal-action="prev" aria-label="@L["Previous"]">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
                 </button>
-                <button type="button" class="mc-cal-arrow" data-cal-action="next" aria-label="Next">
+                <button type="button" class="mc-cal-arrow" data-cal-action="next" aria-label="@L["Next"]">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg>
                 </button>
             </div>
-            <h2 id="calendarTitle">This week</h2>
-            <button type="button" class="mc-cal-today" data-cal-action="today">Today</button>
+            <h2 id="calendarTitle">@L["This week"]</h2>
+            <button type="button" class="mc-cal-today" data-cal-action="today">@L["Today"]</button>
         </div>
-        <div class="mc-segmented" role="tablist" aria-label="Calendar view">
-            <button type="button" role="tab" aria-selected="false" data-cal-view="timeGridDay">Day</button>
-            <button type="button" role="tab" aria-selected="true" data-cal-view="timeGridWeek">Week</button>
-            <button type="button" role="tab" aria-selected="false" data-cal-view="listWeek">List</button>
+        <div class="mc-segmented" role="tablist" aria-label="@L["Calendar view"]">
+            <button type="button" role="tab" aria-selected="false" data-cal-view="timeGridDay">@L["Day"]</button>
+            <button type="button" role="tab" aria-selected="true" data-cal-view="timeGridWeek">@L["Week"]</button>
+            <button type="button" role="tab" aria-selected="false" data-cal-view="listWeek">@L["List"]</button>
         </div>
     </div>
 
@@ -35,10 +35,10 @@
          data-business-hours="@Model.BusinessHoursJson"></div>
 
     <div class="mc-cal-legend" aria-hidden="true">
-        <span><i class="mc-dot mc-dot-confirmed"></i>Confirmed</span>
-        <span><i class="mc-dot mc-dot-video"></i>Video / follow-up</span>
-        <span><i class="mc-dot mc-dot-pending"></i>Pending / vacation</span>
-        <span><i class="mc-dot mc-dot-muted"></i>Completed</span>
+        <span><i class="mc-dot mc-dot-confirmed"></i>@L["Confirmed"]</span>
+        <span><i class="mc-dot mc-dot-video"></i>@L["Video / follow-up"]</span>
+        <span><i class="mc-dot mc-dot-pending"></i>@L["Pending / vacation"]</span>
+        <span><i class="mc-dot mc-dot-muted"></i>@L["Completed"]</span>
     </div>
 </section>
 
@@ -48,27 +48,27 @@
         <div class="modal-content mc-modal">
             <div class="modal-header">
                 <div>
-                    <h2 class="modal-title" id="eventModalTitle">Appointment</h2>
+                    <h2 class="modal-title" id="eventModalTitle">@L["Appointment"]</h2>
                     <span class="mc-muted small" id="eventModalWhen"></span>
                 </div>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Close"]"></button>
             </div>
             <div class="modal-body">
-                <div class="mc-modal-loading" data-modal-loading>Loading…</div>
+                <div class="mc-modal-loading" data-modal-loading>@L["Loading…"]</div>
                 <div class="mc-modal-grid" data-modal-body hidden>
                     <dl class="mc-details">
-                        <dt>Status</dt><dd><span id="eventModalStatus" class="mc-status"></span></dd>
-                        <dt>Type</dt><dd id="eventModalType"></dd>
-                        <dt>Reason</dt><dd id="eventModalNote"></dd>
-                        <dt>Fee</dt><dd id="eventModalFee"></dd>
+                        <dt>@L["Status"]</dt><dd><span id="eventModalStatus" class="mc-status"></span></dd>
+                        <dt>@L["Type"]</dt><dd id="eventModalType"></dd>
+                        <dt>@L["Reason"]</dt><dd id="eventModalNote"></dd>
+                        <dt>@L["Fee"]</dt><dd id="eventModalFee"></dd>
                     </dl>
                     <div class="mc-patient-quick">
-                        <h3>Patient</h3>
+                        <h3>@L["Patient"]</h3>
                         <dl class="mc-details">
-                            <dt>Age</dt><dd id="patientAge"></dd>
-                            <dt>Gender</dt><dd id="patientGender"></dd>
-                            <dt>Blood type</dt><dd id="patientBlood"></dd>
-                            <dt>Phone</dt><dd id="patientPhone"></dd>
+                            <dt>@L["Age"]</dt><dd id="patientAge"></dd>
+                            <dt>@L["Gender"]</dt><dd id="patientGender"></dd>
+                            <dt>@L["Blood type"]</dt><dd id="patientBlood"></dd>
+                            <dt>@L["Phone"]</dt><dd id="patientPhone"></dd>
                         </dl>
                         <div class="mc-allergies" id="patientAllergies"></div>
                         <p class="mc-muted small mb-0" id="patientHistory"></p>
@@ -77,12 +77,12 @@
                 <div class="mc-notice mc-notice-error mt-3" data-modal-error hidden></div>
             </div>
             <div class="modal-footer mc-modal-actions">
-                <a class="mc-btn-sm mc-btn-outline" id="eventModalPatient" href="#">Patient file</a>
-                <a class="mc-btn-sm mc-btn-outline" id="eventModalRecord" href="#" hidden>Open record</a>
-                <a class="mc-btn-sm mc-btn-primary" id="eventModalAddRecord" href="#" hidden>Add medical record</a>
-                <button type="button" class="mc-btn-sm mc-btn-primary" data-modal-status="Completed" hidden>Mark completed</button>
-                <button type="button" class="mc-btn-sm mc-btn-outline" data-modal-reject hidden>Reject</button>
-                <button type="button" class="mc-btn-sm mc-btn-primary" data-modal-status="Confirmed" hidden>Confirm</button>
+                <a class="mc-btn-sm mc-btn-outline" id="eventModalPatient" href="#">@L["Patient file"]</a>
+                <a class="mc-btn-sm mc-btn-outline" id="eventModalRecord" href="#" hidden>@L["Open record"]</a>
+                <a class="mc-btn-sm mc-btn-primary" id="eventModalAddRecord" href="#" hidden>@L["Add medical record"]</a>
+                <button type="button" class="mc-btn-sm mc-btn-primary" data-modal-status="Completed" hidden>@L["Mark completed"]</button>
+                <button type="button" class="mc-btn-sm mc-btn-outline" data-modal-reject hidden>@L["Reject"]</button>
+                <button type="button" class="mc-btn-sm mc-btn-primary" data-modal-status="Confirmed" hidden>@L["Confirm"]</button>
             </div>
         </div>
     </div>

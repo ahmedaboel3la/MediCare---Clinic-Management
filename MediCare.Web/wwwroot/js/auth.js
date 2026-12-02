@@ -8,8 +8,8 @@
         btn.addEventListener('click', function () {
             const show = input.type === 'password';
             input.type = show ? 'text' : 'password';
-            btn.textContent = show ? 'Hide' : 'Show';
-            btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+            btn.textContent = show ? mcT('Hide') : mcT('Show');
+            btn.setAttribute('aria-label', show ? mcT('Hide password') : mcT('Show password'));
         });
     });
 
@@ -28,12 +28,12 @@
             if (!file) return;
 
             if (allowed.indexOf(file.type) === -1) {
-                errorEl.textContent = 'Photo must be JPG, PNG or WEBP.';
+                errorEl.textContent = mcT('Photo must be JPG, PNG or WEBP.');
                 photoInput.value = '';
                 return;
             }
             if (file.size > maxBytes) {
-                errorEl.textContent = 'Photo must be 2 MB or smaller.';
+                errorEl.textContent = mcT('Photo must be 2 MB or smaller.');
                 photoInput.value = '';
                 return;
             }

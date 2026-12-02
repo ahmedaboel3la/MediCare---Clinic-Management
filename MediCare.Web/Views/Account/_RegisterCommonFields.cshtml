@@ -24,9 +24,9 @@
         <label asp-for="Password" class="mc-label"></label>
         <div class="mc-password">
             <input asp-for="Password" class="mc-input" autocomplete="new-password" aria-describedby="passwordHint" />
-            <button type="button" class="mc-password-toggle" data-password-toggle aria-label="Show password">Show</button>
+            <button type="button" class="mc-password-toggle" data-password-toggle aria-label="@L["Show password"]">@L["Show"]</button>
         </div>
-        <span id="passwordHint" class="mc-hint">At least 8 characters, with a lowercase letter and a number.</span>
+        <span id="passwordHint" class="mc-hint">@L["At least 8 characters, with a lowercase letter and a number."]</span>
         <span asp-validation-for="Password" class="mc-field-error"></span>
     </div>
 

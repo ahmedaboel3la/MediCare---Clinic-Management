@@ -10,6 +10,8 @@ using MediCare.Web.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using MediCare.Web.Infrastructure.Localization;
+using Microsoft.Extensions.Localization;
 
 namespace MediCare.Web.Controllers;
 
@@ -22,9 +24,11 @@ public class AdminDashboardController(
     IAppointmentService appointmentService,
     IPortalQueries portal,
     UserManager<ApplicationUser> userManager,
-    ILogger<AdminDashboardController> logger) : Controller
+    ILogger<AdminDashboardController> logger,
+    IStringLocalizer<SharedResource> L) : Controller
 {
-    private static readonly CultureInfo En = CultureInfo.GetCultureInfo("en-GB");
+    // Display-only formatting (month names) in the current language; never used for parsing.
+    private static CultureInfo En => AppCultures.IsArabic ? CultureInfo.GetCultureInfo(AppCultures.Arabic) : CultureInfo.GetCultureInfo("en-GB");
 
     // ---------- Overview ----------
 
@@ -43,17 +47,17 @@ public class AdminDashboardController(
         return View(new AdminOverviewViewModel
         {
             Year = selectedYear,
-            Subtitle = $"{today.ToString("MMMM yyyy", En)} · All branches",
+            Subtitle = $"{today.ToString("MMMM yyyy", En)} · {L["All branches"]}",
             Stats =
             [
-                new StatCard("Appointments this month", (thisMonth?.AppointmentsCount ?? 0).ToString("N0"),
+                new StatCard(L["Appointments this month"], (thisMonth?.AppointmentsCount ?? 0).ToString("N0"),
                     Trend(thisMonth?.AppointmentsCount ?? 0, lastMonth?.AppointmentsCount ?? 0)),
-                new StatCard("Active doctors", (dashboard.TotalDoctors - dashboard.PendingDoctors).ToString("N0"),
-                    $"{dashboard.PendingDoctors} waiting for approval"),
-                new StatCard("Patients", dashboard.TotalPatients.ToString("N0"),
-                    $"{dashboard.PendingAppointments} pending appointment(s)"),
-                new StatCard("Revenue (completed)", $"{dashboard.TotalRevenue:N0} EGP",
-                    $"{thisMonth?.Revenue ?? 0:N0} EGP this month")
+                new StatCard(L["Active doctors"], (dashboard.TotalDoctors - dashboard.PendingDoctors).ToString("N0"),
+                    L["{0} waiting for approval", dashboard.PendingDoctors]),
+                new StatCard(L["Patients"], dashboard.TotalPatients.ToString("N0"),
+                    L["{0} pending appointment(s)", dashboard.PendingAppointments]),
+                new StatCard(L["Revenue (completed)"], L["{0} EGP", dashboard.TotalRevenue.ToString("N0")],
+                    L["{0} EGP this month", (thisMonth?.Revenue ?? 0).ToString("N0")])
             ],
             PendingDoctors = await adminService.GetPendingDoctorsAsync(),
             TopDoctors = await adminService.GetTopDoctorsAsync(5)
@@ -70,8 +74,8 @@ public class AdminDashboardController(
 
         return Json(new ChartData(MonthLabels(),
         [
-            new ChartSeries("Appointments", Enumerable.Range(1, 12).Select(m => (decimal)(data.GetValueOrDefault(m)?.AppointmentsCount ?? 0)).ToList()),
-            new ChartSeries("Completed", Enumerable.Range(1, 12).Select(m => (decimal)(data.GetValueOrDefault(m)?.CompletedAppointments ?? 0)).ToList())
+            new ChartSeries(L["Appointments"], Enumerable.Range(1, 12).Select(m => (decimal)(data.GetValueOrDefault(m)?.AppointmentsCount ?? 0)).ToList()),
+            new ChartSeries(L["Completed"], Enumerable.Range(1, 12).Select(m => (decimal)(data.GetValueOrDefault(m)?.CompletedAppointments ?? 0)).ToList())
         ]));
     }
 
@@ -83,7 +87,7 @@ public class AdminDashboardController(
 
         return Json(new ChartData(MonthLabels(),
         [
-            new ChartSeries("Revenue (EGP)", Enumerable.Range(1, 12).Select(m => data.GetValueOrDefault(m)?.Revenue ?? 0m).ToList())
+            new ChartSeries(L["Revenue (EGP)"], Enumerable.Range(1, 12).Select(m => data.GetValueOrDefault(m)?.Revenue ?? 0m).ToList())
         ]));
     }
 
@@ -93,10 +97,10 @@ public class AdminDashboardController(
         var data = (await adminService.GetSpecializationStatisticsAsync())
             .OrderByDescending(s => s.AppointmentsCount).ThenBy(s => s.SpecializationName).Take(8).ToList();
 
-        return Json(new ChartData(data.Select(s => s.SpecializationName).ToList(),
+        return Json(new ChartData(data.Select(s => L[s.SpecializationName].Value).ToList(),
         [
-            new ChartSeries("Appointments", data.Select(s => (decimal)s.AppointmentsCount).ToList()),
-            new ChartSeries("Doctors", data.Select(s => (decimal)s.DoctorsCount).ToList())
+            new ChartSeries(L["Appointments"], data.Select(s => (decimal)s.AppointmentsCount).ToList()),
+            new ChartSeries(L["Doctors"], data.Select(s => (decimal)s.DoctorsCount).ToList())
         ]));
     }
 
@@ -104,9 +108,9 @@ public class AdminDashboardController(
     public async Task<IActionResult> DemographicsChart()
     {
         var data = await adminService.GetPatientDemographicsAsync();
-        return Json(new ChartData(data.Select(d => d.Gender).ToList(),
+        return Json(new ChartData(data.Select(d => L[d.Gender].Value).ToList(),
         [
-            new ChartSeries("Patients", data.Select(d => (decimal)d.PatientsCount).ToList())
+            new ChartSeries(L["Patients"], data.Select(d => (decimal)d.PatientsCount).ToList())
         ]));
     }
 
@@ -135,7 +139,7 @@ public class AdminDashboardController(
     {
         var ok = await adminService.ApproveDoctorAsync(id);
         if (ok) logger.LogInformation("Admin {Admin} approved doctor {DoctorId}.", User.Identity?.Name, id);
-        TempData[ok ? "Success" : "Error"] = ok ? "Doctor approved. They can sign in now." : "Only pending doctors can be approved.";
+        TempData[ok ? "Success" : "Error"] = ok ? L["Doctor approved. They can sign in now."].Value : L["Only pending doctors can be approved."].Value;
         return BackTo(returnUrl, nameof(Doctors));
     }
 
@@ -144,7 +148,7 @@ public class AdminDashboardController(
     {
         var ok = await adminService.RejectDoctorAsync(id);
         if (ok) logger.LogInformation("Admin {Admin} rejected doctor {DoctorId}.", User.Identity?.Name, id);
-        TempData[ok ? "Success" : "Error"] = ok ? "Doctor registration rejected." : "Only pending doctors can be rejected.";
+        TempData[ok ? "Success" : "Error"] = ok ? L["Doctor registration rejected."].Value : L["Only pending doctors can be rejected."].Value;
         return BackTo(returnUrl, nameof(Doctors));
     }
 
@@ -178,8 +182,8 @@ public class AdminDashboardController(
         }
 
         if (ok) logger.LogInformation("Admin {Admin} set patient {PatientId} active={Active}.", User.Identity?.Name, id, isActive);
-        TempData[ok ? "Success" : "Error"] = !ok ? "The patient could not be updated."
-            : isActive ? $"{patient.FullName} can sign in again." : $"{patient.FullName} is locked and can no longer sign in.";
+        TempData[ok ? "Success" : "Error"] = !ok ? L["The patient could not be updated."].Value
+            : isActive ? L["{0} can sign in again.", patient.FullName].Value : L["{0} is locked and can no longer sign in.", patient.FullName].Value;
         return RedirectToAction(nameof(Patients));
     }
 
@@ -227,8 +231,8 @@ public class AdminDashboardController(
         });
 
         TempData[created is null ? "Error" : "Success"] = created is null
-            ? $"A specialization called \"{input.Name.Trim()}\" may already exist."
-            : $"Specialization \"{created.Name}\" added.";
+            ? L["A specialization called \"{0}\" may already exist.", input.Name.Trim()].Value
+            : L["Specialization \"{0}\" added.", created.Name].Value;
         return RedirectToAction(nameof(Specializations));
     }
 
@@ -237,7 +241,7 @@ public class AdminDashboardController(
     {
         if (!ModelState.IsValid)
         {
-            TempData["Error"] = "Name must be 2–100 characters.";
+            TempData["Error"] = L["Name must be 2–100 characters."].Value;
             return RedirectToAction(nameof(Specializations));
         }
 
@@ -248,7 +252,7 @@ public class AdminDashboardController(
             IsActive = input.IsActive
         });
 
-        TempData[updated is null ? "Error" : "Success"] = updated is null ? "The specialization could not be updated." : "Specialization updated.";
+        TempData[updated is null ? "Error" : "Success"] = updated is null ? L["The specialization could not be updated."].Value : L["Specialization updated."].Value;
         return RedirectToAction(nameof(Specializations));
     }
 
@@ -257,8 +261,8 @@ public class AdminDashboardController(
     {
         var ok = await adminService.DeleteSpecializationAsync(id);
         TempData[ok ? "Success" : "Error"] = ok
-            ? "Specialization deleted."
-            : "This specialization has doctors, so it can't be deleted. Deactivate it instead.";
+            ? L["Specialization deleted."].Value
+            : L["This specialization has doctors, so it can't be deleted. Deactivate it instead."].Value;
         return RedirectToAction(nameof(Specializations));
     }
 
@@ -291,7 +295,7 @@ public class AdminDashboardController(
             });
 
         var saved = await adminService.UpsertClinicSettingAsync(new UpsertClinicSettingDto { Key = input.Key, Value = input.Value });
-        TempData[saved is null ? "Error" : "Success"] = saved is null ? "The setting could not be saved." : $"Setting \"{saved.Key}\" saved.";
+        TempData[saved is null ? "Error" : "Success"] = saved is null ? L["The setting could not be saved."].Value : L["Setting \"{0}\" saved.", saved.Key].Value;
         return RedirectToAction(nameof(Settings));
     }
 
@@ -303,11 +307,11 @@ public class AdminDashboardController(
     private static List<string> MonthLabels()
         => Enumerable.Range(1, 12).Select(m => En.DateTimeFormat.GetAbbreviatedMonthName(m)).ToList();
 
-    private static string Trend(int current, int previous)
+    private string Trend(int current, int previous)
     {
         if (previous == 0)
-            return current == 0 ? "No appointments yet" : "First month with data";
+            return current == 0 ? L["No appointments yet"] : L["First month with data"];
         var change = (current - previous) * 100.0 / previous;
-        return $"{(change >= 0 ? "+" : "")}{change:0}% vs last month";
+        return L["{0}% vs last month", $"{(change >= 0 ? "+" : "")}{change:0}"];
     }
 }

@@ -1,0 +1,37 @@
+@* Texts used by the site's JavaScript, in the current language: window.mcText["English text"] → translation.
+   In JS: const t = (k) => (window.mcText && window.mcText[k]) || k;  — so English needs nothing. *@
+@{
+    var keys = new[]
+    {
+        // notifications.js
+        "Notifications", "Notifications, {0} unread", "just now", "{0} min ago", "{0} h ago", "Close",
+        // theme.js
+        "Dark mode", "Light mode", "Switch to dark mode", "Switch to light mode",
+        // booking page
+        "Not selected", "Could not load free times.", "Full / off", "{0} left", "{0} free",
+        "No free times on this day. Please choose another date.", "Please choose a date and a free time first.",
+        "Could not book this time. Please try another one.", "Connection problem. Please try again.",
+        // home page
+        "All doctors", "{0} available", "{0} doctor(s) found.", "{0} doctor(s) with free times on {1}.", "Up to {0} EGP",
+        // doctor dashboard / calendar / records / prescriptions
+        "Confirm", "Reject", "Cancel", "Save", "Loading…", "Could not load the appointment.", "Could not load the calendar.",
+        "Something went wrong. Please try again.", "Are you sure?", "Remove", "Medicine", "Dosage", "Frequency", "Duration",
+        "Reason for rejecting (optional)", "Today", "Day", "Week", "List", "No appointments in this period.",
+        "Pending", "Confirmed", "Completed", "Cancelled", "Rejected", "In-clinic visit", "Video consultation", "Follow-up",
+        "Show", "Hide", "Show password", "Hide password", "AM", "PM",
+        // admin charts
+        "Appointments", "Completed visits", "Revenue (EGP)", "Male", "Female", "Doctors", "Patients"
+    };
+    var map = keys.Distinct().ToDictionary(k => k, k => L[k].Value);
+}
+<script>
+    window.mcText = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(map));
+    window.mcLang = "@AppCultures.Lang";
+    window.mcLocale = "@(AppCultures.IsArabic ? "ar-EG-u-nu-latn" : "en-US")";
+    // mcT("{0} free", 5) → "5 free" / "5 متاح"
+    window.mcT = function (key) {
+        var args = Array.prototype.slice.call(arguments, 1);
+        var text = (window.mcText && window.mcText[key]) || key;
+        return text.replace(/\{(\d+)\}/g, function (m, i) { return args[i] !== undefined ? args[i] : m; });
+    };
+</script>

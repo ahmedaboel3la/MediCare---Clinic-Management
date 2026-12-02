@@ -1,0 +1,93 @@
+/* Arabic (right-to-left). Every rule is scoped to <html dir="rtl">, so English pages are untouched.
+   Bootstrap itself switches to bootstrap.rtl.min.css in the layouts; this file fixes MediCare's own styles. */
+
+/* Arabic font everywhere (Inter has no Arabic letters). Cairo is loaded by _LangHead only in Arabic. */
+:root[dir="rtl"] {
+    --mc-font: "Cairo", system-ui, sans-serif;
+    --mc-font-display: "Cairo", system-ui, sans-serif;
+}
+
+:root[dir="rtl"] body,
+:root[dir="rtl"] body *:not(svg):not(svg *) {
+    font-family: "Cairo", system-ui, sans-serif !important;
+    letter-spacing: normal !important;
+}
+
+/* Things that should stay left-to-right inside Arabic text */
+:root[dir="rtl"] input[type="email"],
+:root[dir="rtl"] input[type="tel"],
+:root[dir="rtl"] input[type="time"],
+:root[dir="rtl"] input[type="date"],
+:root[dir="rtl"] input[type="number"] { direction: ltr; text-align: right; }
+
+/* ---------- Dashboard / sign-in (dashboard.css, forms.css, auth.css) ---------- */
+:root[dir="rtl"] .mc-nav .mc-theme-toggle,
+:root[dir="rtl"] .mc-nav .mc-lang-toggle { text-align: right; }
+:root[dir="rtl"] .mc-badge-dot { right: auto; left: 9px; }
+:root[dir="rtl"] .mc-table th,
+:root[dir="rtl"] .mc-table td { text-align: right; }
+:root[dir="rtl"] .mc-table .text-end { text-align: left !important; }
+:root[dir="rtl"] .mc-timeline { padding-right: 18px; padding-left: 0; }
+:root[dir="rtl"] .mc-timeline li::before { right: -24px; left: auto; }
+:root[dir="rtl"] .mc-signout-btn svg { transform: scaleX(-1); }
+
+/* ---------- Notifications (notifications.css) ---------- */
+:root[dir="rtl"] .mc-notif-count { right: auto; left: -6px; }
+:root[dir="rtl"] .mc-notif-item { padding: 10px 20px 10px 16px; }
+:root[dir="rtl"] .mc-notif-item.unread::before { left: auto; right: 8px; }
+
+/* ---------- Language switch ---------- */
+.mc-lang-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    color: inherit;
+}
+
+.mc-nav .mc-lang-toggle { width: 100%; }
+
+.header-actions .mc-lang-toggle {
+    min-height: 34px;
+    padding: 8px 10px;
+    border: 1px solid #dce4e8;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #142331;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.header-actions .mc-lang-toggle:hover { color: #087b78; border-color: #a8d5d1; }
+
+/* Sign-in pages: language + theme in the top corner of the form side (out of the centred card's flow) */
+.mc-auth-main { position: relative; }
+
+.mc-auth-tools {
+    position: absolute;
+    top: 14px;
+    inset-inline-end: 20px;
+    display: flex;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+@media (max-width: 900px) {
+    .mc-auth-tools { position: static; align-self: flex-end; }
+}
+
+.mc-auth-tools .mc-lang-toggle,
+.mc-auth-tools .mc-theme-toggle {
+    padding: 6px 10px;
+    border: 1px solid var(--mc-border, #dce4e8);
+    border-radius: 8px;
+    background: var(--mc-surface, #fff);
+    color: var(--mc-navy, #142331);
+}
+
+/* Text typed by doctors/patients may be English ("30 days", "5 mg"): let each cell pick its own direction
+   so it doesn't come out as "days 30". Alignment stays right (set above). */
+:root[dir="rtl"] .mc-table td,
+:root[dir="rtl"] .mc-rx-table td,
+:root[dir="rtl"] .mc-prewrap { unicode-bidi: plaintext; }

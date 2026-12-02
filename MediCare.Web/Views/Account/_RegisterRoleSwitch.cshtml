@@ -1,6 +1,6 @@
 @model string
 @* Patient / Doctor switch at the top of the registration pages. Model = the active role. *@
-<nav class="mc-segmented mc-role-switch" aria-label="Register as">
-    <a asp-action="RegisterPatient" aria-current="@(Model == "Patient" ? "page" : null)">Patient</a>
-    <a asp-action="RegisterDoctor" aria-current="@(Model == "Doctor" ? "page" : null)">Doctor</a>
+<nav class="mc-segmented mc-role-switch" aria-label="@L["Register as"]">
+    <a asp-action="RegisterPatient" aria-current="@(Model == "Patient" ? "page" : null)">@L["Patient"]</a>
+    <a asp-action="RegisterDoctor" aria-current="@(Model == "Doctor" ? "page" : null)">@L["Doctor"]</a>
 </nav>

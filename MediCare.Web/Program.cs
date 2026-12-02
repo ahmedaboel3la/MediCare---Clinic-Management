@@ -12,6 +12,8 @@ using MediCare.Services.Factories;
 using MediCare.Web.BackgroundJobs;
 using MediCare.Web.Hubs;
 using MediCare.Web.Infrastructure;
+using MediCare.Web.Infrastructure.Localization;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -54,7 +56,8 @@ builder.Services
         options.SignIn.RequireConfirmedAccount = true;
     })
     .AddEntityFrameworkStores<ApplicationDbContext>()
-    .AddDefaultTokenProviders();
+    .AddDefaultTokenProviders()
+    .AddErrorDescriber<LocalizedIdentityErrorDescriber>();   // Arabic / English sign-up errors
 
 builder.Services.AddScoped<IUserConfirmation<ApplicationUser>, ApprovedUserConfirmation>();
 
@@ -111,9 +114,27 @@ builder.Services.AddSingleton<INotificationFactory, NotificationFactory>();
 builder.Services.AddScoped<INotificationPusher, SignalRNotificationPusher>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
 
-builder.Services.AddControllersWithViews();
+// ---------- Arabic / English ----------
+// One shared translation file (Resources/SharedResource.ar.resx, keys = English text); see AppCultures.
+builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
+// Write Arabic as real characters in the HTML (not &#x…; entities): smaller pages, readable source.
+builder.Services.Configure<Microsoft.Extensions.WebEncoders.WebEncoderOptions>(options =>
+    options.TextEncoderSettings = new System.Text.Encodings.Web.TextEncoderSettings(System.Text.Unicode.UnicodeRanges.All));
+
+builder.Services
+    .AddControllersWithViews(options =>
+    {
+        options.ModelMetadataDetailsProviders.Add(new DefaultValidationMessagesProvider());
+        options.ModelMetadataDetailsProviders.Add(new LocalizedDisplayNamesProvider());
+    })
+    .AddViewLocalization()
+    .AddDataAnnotationsLocalization(options =>
+        options.DataAnnotationLocalizerProvider = (_, factory) => factory.Create(typeof(MediCare.Web.SharedResource)));
 
 var app = builder.Build();
+
+// Labels without [Display] get their translation from the shared resource (see LocalizedDisplayNamesProvider).
+LocalizedDisplayNamesProvider.Localizer = app.Services.GetRequiredService<Microsoft.Extensions.Localization.IStringLocalizer<MediCare.Web.SharedResource>>();
 
 // ---------- Database + roles ----------
 using (var scope = app.Services.CreateScope())
@@ -159,6 +180,21 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+// Language from the cookie set by /Language/Set (or ?culture=ar-EG); English when none.
+// No Accept-Language: the site always opens in English until the user picks Arabic.
+app.UseRequestLocalization(new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new RequestCulture(AppCultures.English),
+    SupportedCultures = AppCultures.FormatCultures,
+    SupportedUICultures = AppCultures.UiCultures,
+    RequestCultureProviders =
+    [
+        new QueryStringRequestCultureProvider(),
+        new CookieRequestCultureProvider()
+    ]
+});
+
 app.UseRouting();
 
 app.UseAuthentication();

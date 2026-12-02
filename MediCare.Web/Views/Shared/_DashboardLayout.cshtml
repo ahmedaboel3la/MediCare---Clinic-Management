@@ -4,7 +4,7 @@
     Controllers can show a one-off message with TempData["Success"] / TempData["Error"].
 *@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="@AppCultures.Lang" dir="@AppCultures.Dir">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -12,11 +12,12 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" />
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/@(AppCultures.IsArabic ? "bootstrap.rtl.min.css" : "bootstrap.min.css")" />
     <link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/forms.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
     <partial name="_ThemeHead" />
+    <partial name="_LangHead" />
 </head>
 <body class="mc-body">
     <div class="mc-shell">
@@ -38,6 +39,7 @@
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <partial name="_JsText" />
     <script>
         // Forms with data-confirm="question" ask before submitting (e.g. deleting a file).
         // The text is read from the attribute, never built into JavaScript, so names can't inject code.

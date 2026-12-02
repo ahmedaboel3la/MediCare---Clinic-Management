@@ -4,6 +4,7 @@ using MediCare.Data.Repositories.Interfaces;
 using MediCare.Web.Models.Admin;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Localization;
 using Microsoft.EntityFrameworkCore;
 
 namespace MediCare.Web.Controllers;
@@ -15,7 +16,7 @@ namespace MediCare.Web.Controllers;
 /// </summary>
 [Authorize(Roles = Roles.Admin)]
 [Route("AdminDashboard/Branches")]
-public class AdminBranchesController(IUnitOfWork unitOfWork) : Controller
+public class AdminBranchesController(IUnitOfWork unitOfWork, IStringLocalizer<SharedResource> L) : Controller
 {
     private IGenericRepository<Branch> Branches => unitOfWork.Repository<Branch>();
 
@@ -29,21 +30,21 @@ public class AdminBranchesController(IUnitOfWork unitOfWork) : Controller
             return View(nameof(Index), new AdminBranchesViewModel { Branches = await LoadAsync(), NewBranch = input });
 
         if (await Branches.AnyAsync(b => b.Name == input.Name.Trim() && b.City == input.City.Trim()))
-            return Flash("Error", $"A branch called \"{input.Name.Trim()}\" already exists in {input.City.Trim()}.");
+            return Flash("Error", L["A branch called \"{0}\" already exists in {1}.", input.Name.Trim(), input.City.Trim()]);
 
         var branch = new Branch();
         Apply(branch, input);
         await Branches.AddAsync(branch);
         await unitOfWork.SaveChangesAsync();
 
-        return Flash("Success", $"Branch \"{branch.Name}\" added. Doctors can now choose it when they register.");
+        return Flash("Success", L["Branch \"{0}\" added. Doctors can now choose it when they register.", branch.Name]);
     }
 
     [HttpPost("{id:int}/Update"), ValidateAntiForgeryToken]
     public async Task<IActionResult> Update(int id, BranchInput input)
     {
         if (!ModelState.IsValid)
-            return Flash("Error", "Name, city and address are required (phone is optional).");
+            return Flash("Error", L["Name, city and address are required (phone is optional)."]);
 
         var branch = await Branches.GetByIdAsync(id);
         if (branch is null)
@@ -51,7 +52,7 @@ public class AdminBranchesController(IUnitOfWork unitOfWork) : Controller
 
         Apply(branch, input);
         await unitOfWork.SaveChangesAsync();
-        return Flash("Success", "Branch updated.");
+        return Flash("Success", L["Branch updated."]);
     }
 
     [HttpPost("{id:int}/Delete"), ValidateAntiForgeryToken]
@@ -62,11 +63,11 @@ public class AdminBranchesController(IUnitOfWork unitOfWork) : Controller
             return NotFound();
 
         if (await unitOfWork.Doctors.AnyAsync(d => d.BranchId == id))
-            return Flash("Error", "This branch still has doctors, so it can't be deleted.");
+            return Flash("Error", L["This branch still has doctors, so it can't be deleted."]);
 
         Branches.Remove(branch);
         await unitOfWork.SaveChangesAsync();
-        return Flash("Success", $"Branch \"{branch.Name}\" deleted.");
+        return Flash("Success", L["Branch \"{0}\" deleted.", branch.Name]);
     }
 
     private async Task<IReadOnlyList<BranchRow>> LoadAsync()

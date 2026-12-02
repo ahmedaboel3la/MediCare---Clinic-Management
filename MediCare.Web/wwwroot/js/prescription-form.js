@@ -30,7 +30,7 @@
             const name = a.toLowerCase();
             return value.indexOf(name) !== -1 || name.indexOf(value) !== -1;
         });
-        warning.textContent = hit ? 'Warning: patient is allergic to ' + hit + '.' : '';
+        warning.textContent = hit ? mcT('Warning: patient is allergic to {0}.', hit) : '';
     }
 
     function wire(row) {

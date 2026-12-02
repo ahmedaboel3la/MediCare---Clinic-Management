@@ -1,11 +1,11 @@
 @model MediCare.Web.Models.Account.LoginViewModel
 @{
-    ViewData["Title"] = "Sign in";
+    ViewData["Title"] = L["Sign in"].Value;
 }
 
 <div class="mc-auth-head">
-    <h1>Welcome back</h1>
-    <p class="mc-muted">Sign in to manage your appointments, records and prescriptions.</p>
+    <h1>@L["Welcome back"]</h1>
+    <p class="mc-muted">@L["Sign in to manage your appointments, records and prescriptions."]</p>
 </div>
 
 @if (TempData["StatusMessage"] is string status)
@@ -27,24 +27,24 @@
         <label asp-for="Password" class="mc-label"></label>
         <div class="mc-password">
             <input asp-for="Password" class="mc-input" autocomplete="current-password" />
-            <button type="button" class="mc-password-toggle" data-password-toggle aria-label="Show password">Show</button>
+            <button type="button" class="mc-password-toggle" data-password-toggle aria-label="@L["Show password"]">@L["Show"]</button>
         </div>
         <span asp-validation-for="Password" class="mc-field-error"></span>
     </div>
 
     <label class="mc-check">
         <input asp-for="RememberMe" />
-        <span>Remember me on this device</span>
+        <span>@L["Remember me on this device"]</span>
     </label>
 
-    <button type="submit" class="mc-btn mc-btn-primary mc-btn-wide">Sign in</button>
+    <button type="submit" class="mc-btn mc-btn-primary mc-btn-wide">@L["Sign in"]</button>
 </form>
 
 <div class="mc-auth-alt">
-    <span class="mc-muted">New to MediCare?</span>
+    <span class="mc-muted">@L["New to MediCare?"]</span>
     <div class="mc-auth-alt-links">
-        <a class="mc-btn-sm mc-btn-outline" asp-action="RegisterPatient">Register as patient</a>
-        <a class="mc-btn-sm mc-btn-outline" asp-action="RegisterDoctor">Register as doctor</a>
+        <a class="mc-btn-sm mc-btn-outline" asp-action="RegisterPatient">@L["Register as patient"]</a>
+        <a class="mc-btn-sm mc-btn-outline" asp-action="RegisterDoctor">@L["Register as doctor"]</a>
     </div>
 </div>
 

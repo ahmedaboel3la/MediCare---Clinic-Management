@@ -1,15 +1,15 @@
-﻿@model MediCare.Web.Models.Home.HomeViewModel
+@model MediCare.Web.Models.Home.HomeViewModel
 @{
-    ViewData["Title"] = "Home";
+    ViewData["Title"] = L["Home"].Value;
     var today = Model.Today;
-    string SlotLabel(DateTime? slot) => slot is not { } s ? "No free time in 2 weeks"
-        : s.Date == today ? $"Today, {s:h:mm tt}"
-        : s.Date == today.AddDays(1) ? $"Tomorrow, {s:h:mm tt}"
-        : s.ToString("ddd d MMM, h:mm tt");
+    string SlotLabel(DateTime? slot) => slot is not { } s ? L["No free time in 2 weeks"].Value
+        : s.Date == today ? L["Today, {0}", s.ToString("h:mm tt", AppCultures.Display)].Value
+        : s.Date == today.AddDays(1) ? L["Tomorrow, {0}", s.ToString("h:mm tt", AppCultures.Display)].Value
+        : s.ToString("ddd d MMM, h:mm tt", AppCultures.Display);
     string Short(DateTime? slot) => slot is not { } s ? "—"
-        : s.Date == today ? s.ToString("h:mm tt")
-        : s.Date == today.AddDays(1) ? $"Tmrw {s:h:mm tt}"
-        : s.ToString("ddd h:mm tt");
+        : s.Date == today ? s.ToString("h:mm tt", AppCultures.Display)
+        : s.Date == today.AddDays(1) ? L["Tmrw {0}", s.ToString("h:mm tt", AppCultures.Display)].Value
+        : s.ToString("ddd h:mm tt", AppCultures.Display);
 }
 @* Design: Omnia (T08). Real doctors, specializations, branches and next free slots: HomeController. *@
 <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
@@ -19,35 +19,33 @@
     <div class="container">
         <div class="row align-items-center g-5">
             <div class="col-lg-7">
-                <span class="hero-label">CLINIC MANAGEMENT &amp; APPOINTMENTS</span>
-                <h1>The right doctor,<br />at the right time.</h1>
+                <span class="hero-label">@L["Clinic management & appointments"]</span>
+                <h1>@L["The right doctor,"]<br />@L["at the right time."]</h1>
                 <p class="hero-description">
-                    Search by specialization, see real availability, and book in a
-                    few clicks. Your prescriptions and medical history stay in one
-                    secure place.
+                    @L["Search by specialization, see real availability, and book in a few clicks. Your prescriptions and medical history stay in one secure place."]
                 </p>
 
-                <form class="search-box" id="doctorSearchForm" aria-label="Find doctors">
+                <form class="search-box" id="doctorSearchForm" aria-label="@L["Find doctors"]">
                     <div class="search-field">
-                        <label for="specialization">Specialization</label>
+                        <label for="specialization">@L["Specialization"]</label>
                         <select id="specialization">
-                            <option value="All">All specializations</option>
+                            <option value="All">@L["All specializations"]</option>
                             @foreach (var s in Model.Specializations)
                             {
-                                <option value="@s">@s</option>
+                                <option value="@s">@L[s]</option>
                             }
                         </select>
                     </div>
                     <div class="search-field">
-                        <label for="location">Location or name</label>
-                        <input id="location" type="text" placeholder="City, branch or doctor" />
+                        <label for="location">@L["Location or name"]</label>
+                        <input id="location" type="text" placeholder="@L["City, branch or doctor"]" />
                     </div>
                     <div class="search-field">
-                        <label for="date">Date</label>
+                        <label for="date">@L["Date"]</label>
                         <input id="date" type="date" min="@today.ToString("yyyy-MM-dd")" max="@today.AddDays(13).ToString("yyyy-MM-dd")" />
                     </div>
                     <div class="search-button-wrapper">
-                        <button type="submit" class="search-button">Search</button>
+                        <button type="submit" class="search-button">@L["Search"]</button>
                     </div>
                 </form>
                 <p id="searchMessage" class="search-message" role="status" aria-live="polite"></p>
@@ -56,20 +54,20 @@
             <div class="col-lg-5">
                 <div class="availability-card">
                     <div class="availability-heading">
-                        <strong>Next available</strong>
-                        <span>● Live</span>
+                        <strong>@L["Next available"]</strong>
+                        <span>● @L["Live"]</span>
                     </div>
                     @if (!Model.NextAvailable.Any())
                     {
-                        <p class="availability-empty">No free times in the next two weeks.</p>
+                        <p class="availability-empty">@L["No free times in the next two weeks."]</p>
                     }
                     @foreach (var d in Model.NextAvailable)
                     {
                         <a class="available-doctor" asp-controller="Booking" asp-action="Index" asp-route-doctorId="@d.Id">
                             <div class="doctor-avatar">@d.Initials</div>
                             <div class="available-doctor-info">
-                                <strong>Dr. @d.Name</strong>
-                                <span>@d.Specialization</span>
+                                <strong>@L["Dr. {0}", d.Name]</strong>
+                                <span>@L[d.Specialization]</span>
                             </div>
                             <span class="time-badge">@Short(d.NextSlot)</span>
                         </a>
@@ -83,12 +81,12 @@
 <section class="doctors-section">
     <div class="container">
         <div id="specializations">
-            <h2 class="section-title">Browse by specialization</h2>
+            <h2 class="section-title">@L["Browse by specialization"]</h2>
             <div class="specialization-list">
-                <button type="button" class="specialization-btn active" data-specialization="All">All</button>
+                <button type="button" class="specialization-btn active" data-specialization="All">@L["All"]</button>
                 @foreach (var s in Model.Specializations)
                 {
-                    <button type="button" class="specialization-btn" data-specialization="@s">@s</button>
+                    <button type="button" class="specialization-btn" data-specialization="@s">@L[s]</button>
                 }
             </div>
         </div>
@@ -96,36 +94,36 @@
         <div class="row g-3">
             <div class="col-lg-3">
                 <aside class="filters-card">
-                    <h3>Filters</h3>
+                    <h3>@L["Filters"]</h3>
                     <div class="filter-group">
-                        <h4>AVAILABILITY</h4>
-                        <label><input type="checkbox" id="availableToday" /> Available today</label>
-                        <label><input type="checkbox" id="availableWeek" /> This week</label>
+                        <h4>@L["Availability"]</h4>
+                        <label><input type="checkbox" id="availableToday" /> @L["Available today"]</label>
+                        <label><input type="checkbox" id="availableWeek" /> @L["This week"]</label>
                     </div>
                     <div class="filter-group">
-                        <h4>BRANCH</h4>
+                        <h4>@L["Branch"]</h4>
                         @foreach (var b in Model.Branches)
                         {
-                            <label><input type="checkbox" class="branch-filter" value="@b" /> @b</label>
+                            <label><input type="checkbox" class="branch-filter" value="@b" /> @L[b]</label>
                         }
                     </div>
                     <div class="filter-group">
-                        <h4>CONSULTATION FEE</h4>
+                        <h4>@L["Consultation fee"]</h4>
                         <input type="range" id="feeRange" min="0" max="@Model.MaxFee.ToString("0")" step="50" value="@Model.MaxFee.ToString("0")" class="fee-range" aria-describedby="feeLabel" />
-                        <small id="feeLabel">Up to @Model.MaxFee.ToString("0") EGP</small>
+                        <small id="feeLabel">@L["Up to {0} EGP", Model.MaxFee.ToString("0")]</small>
                     </div>
                 </aside>
             </div>
 
             <div class="col-lg-9">
                 <div class="doctors-heading" id="doctors">
-                    <h2 id="doctorsCount">All doctors · @Model.Doctors.Count available</h2>
+                    <h2 id="doctorsCount">@L["All doctors"] · @L["{0} available", Model.Doctors.Count]</h2>
                     <label>
-                        Sort by
+                        @L["Sort by"]
                         <select id="doctorSort">
-                            <option value="next">Earliest available</option>
-                            <option value="fee">Lowest fee</option>
-                            <option value="years">Most experienced</option>
+                            <option value="next">@L["Earliest available"]</option>
+                            <option value="fee">@L["Lowest fee"]</option>
+                            <option value="years">@L["Most experienced"]</option>
                         </select>
                     </label>
                 </div>
@@ -149,23 +147,23 @@
                                     {
                                         <div class="doctor-avatar light-avatar">@d.Initials</div>
                                     }
-                                    <div><h3>Dr. @d.Name</h3><p>@d.Specialization</p></div>
+                                    <div><h3>@L["Dr. {0}", d.Name]</h3><p>@L[d.Specialization]</p></div>
                                 </a>
                                 <div class="doctor-details">
-                                    <span>@d.YearsOfExperience yrs exp.</span>
-                                    <span>@d.Branch</span>
-                                    <span>@d.Fee.ToString("0") EGP</span>
+                                    <span>@L["{0} yrs exp.", d.YearsOfExperience]</span>
+                                    <span>@L[d.Branch]</span>
+                                    <span>@L["{0} EGP", d.Fee.ToString("0")]</span>
                                 </div>
                                 <div class="next-slot">
-                                    <div><small>Next slot</small><strong>@SlotLabel(d.NextSlot)</strong></div>
-                                    <a asp-controller="Booking" asp-action="Index" asp-route-doctorId="@d.Id" class="doctor-book-btn">Book</a>
+                                    <div><small>@L["Next slot"]</small><strong>@SlotLabel(d.NextSlot)</strong></div>
+                                    <a asp-controller="Booking" asp-action="Index" asp-route-doctorId="@d.Id" class="doctor-book-btn">@L["Book"]</a>
                                 </div>
                             </div>
                         </div>
                     }
                 </div>
                 <p id="noDoctorsMessage" class="alert alert-light mt-3" @(Model.Doctors.Count == 0 ? "" : "hidden")>
-                    No doctors match your search. Try changing the filters.
+                    @L["No doctors match your search. Try changing the filters."]
                 </p>
             </div>
         </div>
@@ -173,23 +171,23 @@
         <div class="row g-3 user-types">
             <div class="col-md-4">
                 <a asp-controller="Patient" asp-action="Index" class="user-type-card user-type-card-link">
-                    <h3>I'm a patient</h3>
-                    <p>Book visits, get SMS and email reminders, and download your prescriptions and test results.</p>
-                    <span class="user-type-action">Open patient profile →</span>
+                    <h3>@L["I'm a patient"]</h3>
+                    <p>@L["Book visits, get SMS and email reminders, and download your prescriptions and test results."]</p>
+                    <span class="user-type-action">@L["Open patient profile →"]</span>
                 </a>
             </div>
             <div class="col-md-4" id="for-doctors">
                 <a asp-controller="DoctorDashboard" asp-action="Index" class="user-type-card user-type-card-link">
-                    <h3>I'm a doctor</h3>
-                    <p>Manage working hours and vacations, confirm requests, and write digital prescriptions.</p>
-                    <span class="user-type-action">Open doctor dashboard →</span>
+                    <h3>@L["I'm a doctor"]</h3>
+                    <p>@L["Manage working hours and vacations, confirm requests, and write digital prescriptions."]</p>
+                    <span class="user-type-action">@L["Open doctor dashboard →"]</span>
                 </a>
             </div>
             <div class="col-md-4" id="admin">
                 <a asp-controller="AdminDashboard" asp-action="Index" class="user-type-card user-type-card-link">
-                    <h3>Clinic admin</h3>
-                    <p>Approve doctors, manage specializations and branches, and track revenue and trends.</p>
-                    <span class="user-type-action">Open admin panel →</span>
+                    <h3>@L["Clinic admin"]</h3>
+                    <p>@L["Approve doctors, manage specializations and branches, and track revenue and trends."]</p>
+                    <span class="user-type-action">@L["Open admin panel →"]</span>
                 </a>
             </div>
         </div>
@@ -242,12 +240,13 @@
                     if (show) visible++;
                 });
 
-                const label = activeSpecialization === "All" ? "All doctors" : activeSpecialization;
-                countTitle.textContent = `${label} · ${visible} available`;
+                const label = activeSpecialization === "All" ? mcT("All doctors")
+                    : (buttons.find(b => b.dataset.specialization === activeSpecialization)?.textContent.trim() || activeSpecialization);
+                countTitle.textContent = `${label} · ${mcT("{0} available", visible)}`;
                 noDoctorsMessage.hidden = visible > 0;
                 searchMessage.textContent = date
-                    ? `${visible} doctor(s) with free times on ${new Date(date + "T00:00:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}.`
-                    : `${visible} doctor(s) found.`;
+                    ? mcT("{0} doctor(s) with free times on {1}.", visible, new Date(date + "T00:00:00").toLocaleDateString(window.mcLocale, { weekday: "short", month: "short", day: "numeric" }))
+                    : mcT("{0} doctor(s) found.", visible);
 
                 if (scrollToResults) document.getElementById("doctors").scrollIntoView({ behavior: "smooth" });
             }
@@ -272,7 +271,7 @@
                 .forEach(input => input.addEventListener("change", () => applyFilters(false)));
 
             feeRange.addEventListener("input", function () {
-                feeLabel.textContent = `Up to ${this.value} EGP`;
+                feeLabel.textContent = mcT("Up to {0} EGP", this.value);
                 applyFilters(false);
             });
 

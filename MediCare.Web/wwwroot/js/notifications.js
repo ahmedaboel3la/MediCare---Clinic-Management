@@ -4,6 +4,7 @@
 // 3) Clicking a notification (or "Mark all as read") -> POST, then update the badge.
 (function () {
     "use strict";
+    const t = window.mcT || function (k) { var a = arguments; return String(k).replace(/\{(\d+)\}/g, function (m, i) { return a[+i + 1]; }); };
 
     const root = document.getElementById("mc-notifications");
     if (!root) return;   // anonymous user: the partial rendered nothing
@@ -21,17 +22,17 @@
         badge.textContent = count > 9 ? "9+" : String(count);
         badge.hidden = count <= 0;
         root.querySelector("[data-notif-button]")
-            .setAttribute("aria-label", count > 0 ? `Notifications, ${count} unread` : "Notifications");
+            .setAttribute("aria-label", count > 0 ? t("Notifications, {0} unread", count) : t("Notifications"));
     }
 
     function timeAgo(iso) {
         // The server sends UTC without "Z"; add it so the browser converts to local time.
         const date = new Date(/[zZ]|[+-]\d\d:\d\d$/.test(iso) ? iso : iso + "Z");
         const seconds = Math.max(0, (Date.now() - date.getTime()) / 1000);
-        if (seconds < 60) return "just now";
-        if (seconds < 3600) return `${Math.floor(seconds / 60)} min ago`;
-        if (seconds < 86400) return `${Math.floor(seconds / 3600)} h ago`;
-        return date.toLocaleDateString();
+        if (seconds < 60) return t("just now");
+        if (seconds < 3600) return t("{0} min ago", Math.floor(seconds / 60));
+        if (seconds < 86400) return t("{0} h ago", Math.floor(seconds / 3600));
+        return date.toLocaleDateString(window.mcLocale);
     }
 
     // Built with textContent (never innerHTML) so a message can't inject HTML.
@@ -77,7 +78,7 @@
         close.type = "button";
         close.className = "btn-close";
         close.setAttribute("data-bs-dismiss", "toast");
-        close.setAttribute("aria-label", "Close");
+        close.setAttribute("aria-label", t("Close"));
         header.append(strong, close);
 
         const body = document.createElement("div");

@@ -1,26 +1,26 @@
 @{
-    ViewData["Title"] = "Access denied";
+    ViewData["Title"] = L["Access denied"].Value;
 }
 
 <div class="mc-auth-head mc-auth-center">
     <span class="mc-auth-icon" aria-hidden="true">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 118 0v4"></path></svg>
     </span>
-    <h1>Access denied</h1>
-    <p class="mc-muted">Your account doesn't have permission to open this page.</p>
+    <h1>@L["Access denied"]</h1>
+    <p class="mc-muted">@L["Your account doesn't have permission to open this page."]</p>
 </div>
 
 <div class="mc-auth-alt-links mc-auth-center">
     @if (User.Identity?.IsAuthenticated == true)
     {
         <form asp-controller="Account" asp-action="Logout" method="post">
-            <button type="submit" class="mc-btn-sm mc-btn-outline">Sign in with another account</button>
+            <button type="submit" class="mc-btn-sm mc-btn-outline">@L["Sign in with another account"]</button>
         </form>
         @* Login (GET) sends a signed-in user straight to their role's home page. *@
-        <a class="mc-btn-sm mc-btn-primary" asp-controller="Account" asp-action="Login">Go to my dashboard</a>
+        <a class="mc-btn-sm mc-btn-primary" asp-controller="Account" asp-action="Login">@L["Go to my dashboard"]</a>
     }
     else
     {
-        <a class="mc-btn-sm mc-btn-primary" asp-action="Login">Sign in</a>
+        <a class="mc-btn-sm mc-btn-primary" asp-action="Login">@L["Sign in"]</a>
     }
 </div>

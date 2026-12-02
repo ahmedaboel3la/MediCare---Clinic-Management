@@ -8,9 +8,7 @@ namespace MediCare.Web.Controllers
     [Authorize(Roles = Roles.Doctor)]
     public class DoctorController : Controller
     {
-        public IActionResult Index()
-        {
-            return View();
-        }
+        // The old static mock-up; the real doctor area is DoctorDashboard (T21).
+        public IActionResult Index() => RedirectToAction("Index", "DoctorDashboard");
     }
 }

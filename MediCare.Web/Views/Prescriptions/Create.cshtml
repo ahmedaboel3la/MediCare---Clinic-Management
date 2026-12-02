@@ -1,14 +1,14 @@
 @model MediCare.Web.Models.Clinical.PrescriptionFormViewModel
 @using MediCare.Data.Models.Enums
 @{
-    ViewData["Title"] = "Write prescription";
+    ViewData["Title"] = L["Write prescription"].Value;
     var allergies = Model.Patient?.Allergies.Where(a => a.Kind == AllergyKind.Allergy).Select(a => a.Name).ToList() ?? [];
 }
 
 <div class="mc-page-header">
     <div class="mc-page-title">
-        <a class="mc-back" asp-controller="MedicalRecords" asp-action="Details" asp-route-id="@Model.MedicalRecordId">← Back to record</a>
-        <h1>Write prescription</h1>
+        <a class="mc-back" asp-controller="MedicalRecords" asp-action="Details" asp-route-id="@Model.MedicalRecordId">@L["← Back to record"]</a>
+        <h1>@L["Write prescription"]</h1>
         <span class="mc-muted">@Model.Patient?.FullName @(Model.VisitDate is DateTime v ? $"· visit on {ClinicClock.FromUtc(v):d MMM yyyy}" : "")</span>
     </div>
 </div>
@@ -26,48 +26,48 @@
                 <span asp-validation-for="Diagnosis" class="mc-field-error"></span>
             </div>
 
-            <h2 class="mc-form-section">Medications</h2>
+            <h2 class="mc-form-section">@L["Medications"]</h2>
             <div class="mc-rx-rows" data-rx-rows>
                 @for (var i = 0; i < Model.Items.Count; i++)
                 {
                     <div class="mc-rx-row" data-rx-row>
                         <input type="hidden" name="Items.Index" value="@i" />
                         <div class="mc-field">
-                            <label class="mc-label" for="Items_@(i)__MedicationName">Medication</label>
-                            <input class="mc-input" id="Items_@(i)__MedicationName" name="Items[@i].MedicationName" value="@Model.Items[i].MedicationName" maxlength="150" placeholder="e.g. Amlodipine" data-rx-med />
+                            <label class="mc-label" for="Items_@(i)__MedicationName">@L["Medication"]</label>
+                            <input class="mc-input" id="Items_@(i)__MedicationName" name="Items[@i].MedicationName" value="@Model.Items[i].MedicationName" maxlength="150" placeholder="@L["e.g. Amlodipine"]" data-rx-med />
                             <span asp-validation-for="Items[i].MedicationName" class="mc-field-error"></span>
                             <span class="mc-field-error" data-rx-allergy></span>
                         </div>
                         <div class="mc-field">
-                            <label class="mc-label" for="Items_@(i)__Dosage">Dosage</label>
-                            <input class="mc-input" id="Items_@(i)__Dosage" name="Items[@i].Dosage" value="@Model.Items[i].Dosage" maxlength="50" placeholder="5 mg" />
+                            <label class="mc-label" for="Items_@(i)__Dosage">@L["Dosage"]</label>
+                            <input class="mc-input" id="Items_@(i)__Dosage" name="Items[@i].Dosage" value="@Model.Items[i].Dosage" maxlength="50" placeholder="@L["5 mg"]" />
                             <span asp-validation-for="Items[i].Dosage" class="mc-field-error"></span>
                         </div>
                         <div class="mc-field">
-                            <label class="mc-label" for="Items_@(i)__Frequency">Frequency</label>
-                            <input class="mc-input" id="Items_@(i)__Frequency" name="Items[@i].Frequency" value="@Model.Items[i].Frequency" maxlength="100" placeholder="Once daily, morning" list="rxFrequencies" />
+                            <label class="mc-label" for="Items_@(i)__Frequency">@L["Frequency"]</label>
+                            <input class="mc-input" id="Items_@(i)__Frequency" name="Items[@i].Frequency" value="@Model.Items[i].Frequency" maxlength="100" placeholder="@L["Once daily, morning"]" list="rxFrequencies" />
                             <span asp-validation-for="Items[i].Frequency" class="mc-field-error"></span>
                         </div>
                         <div class="mc-field">
-                            <label class="mc-label" for="Items_@(i)__Duration">Duration</label>
-                            <input class="mc-input" id="Items_@(i)__Duration" name="Items[@i].Duration" value="@Model.Items[i].Duration" maxlength="50" placeholder="30 days" list="rxDurations" />
+                            <label class="mc-label" for="Items_@(i)__Duration">@L["Duration"]</label>
+                            <input class="mc-input" id="Items_@(i)__Duration" name="Items[@i].Duration" value="@Model.Items[i].Duration" maxlength="50" placeholder="@L["30 days"]" list="rxDurations" />
                             <span asp-validation-for="Items[i].Duration" class="mc-field-error"></span>
                         </div>
-                        <button type="button" class="mc-rx-remove" data-rx-remove aria-label="Remove this medication">×</button>
+                        <button type="button" class="mc-rx-remove" data-rx-remove aria-label="@L["Remove this medication"]">×</button>
                     </div>
                 }
             </div>
-            <button type="button" class="mc-btn-sm mc-btn-outline align-self-start" data-rx-add>+ Add medication</button>
+            <button type="button" class="mc-btn-sm mc-btn-outline align-self-start" data-rx-add>@L["+ Add medication"]</button>
 
             <div class="mc-field">
-                <label asp-for="Notes" class="mc-label">Notes for the patient (optional)</label>
-                <textarea asp-for="Notes" class="mc-input" rows="3" maxlength="1000" placeholder="e.g. Reduce salt intake, re-check blood pressure in 4 weeks."></textarea>
+                <label asp-for="Notes" class="mc-label">@L["Notes for the patient (optional)"]</label>
+                <textarea asp-for="Notes" class="mc-input" rows="3" maxlength="1000" placeholder="@L["e.g. Reduce salt intake, re-check blood pressure in 4 weeks."]"></textarea>
                 <span asp-validation-for="Notes" class="mc-field-error"></span>
             </div>
 
             <div class="d-flex gap-2 flex-wrap">
-                <button type="submit" class="mc-btn mc-btn-primary">Save prescription</button>
-                <a class="mc-btn mc-btn-outline" asp-controller="MedicalRecords" asp-action="Details" asp-route-id="@Model.MedicalRecordId">Cancel</a>
+                <button type="submit" class="mc-btn mc-btn-primary">@L["Save prescription"]</button>
+                <a class="mc-btn mc-btn-outline" asp-controller="MedicalRecords" asp-action="Details" asp-route-id="@Model.MedicalRecordId">@L["Cancel"]</a>
             </div>
         </form>
 

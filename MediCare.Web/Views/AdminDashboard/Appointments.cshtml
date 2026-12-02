@@ -1,72 +1,72 @@
 @model MediCare.Web.Models.Admin.AdminAppointmentsViewModel
 @using MediCare.Data.Models.Enums
 @{
-    ViewData["Title"] = "All appointments";
+    ViewData["Title"] = L["All appointments"].Value;
 }
 
 <div class="mc-page-header">
     <div class="mc-page-title">
-        <h1>All appointments</h1>
-        <span class="mc-muted">Every booking across doctors and branches · page @Model.Page</span>
+        <h1>@L["All appointments"]</h1>
+        <span class="mc-muted">@L["Every booking across doctors and branches · page {0}", Model.Page]</span>
     </div>
 </div>
 
 <form method="get" class="mc-card mc-filters">
     <div class="mc-field">
-        <label class="mc-label" for="from">From</label>
+        <label class="mc-label" for="from">@L["From"]</label>
         <input class="mc-input" type="date" id="from" name="from" value="@Model.From?.ToString("yyyy-MM-dd")" />
     </div>
     <div class="mc-field">
-        <label class="mc-label" for="to">To</label>
+        <label class="mc-label" for="to">@L["To"]</label>
         <input class="mc-input" type="date" id="to" name="to" value="@Model.To?.ToString("yyyy-MM-dd")" />
     </div>
     <div class="mc-field">
-        <label class="mc-label" for="status">Status</label>
+        <label class="mc-label" for="status">@L["Status"]</label>
         <select class="mc-input" id="status" name="status">
-            <option value="">All</option>
+            <option value="">@L["All"]</option>
             @foreach (var s in Enum.GetValues<AppointmentStatus>())
             {
-                <option value="@s" selected="@(Model.Status == s)">@s</option>
+                <option value="@s" selected="@(Model.Status == s)">@L[s.ToString()]</option>
             }
         </select>
     </div>
     <div class="mc-field">
-        <label class="mc-label" for="type">Type</label>
+        <label class="mc-label" for="type">@L["Type"]</label>
         <select class="mc-input" id="type" name="type">
-            <option value="">All</option>
+            <option value="">@L["All"]</option>
             @foreach (var t in Enum.GetValues<AppointmentType>())
             {
-                <option value="@t" selected="@(Model.Type == t)">@t</option>
+                <option value="@t" selected="@(Model.Type == t)">@L[t.ToString()]</option>
             }
         </select>
     </div>
     <div class="mc-filters-actions">
-        <button type="submit" class="mc-btn-sm mc-btn-primary">Apply</button>
-        <a class="mc-btn-sm mc-btn-outline" asp-action="Appointments">Reset</a>
+        <button type="submit" class="mc-btn-sm mc-btn-primary">@L["Apply"]</button>
+        <a class="mc-btn-sm mc-btn-outline" asp-action="Appointments">@L["Reset"]</a>
     </div>
 </form>
 
 <section class="mc-card">
     @if (Model.Appointments.Count == 0)
     {
-        <p class="mc-empty">No appointments match these filters.</p>
+        <p class="mc-empty">@L["No appointments match these filters."]</p>
     }
     else
     {
         <div class="mc-table-wrap">
             <table class="mc-table">
-                <thead><tr><th>Date &amp; time</th><th>Patient</th><th>Doctor</th><th>Specialization</th><th>Type</th><th>Fee</th><th>Status</th></tr></thead>
+                <thead><tr><th>@L["Date & time"]</th><th>@L["Patient"]</th><th>@L["Doctor"]</th><th>@L["Specialization"]</th><th>@L["Type"]</th><th>@L["Fee"]</th><th>@L["Status"]</th></tr></thead>
                 <tbody>
                     @foreach (var a in Model.Appointments)
                     {
                         <tr>
-                            <td class="text-nowrap"><strong>@a.AppointmentDate.ToString("ddd d MMM yyyy")</strong><br /><span class="mc-muted">@DateTime.Today.Add(a.StartTime).ToString("h:mm tt") – @DateTime.Today.Add(a.EndTime).ToString("h:mm tt")</span></td>
+                            <td class="text-nowrap"><strong>@a.AppointmentDate.ToString("ddd d MMM yyyy", AppCultures.Display)</strong><br /><span class="mc-muted">@DateTime.Today.Add(a.StartTime).ToString("h:mm tt", AppCultures.Display) – @DateTime.Today.Add(a.EndTime).ToString("h:mm tt", AppCultures.Display)</span></td>
                             <td>@a.PatientName</td>
                             <td>@a.DoctorName</td>
-                            <td>@a.SpecializationName</td>
-                            <td>@a.Type</td>
-                            <td class="text-nowrap">@a.Fee.ToString("N0") EGP</td>
-                            <td><span class="mc-status mc-status-@a.Status.ToLowerInvariant()">@a.Status</span></td>
+                            <td>@L[a.SpecializationName]</td>
+                            <td>@L[a.Type]</td>
+                            <td class="text-nowrap">@L["{0} EGP", a.Fee.ToString("N0")]</td>
+                            <td><span class="mc-status mc-status-@a.Status.ToLowerInvariant()">@L[a.Status]</span></td>
                         </tr>
                     }
                 </tbody>
@@ -76,16 +76,16 @@
 
     @if (Model.Page > 1 || Model.HasNextPage)
     {
-        <nav class="mc-pager" aria-label="Pages">
+        <nav class="mc-pager" aria-label="@L["Pages"]">
             @if (Model.Page > 1)
             {
                 <a class="mc-btn-sm mc-btn-outline" asp-action="Appointments" asp-route-from="@Model.From?.ToString("yyyy-MM-dd")" asp-route-to="@Model.To?.ToString("yyyy-MM-dd")"
-                   asp-route-status="@Model.Status" asp-route-type="@Model.Type" asp-route-page="@(Model.Page - 1)">← Previous</a>
+                   asp-route-status="@Model.Status" asp-route-type="@Model.Type" asp-route-page="@(Model.Page - 1)">@L["← Previous"]</a>
             }
             @if (Model.HasNextPage)
             {
                 <a class="mc-btn-sm mc-btn-outline" asp-action="Appointments" asp-route-from="@Model.From?.ToString("yyyy-MM-dd")" asp-route-to="@Model.To?.ToString("yyyy-MM-dd")"
-                   asp-route-status="@Model.Status" asp-route-type="@Model.Type" asp-route-page="@(Model.Page + 1)">Next →</a>
+                   asp-route-status="@Model.Status" asp-route-type="@Model.Type" asp-route-page="@(Model.Page + 1)">@L["Next →"]</a>
             }
         </nav>
     }

@@ -1,52 +1,52 @@
 @model MediCare.Web.Models.Account.RegisterDoctorViewModel
 @{
-    ViewData["Title"] = "Register as doctor";
+    ViewData["Title"] = L["Register as doctor"].Value;
     var hasLookups = Model.Specializations.Any() && Model.Branches.Any();
 }
 
 <partial name="_RegisterRoleSwitch" model='"Doctor"' />
 
 <div class="mc-auth-head">
-    <h1>Join MediCare as a doctor</h1>
-    <p class="mc-muted">An admin reviews every doctor registration. You can sign in once your account is approved.</p>
+    <h1>@L["Join MediCare as a doctor"]</h1>
+    <p class="mc-muted">@L["An admin reviews every doctor registration. You can sign in once your account is approved."]</p>
 </div>
 
 @if (!hasLookups)
 {
     <div class="mc-notice mc-notice-warn" role="status">
-        No specializations or branches have been set up yet, so this form can't be completed. Please ask the clinic admin.
+        @L["No specializations or branches have been set up yet, so this form can't be completed. Please ask the clinic admin."]
     </div>
 }
 
 <form asp-action="RegisterDoctor" method="post" enctype="multipart/form-data" class="mc-form" novalidate>
     <div asp-validation-summary="ModelOnly" class="mc-notice mc-notice-error" role="alert"></div>
 
-    <h2 class="mc-form-section">Account</h2>
+    <h2 class="mc-form-section">@L["Account"]</h2>
     <partial name="_RegisterCommonFields" model="Model" />
 
-    <h2 class="mc-form-section">Professional details</h2>
+    <h2 class="mc-form-section">@L["Professional details"]</h2>
     <div class="mc-form-grid">
         <div class="mc-field">
             <label asp-for="SpecializationId" class="mc-label"></label>
             <select asp-for="SpecializationId" asp-items="Model.Specializations" class="mc-input">
-                <option value="">Select specialization…</option>
+                <option value="">@L["Select specialization…"]</option>
             </select>
             <span asp-validation-for="SpecializationId" class="mc-field-error"></span>
         </div>
         <div class="mc-field">
             <label asp-for="BranchId" class="mc-label"></label>
             <select asp-for="BranchId" asp-items="Model.Branches" class="mc-input">
-                <option value="">Select branch…</option>
+                <option value="">@L["Select branch…"]</option>
             </select>
             <span asp-validation-for="BranchId" class="mc-field-error"></span>
         </div>
         <div class="mc-field">
             <label asp-for="LicenseNumber" class="mc-label"></label>
-            <input asp-for="LicenseNumber" class="mc-input" placeholder="e.g. EMS-55210" />
+            <input asp-for="LicenseNumber" class="mc-input" placeholder="@L["e.g. EMS-55210"]" />
             <span asp-validation-for="LicenseNumber" class="mc-field-error"></span>
         </div>
         <div class="mc-field">
-            <label asp-for="ConsultationFee" class="mc-label">Consultation fee (EGP)</label>
+            <label asp-for="ConsultationFee" class="mc-label">@L["Consultation fee (EGP)"]</label>
             <input asp-for="ConsultationFee" class="mc-input" min="0" step="0.01" />
             <span asp-validation-for="ConsultationFee" class="mc-field-error"></span>
         </div>
@@ -61,20 +61,20 @@
                 <img class="mc-photo-preview" data-photo-preview alt="" hidden />
                 <input asp-for="Photo" type="file" class="mc-input" accept=".jpg,.jpeg,.png,.webp" data-photo-input />
             </div>
-            <span class="mc-hint">JPG, PNG or WEBP, up to 2 MB. Optional.</span>
+            <span class="mc-hint">@L["JPG, PNG or WEBP, up to 2 MB. Optional."]</span>
             <span asp-validation-for="Photo" class="mc-field-error"></span>
         </div>
         <div class="mc-field mc-span-2">
             <label asp-for="Bio" class="mc-label"></label>
-            <textarea asp-for="Bio" class="mc-input" rows="3" maxlength="1000" placeholder="A short introduction patients will see on your profile."></textarea>
+            <textarea asp-for="Bio" class="mc-input" rows="3" maxlength="1000" placeholder="@L["A short introduction patients will see on your profile."]"></textarea>
             <span asp-validation-for="Bio" class="mc-field-error"></span>
         </div>
     </div>
 
-    <button type="submit" class="mc-btn mc-btn-primary mc-btn-wide" disabled="@(!hasLookups)">Submit registration</button>
+    <button type="submit" class="mc-btn mc-btn-primary mc-btn-wide" disabled="@(!hasLookups)">@L["Submit registration"]</button>
 </form>
 
-<p class="mc-auth-switch mc-muted">Already registered? <a asp-action="Login">Sign in</a></p>
+<p class="mc-auth-switch mc-muted">@L["Already registered?"] <a asp-action="Login">@L["Sign in"]</a></p>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

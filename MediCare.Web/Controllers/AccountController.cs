@@ -8,6 +8,8 @@ using MediCare.Web.Models.Account;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using MediCare.Web.Infrastructure.Localization;
+using Microsoft.Extensions.Localization;
 using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -20,7 +22,8 @@ public class AccountController(
     SignInManager<ApplicationUser> signInManager,
     IWebHostEnvironment environment,
     IActionDescriptorCollectionProvider actionDescriptors,
-    ILogger<AccountController> logger) : Controller
+    ILogger<AccountController> logger,
+    IStringLocalizer<SharedResource> L) : Controller
 {
     private static readonly string[] AllowedPhotoExtensions = [".jpg", ".jpeg", ".png", ".webp"];
     private const long MaxPhotoBytes = 2 * 1024 * 1024; // 2 MB
@@ -45,7 +48,7 @@ public class AccountController(
         var user = await userManager.FindByEmailAsync(model.Email);
         if (user is null)
         {
-            ModelState.AddModelError(string.Empty, "Invalid email or password.");
+            ModelState.AddModelError(string.Empty, L["Invalid email or password."]);
             return View(model);
         }
 
@@ -64,19 +67,19 @@ public class AccountController(
             // Password was correct, but ApprovedUserConfirmation refused the sign-in.
             var message = await accountService.GetAccessAsync(user) switch
             {
-                AccountAccess.PendingApproval => "Your account is waiting for admin approval.",
-                AccountAccess.Rejected => "Your registration was rejected. Please contact the clinic.",
-                _ => "This account has been deactivated. Please contact the clinic."
+                AccountAccess.PendingApproval => L["Your account is waiting for admin approval."],
+                AccountAccess.Rejected => L["Your registration was rejected. Please contact the clinic."],
+                _ => L["This account has been deactivated. Please contact the clinic."]
             };
             ModelState.AddModelError(string.Empty, message);
         }
         else if (result.IsLockedOut)
         {
-            ModelState.AddModelError(string.Empty, "Too many failed attempts. Try again in 15 minutes.");
+            ModelState.AddModelError(string.Empty, L["Too many failed attempts. Try again in 15 minutes."]);
         }
         else
         {
-            ModelState.AddModelError(string.Empty, "Invalid email or password.");
+            ModelState.AddModelError(string.Empty, L["Invalid email or password."]);
         }
 
         return View(model);
@@ -152,7 +155,7 @@ public class AccountController(
 
         // Not signed in: the doctor waits for admin approval (T27).
         logger.LogInformation("Registered doctor {UserId} (pending approval).", result.User!.Id);
-        TempData["StatusMessage"] = "Registration received. You can sign in after an admin approves your account.";
+        TempData["StatusMessage"] = L["Registration received. You can sign in after an admin approves your account."].Value;
         return RedirectToAction(nameof(Login));
     }
 
@@ -181,14 +184,14 @@ public class AccountController(
     private void AddErrors(RegistrationResult result)
     {
         foreach (var error in result.Errors)
-            ModelState.AddModelError(error.Field ?? string.Empty, error.Message);
+            ModelState.AddModelError(error.Field ?? string.Empty, L.Translate(error.Message));
     }
 
     private async Task FillLookupsAsync(RegisterDoctorViewModel model)
     {
         var lookups = await accountService.GetRegistrationLookupsAsync();
-        model.Specializations = lookups.Specializations.Select(s => new SelectListItem(s.Name, s.Id.ToString()));
-        model.Branches = lookups.Branches.Select(b => new SelectListItem(b.Name, b.Id.ToString()));
+        model.Specializations = lookups.Specializations.Select(s => new SelectListItem(L[s.Name], s.Id.ToString()));
+        model.Branches = lookups.Branches.Select(b => new SelectListItem(TranslatePlace(b.Name), b.Id.ToString()));
     }
 
     // Photos are stored under wwwroot/uploads/doctors for now; T24/T29 move files to Blob Storage.
@@ -198,9 +201,9 @@ public class AccountController(
             return;
 
         if (!AllowedPhotoExtensions.Contains(Path.GetExtension(photo.FileName).ToLowerInvariant()))
-            ModelState.AddModelError(nameof(RegisterDoctorViewModel.Photo), "Photo must be JPG, PNG or WEBP.");
+            ModelState.AddModelError(nameof(RegisterDoctorViewModel.Photo), L["Photo must be JPG, PNG or WEBP."]);
         else if (photo.Length > MaxPhotoBytes)
-            ModelState.AddModelError(nameof(RegisterDoctorViewModel.Photo), "Photo must be 2 MB or smaller.");
+            ModelState.AddModelError(nameof(RegisterDoctorViewModel.Photo), L["Photo must be 2 MB or smaller."]);
     }
 
     // WebRootPath is null when the wwwroot folder doesn't exist yet.
@@ -231,6 +234,9 @@ public class AccountController(
         if (System.IO.File.Exists(fullPath))
             System.IO.File.Delete(fullPath);
     }
+
+    // "Downtown - Cairo" -> each part translated.
+    private string TranslatePlace(string name) => string.Join(" - ", name.Split(" - ").Select(p => L[p].Value));
 
     private IActionResult? RedirectToLocal(string? returnUrl)
         => !string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl) ? LocalRedirect(returnUrl) : null;

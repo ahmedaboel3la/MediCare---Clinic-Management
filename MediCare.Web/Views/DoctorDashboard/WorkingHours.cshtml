@@ -1,18 +1,18 @@
 @model MediCare.Web.Models.DoctorDashboard.WorkingHoursViewModel
 @{
-    ViewData["Title"] = "Working hours";
+    ViewData["Title"] = L["Working hours"].Value;
 }
 
 <div class="mc-page-header">
     <div class="mc-page-title">
-        <h1>Working hours</h1>
-        <span class="mc-muted">Patients can only book inside these hours. Vacations block bookings for the whole day.</span>
+        <h1>@L["Working hours"]</h1>
+        <span class="mc-muted">@L["Patients can only book inside these hours. Vacations block bookings for the whole day."]</span>
     </div>
 </div>
 
 <div class="mc-dashboard-grid">
     <section class="mc-card mc-calendar-card">
-        <h2>Weekly schedule</h2>
+        <h2>@L["Weekly schedule"]</h2>
 
         <form asp-action="SaveWorkingHours" method="post" class="mc-form">
             <div asp-validation-summary="All" class="mc-notice mc-notice-error" role="alert"></div>
@@ -20,7 +20,7 @@
             <div class="mc-table-wrap">
                 <table class="mc-table mc-schedule">
                     <thead>
-                        <tr><th>Day</th><th>Working</th><th>Start</th><th>End</th><th>Slot length</th></tr>
+                        <tr><th>@L["Day"]</th><th>@L["Working"]</th><th>@L["Start"]</th><th>@L["End"]</th><th>@L["Slot length"]</th></tr>
                     </thead>
                     <tbody>
                         @for (var i = 0; i < Model.Days.Count; i++)
@@ -28,23 +28,23 @@
                             var day = Model.Days[i];
                             <tr data-schedule-row class="@(day.IsWorking ? "" : "is-off")">
                                 <td>
-                                    <strong>@day.DayOfWeek</strong>
+                                    <strong>@System.Globalization.CultureInfo.CurrentUICulture.DateTimeFormat.GetDayName(day.DayOfWeek)</strong>
                                     <input type="hidden" name="days[@i].DayOfWeek" value="@((int)day.DayOfWeek)" />
                                 </td>
                                 <td>
                                     <label class="mc-switch">
                                         <input type="checkbox" name="days[@i].IsWorking" value="true" checked="@day.IsWorking" data-working-toggle />
-                                        <span>@(day.IsWorking ? "Working" : "Day off")</span>
+                                        <span>@(day.IsWorking ? L["Working"] : L["Day off"])</span>
                                     </label>
                                     <input type="hidden" name="days[@i].IsWorking" value="false" />
                                 </td>
-                                <td><input class="mc-input" type="time" name="days[@i].StartTime" value="@day.StartTime.ToString(@"hh\:mm")" aria-label="@day.DayOfWeek start" /></td>
-                                <td><input class="mc-input" type="time" name="days[@i].EndTime" value="@day.EndTime.ToString(@"hh\:mm")" aria-label="@day.DayOfWeek end" /></td>
+                                <td><input class="mc-input" type="time" name="days[@i].StartTime" value="@day.StartTime.ToString(@"hh\:mm")" aria-label="@L["{0} start", AppCultures.Display.DateTimeFormat.GetDayName(day.DayOfWeek)]" /></td>
+                                <td><input class="mc-input" type="time" name="days[@i].EndTime" value="@day.EndTime.ToString(@"hh\:mm")" aria-label="@L["{0} end", AppCultures.Display.DateTimeFormat.GetDayName(day.DayOfWeek)]" /></td>
                                 <td>
-                                    <select class="mc-input" name="days[@i].SlotDurationMinutes" aria-label="@day.DayOfWeek slot length">
+                                    <select class="mc-input" name="days[@i].SlotDurationMinutes" aria-label="@L["{0} slot length", AppCultures.Display.DateTimeFormat.GetDayName(day.DayOfWeek)]">
                                         @foreach (var m in new[] { 15, 20, 30, 45, 60 })
                                         {
-                                            <option value="@m" selected="@(day.SlotDurationMinutes == m)">@m min</option>
+                                            <option value="@m" selected="@(day.SlotDurationMinutes == m)">@L["{0} min", m]</option>
                                         }
                                     </select>
                                 </td>
@@ -55,14 +55,14 @@
             </div>
 
             <div>
-                <button type="submit" class="mc-btn mc-btn-primary">Save working hours</button>
+                <button type="submit" class="mc-btn mc-btn-primary">@L["Save working hours"]</button>
             </div>
         </form>
     </section>
 
     <aside class="mc-side-column">
         <section class="mc-card">
-            <h2>Add a vacation</h2>
+            <h2>@L["Add a vacation"]</h2>
             <form asp-action="AddVacation" method="post" class="mc-form">
                 <div class="mc-form-grid">
                     <div class="mc-field">
@@ -76,34 +76,34 @@
                         <span asp-validation-for="NewVacation.EndDate" class="mc-field-error"></span>
                     </div>
                     <div class="mc-field mc-span-2">
-                        <label asp-for="NewVacation.Reason" class="mc-label">Reason (optional)</label>
-                        <input asp-for="NewVacation.Reason" class="mc-input" placeholder="e.g. Conference" />
+                        <label asp-for="NewVacation.Reason" class="mc-label">@L["Reason (optional)"]</label>
+                        <input asp-for="NewVacation.Reason" class="mc-input" placeholder="@L["e.g. Conference"]" />
                     </div>
                 </div>
-                <button type="submit" class="mc-btn-sm mc-btn-primary">Add vacation</button>
+                <button type="submit" class="mc-btn-sm mc-btn-primary">@L["Add vacation"]</button>
             </form>
         </section>
 
         <section class="mc-card">
-            <h2>Vacations</h2>
+            <h2>@L["Vacations"]</h2>
             @if (Model.Vacations.Count == 0)
             {
-                <p class="mc-empty">No vacations planned.</p>
+                <p class="mc-empty">@L["No vacations planned."]</p>
             }
             @foreach (var v in Model.Vacations)
             {
                 <div class="mc-request @(v.IsPast ? "is-past" : "")">
                     <div class="mc-request-head">
-                        <strong>@v.StartDate.ToString("d MMM") – @v.EndDate.ToString("d MMM yyyy")</strong>
+                        <strong>@v.StartDate.ToString("d MMM", AppCultures.Display) – @v.EndDate.ToString("d MMM yyyy", AppCultures.Display)</strong>
                         @if (!v.IsPast)
                         {
                             <form asp-action="DeleteVacation" asp-route-id="@v.Id" method="post">
-                                <button type="submit" class="mc-link-btn" aria-label="Remove vacation @v.StartDate.ToString("d MMM")">Remove</button>
+                                <button type="submit" class="mc-link-btn" aria-label="@L["Remove vacation {0}", v.StartDate.ToString("d MMM", AppCultures.Display)]">@L["Remove"]</button>
                             </form>
                         }
                         else
                         {
-                            <span class="mc-muted small">Past</span>
+                            <span class="mc-muted small">@L["Past"]</span>
                         }
                     </div>
                     @if (!string.IsNullOrWhiteSpace(v.Reason))
@@ -124,7 +124,7 @@
             box.addEventListener('change', function () {
                 const row = box.closest('[data-schedule-row]');
                 row.classList.toggle('is-off', !box.checked);
-                box.nextElementSibling.textContent = box.checked ? 'Working' : 'Day off';
+                box.nextElementSibling.textContent = box.checked ? mcT('Working') : mcT('Day off');
             });
         });
     </script>

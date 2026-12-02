@@ -9,7 +9,8 @@ public class AdminController(
     IAdminService adminService,
     IReportExportService exportService) : Controller
 {
-    public IActionResult Index() => View();
+    // The old static mock-up; the real admin area is AdminDashboard (T31).
+    public IActionResult Index() => RedirectToAction("Index", "AdminDashboard");
 
     [HttpGet]
     public async Task<IActionResult> Export(string report, string format, int? year)

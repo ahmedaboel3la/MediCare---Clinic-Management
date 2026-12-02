@@ -1,0 +1,2042 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Arabic translations for MediCare (keys = the English text used in the code: @L["..."] / L["..."] / mcT("...")).
+  English needs no file: a missing key shows the English text itself.
+  To add a translation: add a <data name="English text"><value>النص العربي</value></data> entry.
+-->
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="+ Add medication" xml:space="preserve">
+    <value>+ إضافة دواء</value>
+  </data>
+  <data name="+ New" xml:space="preserve">
+    <value>+ جديد</value>
+  </data>
+  <data name="+ New medical record" xml:space="preserve">
+    <value>+ سجل طبي جديد</value>
+  </data>
+  <data name="+ New prescription" xml:space="preserve">
+    <value>+ روشتة جديدة</value>
+  </data>
+  <data name="+ New record" xml:space="preserve">
+    <value>+ سجل جديد</value>
+  </data>
+  <data name="+ Write prescription" xml:space="preserve">
+    <value>+ كتابة روشتة</value>
+  </data>
+  <data name="2 hours before" xml:space="preserve">
+    <value>قبلها بساعتين</value>
+  </data>
+  <data name="24 hours and 2 hours before" xml:space="preserve">
+    <value>قبلها بـ 24 ساعة وبساعتين</value>
+  </data>
+  <data name="24 hours before" xml:space="preserve">
+    <value>قبلها بـ 24 ساعة</value>
+  </data>
+  <data name="30 days" xml:space="preserve">
+    <value>30 يومًا</value>
+  </data>
+  <data name="5 mg" xml:space="preserve">
+    <value>5 مجم</value>
+  </data>
+  <data name="? The time slot becomes free again." xml:space="preserve">
+    <value>؟ سيصبح الوقت متاحًا مرة أخرى.</value>
+  </data>
+  <data name="A branch called &quot;{0}&quot; already exists in {1}." xml:space="preserve">
+    <value>يوجد فرع باسم "{0}" في {1} بالفعل.</value>
+  </data>
+  <data name="A follow-up needs a completed visit with this doctor in the last {0} days." xml:space="preserve">
+    <value>المتابعة تتطلب زيارة مكتملة مع هذا الطبيب خلال آخر {0} يومًا.</value>
+  </data>
+  <data name="A prescription can have up to {0} medications." xml:space="preserve">
+    <value>يمكن أن تحتوي الروشتة على {0} أدوية كحد أقصى.</value>
+  </data>
+  <data name="A short introduction patients will see on your profile." xml:space="preserve">
+    <value>نبذة قصيرة يراها المرضى في ملفك.</value>
+  </data>
+  <data name="A specialization called &quot;{0}&quot; may already exist." xml:space="preserve">
+    <value>قد يكون هناك تخصص باسم "{0}" بالفعل.</value>
+  </data>
+  <data name="A vacation can't start in the past." xml:space="preserve">
+    <value>لا يمكن أن تبدأ الإجازة في الماضي.</value>
+  </data>
+  <data name="A {0} appointment can't be cancelled." xml:space="preserve">
+    <value>لا يمكن إلغاء موعد بحالة {0}.</value>
+  </data>
+  <data name="A {0} appointment can't be rescheduled." xml:space="preserve">
+    <value>لا يمكن تغيير موعد بحالة {0}.</value>
+  </data>
+  <data name="Access" xml:space="preserve">
+    <value>الدخول</value>
+  </data>
+  <data name="Access denied" xml:space="preserve">
+    <value>غير مسموح بالدخول</value>
+  </data>
+  <data name="Accessibility" xml:space="preserve">
+    <value>سهولة الوصول</value>
+  </data>
+  <data name="Account" xml:space="preserve">
+    <value>الحساب</value>
+  </data>
+  <data name="Actions" xml:space="preserve">
+    <value>إجراءات</value>
+  </data>
+  <data name="Active" xml:space="preserve">
+    <value>نشط</value>
+  </data>
+  <data name="Active doctors" xml:space="preserve">
+    <value>الأطباء النشطون</value>
+  </data>
+  <data name="Add" xml:space="preserve">
+    <value>إضافة</value>
+  </data>
+  <data name="Add a vacation" xml:space="preserve">
+    <value>إضافة إجازة</value>
+  </data>
+  <data name="Add at least one medication." xml:space="preserve">
+    <value>أضف دواءً واحدًا على الأقل.</value>
+  </data>
+  <data name="Add branch" xml:space="preserve">
+    <value>إضافة فرع</value>
+  </data>
+  <data name="Add medical record" xml:space="preserve">
+    <value>إضافة سجل طبي</value>
+  </data>
+  <data name="Add or update a setting" xml:space="preserve">
+    <value>إضافة أو تعديل إعداد</value>
+  </data>
+  <data name="Add record" xml:space="preserve">
+    <value>إضافة سجل</value>
+  </data>
+  <data name="Add specialization" xml:space="preserve">
+    <value>إضافة تخصص</value>
+  </data>
+  <data name="Add vacation" xml:space="preserve">
+    <value>إضافة الإجازة</value>
+  </data>
+  <data name="Added." xml:space="preserve">
+    <value>تمت الإضافة.</value>
+  </data>
+  <data name="Address" xml:space="preserve">
+    <value>العنوان</value>
+  </data>
+  <data name="Admin" xml:space="preserve">
+    <value>الإدارة</value>
+  </data>
+  <data name="Admin menu" xml:space="preserve">
+    <value>قائمة الإدارة</value>
+  </data>
+  <data name="Administrator" xml:space="preserve">
+    <value>مدير النظام</value>
+  </data>
+  <data name="Age" xml:space="preserve">
+    <value>العمر</value>
+  </data>
+  <data name="All" xml:space="preserve">
+    <value>الكل</value>
+  </data>
+  <data name="All appointments" xml:space="preserve">
+    <value>كل المواعيد</value>
+  </data>
+  <data name="All branches" xml:space="preserve">
+    <value>كل الفروع</value>
+  </data>
+  <data name="All doctors" xml:space="preserve">
+    <value>كل الأطباء</value>
+  </data>
+  <data name="All specializations" xml:space="preserve">
+    <value>كل التخصصات</value>
+  </data>
+  <data name="All statuses" xml:space="preserve">
+    <value>كل الحالات</value>
+  </data>
+  <data name="All time" xml:space="preserve">
+    <value>كل الفترات</value>
+  </data>
+  <data name="Allergies &amp; conditions" xml:space="preserve">
+    <value>الحساسية والأمراض المزمنة</value>
+  </data>
+  <data name="Allergy" xml:space="preserve">
+    <value>حساسية</value>
+  </data>
+  <data name="Allergy or condition" xml:space="preserve">
+    <value>حساسية أو مرض</value>
+  </data>
+  <data name="Already registered?" xml:space="preserve">
+    <value>لديك حساب بالفعل؟</value>
+  </data>
+  <data name="AM" xml:space="preserve">
+    <value>ص</value>
+  </data>
+  <data name="An admin reviews every doctor registration. You can sign in once your account is approved." xml:space="preserve">
+    <value>تراجع الإدارة كل تسجيل طبيب. يمكنك الدخول بعد الموافقة على حسابك.</value>
+  </data>
+  <data name="An appointment can't be completed before it starts." xml:space="preserve">
+    <value>لا يمكن إكمال موعد قبل أن يبدأ.</value>
+  </data>
+  <data name="An error occurred while processing your request." xml:space="preserve">
+    <value>حدث خطأ أثناء تنفيذ طلبك.</value>
+  </data>
+  <data name="Apply" xml:space="preserve">
+    <value>تطبيق</value>
+  </data>
+  <data name="Appointment" xml:space="preserve">
+    <value>الموعد</value>
+  </data>
+  <data name="Appointment cancelled." xml:space="preserve">
+    <value>تم إلغاء الموعد.</value>
+  </data>
+  <data name="Appointment confirmed." xml:space="preserve">
+    <value>تم تأكيد الموعد.</value>
+  </data>
+  <data name="APPOINTMENT DETAILS" xml:space="preserve">
+    <value>تفاصيل الموعد</value>
+  </data>
+  <data name="Appointment marked as completed." xml:space="preserve">
+    <value>تم تسجيل الموعد كمكتمل.</value>
+  </data>
+  <data name="Appointment moved. The doctor needs to confirm the new time." xml:space="preserve">
+    <value>تم نقل الموعد. يحتاج الطبيب إلى تأكيد الوقت الجديد.</value>
+  </data>
+  <data name="Appointment not found." xml:space="preserve">
+    <value>الموعد غير موجود.</value>
+  </data>
+  <data name="Appointment rejected." xml:space="preserve">
+    <value>تم رفض الموعد.</value>
+  </data>
+  <data name="Appointment requested. You'll get a notification once the doctor confirms." xml:space="preserve">
+    <value>تم طلب الموعد. سيصلك إشعار بمجرد تأكيد الطبيب.</value>
+  </data>
+  <data name="Appointment summary" xml:space="preserve">
+    <value>ملخص الموعد</value>
+  </data>
+  <data name="Appointments" xml:space="preserve">
+    <value>المواعيد</value>
+  </data>
+  <data name="Appointments per month" xml:space="preserve">
+    <value>المواعيد لكل شهر</value>
+  </data>
+  <data name="Appointments per specialization" xml:space="preserve">
+    <value>المواعيد لكل تخصص</value>
+  </data>
+  <data name="Appointments this month" xml:space="preserve">
+    <value>مواعيد هذا الشهر</value>
+  </data>
+  <data name="Appointments with you" xml:space="preserve">
+    <value>المواعيد معك</value>
+  </data>
+  <data name="Appointments, completed visits and revenue per month." xml:space="preserve">
+    <value>المواعيد والزيارات المكتملة والإيرادات لكل شهر.</value>
+  </data>
+  <data name="Approve" xml:space="preserve">
+    <value>موافقة</value>
+  </data>
+  <data name="Approve doctors, manage specializations and branches, and track revenue and trends." xml:space="preserve">
+    <value>وافق على الأطباء، وأدِر التخصصات والفروع، وتابع الإيرادات والمؤشرات.</value>
+  </data>
+  <data name="Approved" xml:space="preserve">
+    <value>مقبول</value>
+  </data>
+  <data name="Are you sure?" xml:space="preserve">
+    <value>هل أنت متأكد؟</value>
+  </data>
+  <data name="At least 8 characters, with a lowercase letter and a number." xml:space="preserve">
+    <value>8 أحرف على الأقل، تتضمن حرفًا صغيرًا ورقمًا.</value>
+  </data>
+  <data name="at the right time." xml:space="preserve">
+    <value>في الوقت المناسب.</value>
+  </data>
+  <data name="Attachment type" xml:space="preserve">
+    <value>نوع المرفق</value>
+  </data>
+  <data name="Attachments" xml:space="preserve">
+    <value>المرفقات</value>
+  </data>
+  <data name="Attachments (optional)" xml:space="preserve">
+    <value>المرفقات (اختياري)</value>
+  </data>
+  <data name="Availability" xml:space="preserve">
+    <value>التوفر</value>
+  </data>
+  <data name="Available" xml:space="preserve">
+    <value>متاح</value>
+  </data>
+  <data name="Available times" xml:space="preserve">
+    <value>الأوقات المتاحة</value>
+  </data>
+  <data name="Available today" xml:space="preserve">
+    <value>متاح اليوم</value>
+  </data>
+  <data name="Awaiting your confirmation" xml:space="preserve">
+    <value>في انتظار تأكيدك</value>
+  </data>
+  <data name="Bio" xml:space="preserve">
+    <value>نبذة</value>
+  </data>
+  <data name="Blood type" xml:space="preserve">
+    <value>فصيلة الدم</value>
+  </data>
+  <data name="Book" xml:space="preserve">
+    <value>احجز</value>
+  </data>
+  <data name="Book an appointment" xml:space="preserve">
+    <value>احجز موعدًا</value>
+  </data>
+  <data name="Book appointment" xml:space="preserve">
+    <value>احجز موعدًا</value>
+  </data>
+  <data name="Book appointments and keep your records and prescriptions in one place." xml:space="preserve">
+    <value>احجز مواعيدك واحتفظ بسجلاتك وروشتاتك في مكان واحد.</value>
+  </data>
+  <data name="Book visits, get SMS and email reminders, and download your prescriptions and test results." xml:space="preserve">
+    <value>احجز زياراتك، واستلم تذكيرات بالرسائل والبريد، وحمّل روشتاتك ونتائج تحاليلك.</value>
+  </data>
+  <data name="Book with real doctor availability" xml:space="preserve">
+    <value>احجز حسب مواعيد الأطباء الفعلية</value>
+  </data>
+  <data name="Bookings blocked" xml:space="preserve">
+    <value>الحجز مغلق</value>
+  </data>
+  <data name="Branch" xml:space="preserve">
+    <value>الفرع</value>
+  </data>
+  <data name="Branch &quot;{0}&quot; added. Doctors can now choose it when they register." xml:space="preserve">
+    <value>تمت إضافة فرع "{0}". يمكن للأطباء اختياره عند التسجيل.</value>
+  </data>
+  <data name="Branch &quot;{0}&quot; deleted." xml:space="preserve">
+    <value>تم حذف فرع "{0}".</value>
+  </data>
+  <data name="Branch is required." xml:space="preserve">
+    <value>الفرع مطلوب.</value>
+  </data>
+  <data name="Branch updated." xml:space="preserve">
+    <value>تم تحديث الفرع.</value>
+  </data>
+  <data name="Branches" xml:space="preserve">
+    <value>الفروع</value>
+  </data>
+  <data name="Browse by specialization" xml:space="preserve">
+    <value>تصفح حسب التخصص</value>
+  </data>
+  <data name="By gender" xml:space="preserve">
+    <value>حسب النوع</value>
+  </data>
+  <data name="Cairo" xml:space="preserve">
+    <value>القاهرة</value>
+  </data>
+  <data name="Calendar view" xml:space="preserve">
+    <value>عرض التقويم</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>إلغاء</value>
+  </data>
+  <data name="Cancel this appointment? The doctor will be notified." xml:space="preserve">
+    <value>إلغاء هذا الموعد؟ سيتم إبلاغ الطبيب.</value>
+  </data>
+  <data name="Cancelled" xml:space="preserve">
+    <value>ملغي</value>
+  </data>
+  <data name="Cardiology" xml:space="preserve">
+    <value>أمراض القلب</value>
+  </data>
+  <data name="Choose 'Save as PDF' in the print window" xml:space="preserve">
+    <value>اختر 'حفظ كـ PDF' في نافذة الطباعة</value>
+  </data>
+  <data name="Choose a branch from the list." xml:space="preserve">
+    <value>اختر فرعًا من القائمة.</value>
+  </data>
+  <data name="Choose a date" xml:space="preserve">
+    <value>اختر التاريخ</value>
+  </data>
+  <data name="Choose a specialization from the list." xml:space="preserve">
+    <value>اختر تخصصًا من القائمة.</value>
+  </data>
+  <data name="Choose at least one file." xml:space="preserve">
+    <value>اختر ملفًا واحدًا على الأقل.</value>
+  </data>
+  <data name="ChronicCondition" xml:space="preserve">
+    <value>مرض مزمن</value>
+  </data>
+  <data name="City" xml:space="preserve">
+    <value>المدينة</value>
+  </data>
+  <data name="City, branch or doctor" xml:space="preserve">
+    <value>مدينة أو فرع أو طبيب</value>
+  </data>
+  <data name="Clear" xml:space="preserve">
+    <value>مسح</value>
+  </data>
+  <data name="Clinic" xml:space="preserve">
+    <value>في العيادة</value>
+  </data>
+  <data name="Clinic admin" xml:space="preserve">
+    <value>إدارة العيادة</value>
+  </data>
+  <data name="Clinic management &amp; appointments" xml:space="preserve">
+    <value>إدارة العيادة والمواعيد</value>
+  </data>
+  <data name="Clinic overview" xml:space="preserve">
+    <value>نظرة عامة على العيادة</value>
+  </data>
+  <data name="Clinic settings" xml:space="preserve">
+    <value>إعدادات العيادة</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>إغلاق</value>
+  </data>
+  <data name="Completed" xml:space="preserve">
+    <value>مكتمل</value>
+  </data>
+  <data name="Completed visits" xml:space="preserve">
+    <value>الزيارات المكتملة</value>
+  </data>
+  <data name="Condition" xml:space="preserve">
+    <value>مرض مزمن</value>
+  </data>
+  <data name="Confirm" xml:space="preserve">
+    <value>تأكيد</value>
+  </data>
+  <data name="Confirm password" xml:space="preserve">
+    <value>تأكيد كلمة المرور</value>
+  </data>
+  <data name="Confirmed" xml:space="preserve">
+    <value>مؤكد</value>
+  </data>
+  <data name="Connection problem. Please try again." xml:space="preserve">
+    <value>مشكلة في الاتصال. حاول مرة أخرى.</value>
+  </data>
+  <data name="Consultation fee" xml:space="preserve">
+    <value>سعر الكشف</value>
+  </data>
+  <data name="Consultation fee (EGP)" xml:space="preserve">
+    <value>سعر الكشف (جنيه)</value>
+  </data>
+  <data name="Contact" xml:space="preserve">
+    <value>اتصل بنا</value>
+  </data>
+  <data name="Could not book this time. Please try another one." xml:space="preserve">
+    <value>تعذّر حجز هذا الوقت. جرّب وقتًا آخر.</value>
+  </data>
+  <data name="Could not cancel." xml:space="preserve">
+    <value>تعذّر الإلغاء.</value>
+  </data>
+  <data name="Could not load free times." xml:space="preserve">
+    <value>تعذّر تحميل الأوقات المتاحة.</value>
+  </data>
+  <data name="Could not load the appointment." xml:space="preserve">
+    <value>تعذّر تحميل الموعد.</value>
+  </data>
+  <data name="Could not load the calendar." xml:space="preserve">
+    <value>تعذّر تحميل التقويم.</value>
+  </data>
+  <data name="Could not load this appointment." xml:space="preserve">
+    <value>تعذّر تحميل هذا الموعد.</value>
+  </data>
+  <data name="Could not load this chart." xml:space="preserve">
+    <value>تعذّر تحميل هذا الرسم.</value>
+  </data>
+  <data name="Create account" xml:space="preserve">
+    <value>إنشاء الحساب</value>
+  </data>
+  <data name="Create your patient account" xml:space="preserve">
+    <value>أنشئ حسابك كمريض</value>
+  </data>
+  <data name="Dark mode" xml:space="preserve">
+    <value>الوضع الليلي</value>
+  </data>
+  <data name="Dashboard" xml:space="preserve">
+    <value>لوحة التحكم</value>
+  </data>
+  <data name="Date" xml:space="preserve">
+    <value>التاريخ</value>
+  </data>
+  <data name="Date &amp; time" xml:space="preserve">
+    <value>التاريخ والوقت</value>
+  </data>
+  <data name="Date of birth" xml:space="preserve">
+    <value>تاريخ الميلاد</value>
+  </data>
+  <data name="Date of birth is required." xml:space="preserve">
+    <value>تاريخ الميلاد مطلوب.</value>
+  </data>
+  <data name="Day" xml:space="preserve">
+    <value>اليوم</value>
+  </data>
+  <data name="Day off" xml:space="preserve">
+    <value>عطلة</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>حذف</value>
+  </data>
+  <data name="Delete {0}?" xml:space="preserve">
+    <value>حذف {0}؟</value>
+  </data>
+  <data name="Dentistry" xml:space="preserve">
+    <value>طب الأسنان</value>
+  </data>
+  <data name="Dermatology" xml:space="preserve">
+    <value>الجلدية</value>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>الوصف</value>
+  </data>
+  <data name="Description (optional)" xml:space="preserve">
+    <value>الوصف (اختياري)</value>
+  </data>
+  <data name="Diagnosis" xml:space="preserve">
+    <value>التشخيص</value>
+  </data>
+  <data name="Doctor" xml:space="preserve">
+    <value>الطبيب</value>
+  </data>
+  <data name="Doctor approved. They can sign in now." xml:space="preserve">
+    <value>تمت الموافقة على الطبيب. يمكنه الدخول الآن.</value>
+  </data>
+  <data name="Doctor Dashboard" xml:space="preserve">
+    <value>لوحة الطبيب</value>
+  </data>
+  <data name="Doctor menu" xml:space="preserve">
+    <value>قائمة الطبيب</value>
+  </data>
+  <data name="Doctor not found." xml:space="preserve">
+    <value>الطبيب غير موجود.</value>
+  </data>
+  <data name="Doctor registration rejected." xml:space="preserve">
+    <value>تم رفض تسجيل الطبيب.</value>
+  </data>
+  <data name="Doctor registrations awaiting approval" xml:space="preserve">
+    <value>تسجيلات أطباء في انتظار الموافقة</value>
+  </data>
+  <data name="Doctor's signature" xml:space="preserve">
+    <value>توقيع الطبيب</value>
+  </data>
+  <data name="Doctors" xml:space="preserve">
+    <value>الأطباء</value>
+  </data>
+  <data name="Doctors and appointments per specialization." xml:space="preserve">
+    <value>عدد الأطباء والمواعيد لكل تخصص.</value>
+  </data>
+  <data name="Doctors pick a branch when they register; patients see it on the doctor's profile. A branch with doctors can't be deleted." xml:space="preserve">
+    <value>يختار الأطباء فرعًا عند التسجيل، ويظهر للمرضى في ملف الطبيب. لا يمكن حذف فرع به أطباء.</value>
+  </data>
+  <data name="Doctors pick one when they register. Inactive ones are hidden from patients and new registrations." xml:space="preserve">
+    <value>يختار الأطباء تخصصًا عند التسجيل. التخصصات غير النشطة لا تظهر للمرضى ولا للتسجيلات الجديدة.</value>
+  </data>
+  <data name="Doctors ranked by completed visits and revenue." xml:space="preserve">
+    <value>ترتيب الأطباء حسب الزيارات المكتملة والإيرادات.</value>
+  </data>
+  <data name="Dosage" xml:space="preserve">
+    <value>الجرعة</value>
+  </data>
+  <data name="Dosage is required." xml:space="preserve">
+    <value>الجرعة مطلوبة.</value>
+  </data>
+  <data name="Download reports as PDF or Excel (generated by the report export service)." xml:space="preserve">
+    <value>حمّل التقارير بصيغة PDF أو Excel.</value>
+  </data>
+  <data name="Downtown" xml:space="preserve">
+    <value>وسط البلد</value>
+  </data>
+  <data name="Dr. {0}" xml:space="preserve">
+    <value>د. {0}</value>
+  </data>
+  <data name="Duration" xml:space="preserve">
+    <value>المدة</value>
+  </data>
+  <data name="Duration is required." xml:space="preserve">
+    <value>المدة مطلوبة.</value>
+  </data>
+  <data name="e.g. Amlodipine" xml:space="preserve">
+    <value>مثال: أملوديبين</value>
+  </data>
+  <data name="e.g. Cairo" xml:space="preserve">
+    <value>مثال: القاهرة</value>
+  </data>
+  <data name="e.g. Clinic.Phone" xml:space="preserve">
+    <value>مثال: Clinic.Phone</value>
+  </data>
+  <data name="e.g. Conference" xml:space="preserve">
+    <value>مثال: مؤتمر</value>
+  </data>
+  <data name="e.g. EMS-55210" xml:space="preserve">
+    <value>مثال: EMS-55210</value>
+  </data>
+  <data name="e.g. Heliopolis" xml:space="preserve">
+    <value>مثال: مصر الجديدة</value>
+  </data>
+  <data name="e.g. I'm unavailable at this time, please choose another slot." xml:space="preserve">
+    <value>مثال: لست متاحًا في هذا الوقت، يرجى اختيار موعد آخر.</value>
+  </data>
+  <data name="e.g. Mona" xml:space="preserve">
+    <value>مثال: منى</value>
+  </data>
+  <data name="e.g. Ophthalmology" xml:space="preserve">
+    <value>مثال: طب العيون</value>
+  </data>
+  <data name="e.g. Penicillin" xml:space="preserve">
+    <value>مثال: البنسلين</value>
+  </data>
+  <data name="e.g. Reduce salt intake, re-check blood pressure in 4 weeks." xml:space="preserve">
+    <value>مثال: قلّل الملح، وأعد قياس الضغط بعد 4 أسابيع.</value>
+  </data>
+  <data name="e.g. Stage 1 hypertension" xml:space="preserve">
+    <value>مثال: ارتفاع ضغط الدم من الدرجة الأولى</value>
+  </data>
+  <data name="Earliest available" xml:space="preserve">
+    <value>الأقرب موعدًا</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>تعديل</value>
+  </data>
+  <data name="Edit medical record" xml:space="preserve">
+    <value>تعديل السجل الطبي</value>
+  </data>
+  <data name="Email" xml:space="preserve">
+    <value>البريد الإلكتروني</value>
+  </data>
+  <data name="Email '{0}' is already taken." xml:space="preserve">
+    <value>البريد الإلكتروني '{0}' مستخدم بالفعل.</value>
+  </data>
+  <data name="Email updates" xml:space="preserve">
+    <value>تحديثات بالبريد</value>
+  </data>
+  <data name="Emergency contact" xml:space="preserve">
+    <value>جهة اتصال للطوارئ</value>
+  </data>
+  <data name="End" xml:space="preserve">
+    <value>النهاية</value>
+  </data>
+  <data name="End date" xml:space="preserve">
+    <value>تاريخ النهاية</value>
+  </data>
+  <data name="End time" xml:space="preserve">
+    <value>وقت النهاية</value>
+  </data>
+  <data name="ENT" xml:space="preserve">
+    <value>الأنف والأذن والحنجرة</value>
+  </data>
+  <data name="Enter a name of up to 100 characters." xml:space="preserve">
+    <value>أدخل اسمًا لا يزيد عن 100 حرف.</value>
+  </data>
+  <data name="Enter a valid date of birth." xml:space="preserve">
+    <value>أدخل تاريخ ميلاد صحيحًا.</value>
+  </data>
+  <data name="Enter a valid email address." xml:space="preserve">
+    <value>أدخل بريدًا إلكترونيًا صحيحًا.</value>
+  </data>
+  <data name="Enter a valid phone number." xml:space="preserve">
+    <value>أدخل رقم هاتف صحيحًا.</value>
+  </data>
+  <data name="Error" xml:space="preserve">
+    <value>خطأ</value>
+  </data>
+  <data name="Error." xml:space="preserve">
+    <value>خطأ.</value>
+  </data>
+  <data name="Every booking across doctors and branches · page {0}" xml:space="preserve">
+    <value>كل الحجوزات في كل الأطباء والفروع · صفحة {0}</value>
+  </data>
+  <data name="Excel" xml:space="preserve">
+    <value>Excel</value>
+  </data>
+  <data name="Export" xml:space="preserve">
+    <value>تصدير</value>
+  </data>
+  <data name="Export demographics" xml:space="preserve">
+    <value>تصدير بيانات المرضى</value>
+  </data>
+  <data name="Export Excel" xml:space="preserve">
+    <value>تصدير Excel</value>
+  </data>
+  <data name="Export PDF" xml:space="preserve">
+    <value>تصدير PDF</value>
+  </data>
+  <data name="Export top doctors" xml:space="preserve">
+    <value>تصدير أفضل الأطباء</value>
+  </data>
+  <data name="Face-to-face at the branch" xml:space="preserve">
+    <value>كشف حضوري في الفرع</value>
+  </data>
+  <data name="Fee" xml:space="preserve">
+    <value>السعر</value>
+  </data>
+  <data name="Female" xml:space="preserve">
+    <value>أنثى</value>
+  </data>
+  <data name="Few slots left" xml:space="preserve">
+    <value>مواعيد قليلة متبقية</value>
+  </data>
+  <data name="File removed." xml:space="preserve">
+    <value>تم حذف الملف.</value>
+  </data>
+  <data name="File type" xml:space="preserve">
+    <value>نوع الملف</value>
+  </data>
+  <data name="Files" xml:space="preserve">
+    <value>الملفات</value>
+  </data>
+  <data name="Files to upload" xml:space="preserve">
+    <value>ملفات للرفع</value>
+  </data>
+  <data name="Filters" xml:space="preserve">
+    <value>الفلاتر</value>
+  </data>
+  <data name="Find a doctor" xml:space="preserve">
+    <value>ابحث عن طبيب</value>
+  </data>
+  <data name="Find doctors" xml:space="preserve">
+    <value>ابحث عن طبيب</value>
+  </data>
+  <data name="First month with data" xml:space="preserve">
+    <value>أول شهر به بيانات</value>
+  </data>
+  <data name="Follow-up" xml:space="preserve">
+    <value>متابعة</value>
+  </data>
+  <data name="FollowUp" xml:space="preserve">
+    <value>متابعة</value>
+  </data>
+  <data name="For doctors" xml:space="preserve">
+    <value>للأطباء</value>
+  </data>
+  <data name="Frequency" xml:space="preserve">
+    <value>عدد المرات</value>
+  </data>
+  <data name="Frequency is required." xml:space="preserve">
+    <value>عدد المرات مطلوب.</value>
+  </data>
+  <data name="From" xml:space="preserve">
+    <value>من</value>
+  </data>
+  <data name="Full / off" xml:space="preserve">
+    <value>محجوز / عطلة</value>
+  </data>
+  <data name="Full name" xml:space="preserve">
+    <value>الاسم الكامل</value>
+  </data>
+  <data name="Gender" xml:space="preserve">
+    <value>النوع</value>
+  </data>
+  <data name="Gender is required." xml:space="preserve">
+    <value>النوع مطلوب.</value>
+  </data>
+  <data name="Go to my dashboard" xml:space="preserve">
+    <value>اذهب إلى لوحتي</value>
+  </data>
+  <data name="Good afternoon, Dr. {0}" xml:space="preserve">
+    <value>مساء الخير، د. {0}</value>
+  </data>
+  <data name="Good evening, Dr. {0}" xml:space="preserve">
+    <value>مساء الخير، د. {0}</value>
+  </data>
+  <data name="Good morning, Dr. {0}" xml:space="preserve">
+    <value>صباح الخير، د. {0}</value>
+  </data>
+  <data name="Gynecology" xml:space="preserve">
+    <value>النساء والتوليد</value>
+  </data>
+  <data name="Hide" xml:space="preserve">
+    <value>إخفاء</value>
+  </data>
+  <data name="Hide password" xml:space="preserve">
+    <value>إخفاء كلمة المرور</value>
+  </data>
+  <data name="History:" xml:space="preserve">
+    <value>التاريخ المرضي:</value>
+  </data>
+  <data name="Home" xml:space="preserve">
+    <value>الرئيسية</value>
+  </data>
+  <data name="I'm a doctor" xml:space="preserve">
+    <value>أنا طبيب</value>
+  </data>
+  <data name="I'm a patient" xml:space="preserve">
+    <value>أنا مريض</value>
+  </data>
+  <data name="In-app alerts" xml:space="preserve">
+    <value>تنبيهات داخل الموقع</value>
+  </data>
+  <data name="In-clinic" xml:space="preserve">
+    <value>في العيادة</value>
+  </data>
+  <data name="In-clinic visit" xml:space="preserve">
+    <value>زيارة في العيادة</value>
+  </data>
+  <data name="Incorrect password." xml:space="preserve">
+    <value>كلمة المرور غير صحيحة.</value>
+  </data>
+  <data name="Instant updates when a booking is confirmed" xml:space="preserve">
+    <value>إشعارات فورية عند تأكيد الحجز</value>
+  </data>
+  <data name="Internal Medicine" xml:space="preserve">
+    <value>الباطنة</value>
+  </data>
+  <data name="Invalid email or password." xml:space="preserve">
+    <value>البريد الإلكتروني أو كلمة المرور غير صحيحة.</value>
+  </data>
+  <data name="Invalid start time." xml:space="preserve">
+    <value>وقت البداية غير صحيح.</value>
+  </data>
+  <data name="Issued" xml:space="preserve">
+    <value>تاريخ الإصدار</value>
+  </data>
+  <data name="Issued through MediCare · valid with the doctor's signature" xml:space="preserve">
+    <value>صادرة عبر ميدي كير · سارية بتوقيع الطبيب</value>
+  </data>
+  <data name="Join from your phone or laptop" xml:space="preserve">
+    <value>من هاتفك أو حاسوبك</value>
+  </data>
+  <data name="Join MediCare as a doctor" xml:space="preserve">
+    <value>انضم إلى ميدي كير كطبيب</value>
+  </data>
+  <data name="Joined" xml:space="preserve">
+    <value>تاريخ الانضمام</value>
+  </data>
+  <data name="JPG, PNG or WEBP, up to 2 MB. Optional." xml:space="preserve">
+    <value>JPG أو PNG أو WEBP، حتى 2 ميجابايت. اختياري.</value>
+  </data>
+  <data name="just now" xml:space="preserve">
+    <value>الآن</value>
+  </data>
+  <data name="Keep your details up to date for your doctors" xml:space="preserve">
+    <value>حدّث بياناتك ليطّلع عليها أطباؤك</value>
+  </data>
+  <data name="Key" xml:space="preserve">
+    <value>المفتاح</value>
+  </data>
+  <data name="Key / value settings used across the clinic (e.g. contact phone, cancellation policy)." xml:space="preserve">
+    <value>إعدادات عامة للعيادة (مثل رقم التواصل وسياسة الإلغاء).</value>
+  </data>
+  <data name="Lab results, scans, photos" xml:space="preserve">
+    <value>نتائج التحاليل، الأشعة، الصور</value>
+  </data>
+  <data name="Last visit" xml:space="preserve">
+    <value>آخر زيارة</value>
+  </data>
+  <data name="License" xml:space="preserve">
+    <value>الترخيص</value>
+  </data>
+  <data name="License no." xml:space="preserve">
+    <value>رقم الترخيص</value>
+  </data>
+  <data name="License number" xml:space="preserve">
+    <value>رقم الترخيص</value>
+  </data>
+  <data name="Light mode" xml:space="preserve">
+    <value>الوضع النهاري</value>
+  </data>
+  <data name="List" xml:space="preserve">
+    <value>قائمة</value>
+  </data>
+  <data name="Live" xml:space="preserve">
+    <value>مباشر</value>
+  </data>
+  <data name="Loading…" xml:space="preserve">
+    <value>جارٍ التحميل…</value>
+  </data>
+  <data name="Location or name" xml:space="preserve">
+    <value>المكان أو الاسم</value>
+  </data>
+  <data name="Lock" xml:space="preserve">
+    <value>إغلاق</value>
+  </data>
+  <data name="Lock an account to stop the patient from signing in. Their records are kept." xml:space="preserve">
+    <value>أغلق الحساب لمنع المريض من الدخول. تبقى سجلاته محفوظة.</value>
+  </data>
+  <data name="Locked" xml:space="preserve">
+    <value>مغلق</value>
+  </data>
+  <data name="Login" xml:space="preserve">
+    <value>دخول</value>
+  </data>
+  <data name="Logout" xml:space="preserve">
+    <value>تسجيل الخروج</value>
+  </data>
+  <data name="Lowest fee" xml:space="preserve">
+    <value>الأقل سعرًا</value>
+  </data>
+  <data name="Maadi" xml:space="preserve">
+    <value>المعادي</value>
+  </data>
+  <data name="Male" xml:space="preserve">
+    <value>ذكر</value>
+  </data>
+  <data name="Manage working hours and vacations, confirm requests, and write digital prescriptions." xml:space="preserve">
+    <value>أدِر مواعيد عملك وإجازاتك، وأكّد طلبات الحجز، واكتب روشتات إلكترونية.</value>
+  </data>
+  <data name="Mark all as read" xml:space="preserve">
+    <value>تعليم الكل كمقروء</value>
+  </data>
+  <data name="Mark completed" xml:space="preserve">
+    <value>تسجيل كمكتمل</value>
+  </data>
+  <data name="Max fee" xml:space="preserve">
+    <value>أقصى سعر</value>
+  </data>
+  <data name="Medical history" xml:space="preserve">
+    <value>التاريخ المرضي</value>
+  </data>
+  <data name="Medical record" xml:space="preserve">
+    <value>السجل الطبي</value>
+  </data>
+  <data name="Medical record saved, but {0} file(s) could not be uploaded." xml:space="preserve">
+    <value>تم حفظ السجل الطبي، لكن تعذّر رفع {0} ملف.</value>
+  </data>
+  <data name="Medical record saved." xml:space="preserve">
+    <value>تم حفظ السجل الطبي.</value>
+  </data>
+  <data name="Medical record updated." xml:space="preserve">
+    <value>تم تحديث السجل الطبي.</value>
+  </data>
+  <data name="Medical records" xml:space="preserve">
+    <value>السجلات الطبية</value>
+  </data>
+  <data name="Medical records and prescriptions in one place" xml:space="preserve">
+    <value>السجلات الطبية والروشتات في مكان واحد</value>
+  </data>
+  <data name="MediCare Clinic" xml:space="preserve">
+    <value>عيادة ميدي كير</value>
+  </data>
+  <data name="Medication" xml:space="preserve">
+    <value>الدواء</value>
+  </data>
+  <data name="Medication is required." xml:space="preserve">
+    <value>الدواء مطلوب.</value>
+  </data>
+  <data name="Medications" xml:space="preserve">
+    <value>الأدوية</value>
+  </data>
+  <data name="Medicine" xml:space="preserve">
+    <value>الدواء</value>
+  </data>
+  <data name="Min. experience" xml:space="preserve">
+    <value>أقل خبرة</value>
+  </data>
+  <data name="Month" xml:space="preserve">
+    <value>الشهر</value>
+  </data>
+  <data name="Monthly appointments" xml:space="preserve">
+    <value>المواعيد الشهرية</value>
+  </data>
+  <data name="Monthly revenue" xml:space="preserve">
+    <value>الإيرادات الشهرية</value>
+  </data>
+  <data name="Monthly statistics" xml:space="preserve">
+    <value>الإحصائيات الشهرية</value>
+  </data>
+  <data name="Most experienced" xml:space="preserve">
+    <value>الأكثر خبرة</value>
+  </data>
+  <data name="Most popular specializations" xml:space="preserve">
+    <value>أكثر التخصصات طلبًا</value>
+  </data>
+  <data name="Move appointment" xml:space="preserve">
+    <value>نقل الموعد</value>
+  </data>
+  <data name="Moving your appointment of {0}. Pick a new free time below — the doctor will need to confirm it again." xml:space="preserve">
+    <value>أنت تغيّر موعدك الخاص بـ {0}. اختر وقتًا متاحًا جديدًا بالأسفل — سيحتاج الطبيب إلى تأكيده مرة أخرى.</value>
+  </data>
+  <data name="My dashboard" xml:space="preserve">
+    <value>لوحتي</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>الاسم</value>
+  </data>
+  <data name="Name and phone" xml:space="preserve">
+    <value>الاسم ورقم الهاتف</value>
+  </data>
+  <data name="Name must be 2–100 characters." xml:space="preserve">
+    <value>يجب أن يكون الاسم من 2 إلى 100 حرف.</value>
+  </data>
+  <data name="Name, city and address are required (phone is optional)." xml:space="preserve">
+    <value>الاسم والمدينة والعنوان مطلوبة (الهاتف اختياري).</value>
+  </data>
+  <data name="Name, email or license" xml:space="preserve">
+    <value>الاسم أو البريد أو الترخيص</value>
+  </data>
+  <data name="Name, email or phone" xml:space="preserve">
+    <value>الاسم أو البريد أو الهاتف</value>
+  </data>
+  <data name="Name, specialty or city" xml:space="preserve">
+    <value>الاسم أو التخصص أو المدينة</value>
+  </data>
+  <data name="Nasr City" xml:space="preserve">
+    <value>مدينة نصر</value>
+  </data>
+  <data name="Neurology" xml:space="preserve">
+    <value>المخ والأعصاب</value>
+  </data>
+  <data name="New booking request" xml:space="preserve">
+    <value>طلب حجز جديد</value>
+  </data>
+  <data name="New medical record" xml:space="preserve">
+    <value>سجل طبي جديد</value>
+  </data>
+  <data name="New record" xml:space="preserve">
+    <value>سجل جديد</value>
+  </data>
+  <data name="New to MediCare?" xml:space="preserve">
+    <value>جديد على ميدي كير؟</value>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>التالي</value>
+  </data>
+  <data name="Next appointment" xml:space="preserve">
+    <value>الموعد القادم</value>
+  </data>
+  <data name="Next available" xml:space="preserve">
+    <value>أقرب موعد متاح</value>
+  </data>
+  <data name="Next slot" xml:space="preserve">
+    <value>أقرب موعد</value>
+  </data>
+  <data name="Next →" xml:space="preserve">
+    <value>التالي ←</value>
+  </data>
+  <data name="No appointments in this period." xml:space="preserve">
+    <value>لا توجد مواعيد في هذه الفترة.</value>
+  </data>
+  <data name="No appointments in {0}." xml:space="preserve">
+    <value>لا توجد مواعيد في {0}.</value>
+  </data>
+  <data name="No appointments match these filters." xml:space="preserve">
+    <value>لا توجد مواعيد مطابقة لهذه الفلاتر.</value>
+  </data>
+  <data name="No appointments yet" xml:space="preserve">
+    <value>لا توجد مواعيد بعد</value>
+  </data>
+  <data name="No appointments." xml:space="preserve">
+    <value>لا توجد مواعيد.</value>
+  </data>
+  <data name="No branches yet. Add the first one." xml:space="preserve">
+    <value>لا توجد فروع بعد. أضف أول فرع.</value>
+  </data>
+  <data name="No completed appointments yet." xml:space="preserve">
+    <value>لا توجد مواعيد مكتملة بعد.</value>
+  </data>
+  <data name="No data yet." xml:space="preserve">
+    <value>لا توجد بيانات بعد.</value>
+  </data>
+  <data name="No doctors match these filters." xml:space="preserve">
+    <value>لا يوجد أطباء مطابقون لهذه الفلاتر.</value>
+  </data>
+  <data name="No doctors match your search." xml:space="preserve">
+    <value>لا يوجد أطباء مطابقون لبحثك.</value>
+  </data>
+  <data name="No doctors match your search. Try changing the filters." xml:space="preserve">
+    <value>لا يوجد أطباء مطابقون لبحثك. جرّب تغيير الفلاتر.</value>
+  </data>
+  <data name="No files attached." xml:space="preserve">
+    <value>لا توجد ملفات مرفقة.</value>
+  </data>
+  <data name="No free time in 2 weeks" xml:space="preserve">
+    <value>لا مواعيد خلال أسبوعين</value>
+  </data>
+  <data name="No free times (off / vacation / full)" xml:space="preserve">
+    <value>لا مواعيد متاحة (عطلة / إجازة / محجوز بالكامل)</value>
+  </data>
+  <data name="No free times in the next two weeks." xml:space="preserve">
+    <value>لا توجد مواعيد متاحة خلال الأسبوعين القادمين.</value>
+  </data>
+  <data name="No free times on this day. Please choose another date." xml:space="preserve">
+    <value>لا توجد أوقات متاحة في هذا اليوم. اختر تاريخًا آخر.</value>
+  </data>
+  <data name="No known allergies" xml:space="preserve">
+    <value>لا توجد حساسية معروفة</value>
+  </data>
+  <data name="No medical records found." xml:space="preserve">
+    <value>لا توجد سجلات طبية.</value>
+  </data>
+  <data name="No notifications yet." xml:space="preserve">
+    <value>لا توجد إشعارات بعد.</value>
+  </data>
+  <data name="No patients found." xml:space="preserve">
+    <value>لا يوجد مرضى.</value>
+  </data>
+  <data name="No patients match your search." xml:space="preserve">
+    <value>لا يوجد مرضى يطابقون بحثك.</value>
+  </data>
+  <data name="No patients yet. Patients appear here after their first booking." xml:space="preserve">
+    <value>لا يوجد مرضى بعد. يظهر المرضى هنا بعد أول حجز لهم.</value>
+  </data>
+  <data name="No pending requests. New bookings will appear here." xml:space="preserve">
+    <value>لا توجد طلبات معلّقة. ستظهر الحجوزات الجديدة هنا.</value>
+  </data>
+  <data name="No prescription for this visit yet." xml:space="preserve">
+    <value>لا توجد روشتة لهذه الزيارة بعد.</value>
+  </data>
+  <data name="No prescriptions found." xml:space="preserve">
+    <value>لا توجد روشتات.</value>
+  </data>
+  <data name="No prescriptions yet." xml:space="preserve">
+    <value>لا توجد روشتات بعد.</value>
+  </data>
+  <data name="No reason given" xml:space="preserve">
+    <value>لم يُذكر سبب</value>
+  </data>
+  <data name="No records yet. Add one after the visit." xml:space="preserve">
+    <value>لا توجد سجلات بعد. أضف سجلًا بعد الزيارة.</value>
+  </data>
+  <data name="No registrations waiting. New doctor sign-ups will appear here." xml:space="preserve">
+    <value>لا توجد تسجيلات معلّقة. ستظهر تسجيلات الأطباء الجديدة هنا.</value>
+  </data>
+  <data name="No settings yet." xml:space="preserve">
+    <value>لا توجد إعدادات بعد.</value>
+  </data>
+  <data name="No specializations or branches have been set up yet, so this form can't be completed. Please ask the clinic admin." xml:space="preserve">
+    <value>لم تتم إضافة تخصصات أو فروع بعد، لذلك لا يمكن إكمال هذا النموذج. يرجى التواصل مع إدارة العيادة.</value>
+  </data>
+  <data name="No specializations yet. Add the first one." xml:space="preserve">
+    <value>لا توجد تخصصات بعد. أضف أول تخصص.</value>
+  </data>
+  <data name="No upcoming appointments." xml:space="preserve">
+    <value>لا توجد مواعيد قادمة.</value>
+  </data>
+  <data name="No vacations planned." xml:space="preserve">
+    <value>لا توجد إجازات مخطط لها.</value>
+  </data>
+  <data name="No visits recorded yet. Your doctor adds them after each visit." xml:space="preserve">
+    <value>لا توجد زيارات مسجلة بعد. يضيفها طبيبك بعد كل زيارة.</value>
+  </data>
+  <data name="No working hours yet. Patients can't book until you set them." xml:space="preserve">
+    <value>لا توجد مواعيد عمل بعد. لا يمكن للمرضى الحجز حتى تحددها.</value>
+  </data>
+  <data name="None recorded" xml:space="preserve">
+    <value>لا يوجد</value>
+  </data>
+  <data name="None recorded." xml:space="preserve">
+    <value>لا يوجد.</value>
+  </data>
+  <data name="Not selected" xml:space="preserve">
+    <value>لم يتم الاختيار</value>
+  </data>
+  <data name="Notes" xml:space="preserve">
+    <value>ملاحظات</value>
+  </data>
+  <data name="Notes for the patient (optional)" xml:space="preserve">
+    <value>ملاحظات للمريض (اختياري)</value>
+  </data>
+  <data name="Notification preferences" xml:space="preserve">
+    <value>تفضيلات الإشعارات</value>
+  </data>
+  <data name="Notification preferences saved." xml:space="preserve">
+    <value>تم حفظ تفضيلات الإشعارات.</value>
+  </data>
+  <data name="Notifications" xml:space="preserve">
+    <value>الإشعارات</value>
+  </data>
+  <data name="Notifications, {0} unread" xml:space="preserve">
+    <value>الإشعارات، {0} غير مقروءة</value>
+  </data>
+  <data name="Number" xml:space="preserve">
+    <value>الرقم</value>
+  </data>
+  <data name="Off" xml:space="preserve">
+    <value>عطلة</value>
+  </data>
+  <data name="Once daily, morning" xml:space="preserve">
+    <value>مرة يوميًا، صباحًا</value>
+  </data>
+  <data name="Only confirmed appointments can be completed." xml:space="preserve">
+    <value>يمكن إكمال المواعيد المؤكدة فقط.</value>
+  </data>
+  <data name="Only free times are shown — the system blocks double bookings." xml:space="preserve">
+    <value>تظهر الأوقات المتاحة فقط — النظام يمنع الحجز المزدوج.</value>
+  </data>
+  <data name="Only pending appointments can be confirmed." xml:space="preserve">
+    <value>يمكن تأكيد المواعيد المعلّقة فقط.</value>
+  </data>
+  <data name="Only pending appointments can be rejected." xml:space="preserve">
+    <value>يمكن رفض المواعيد المعلّقة فقط.</value>
+  </data>
+  <data name="Only pending doctors can be approved." xml:space="preserve">
+    <value>يمكن الموافقة على الأطباء المعلّقين فقط.</value>
+  </data>
+  <data name="Only pending doctors can be rejected." xml:space="preserve">
+    <value>يمكن رفض الأطباء المعلّقين فقط.</value>
+  </data>
+  <data name="Open" xml:space="preserve">
+    <value>فتح</value>
+  </data>
+  <data name="Open admin panel →" xml:space="preserve">
+    <value>افتح لوحة الإدارة ←</value>
+  </data>
+  <data name="Open doctor dashboard →" xml:space="preserve">
+    <value>افتح لوحة الطبيب ←</value>
+  </data>
+  <data name="Open file" xml:space="preserve">
+    <value>فتح الملف</value>
+  </data>
+  <data name="Open patient profile →" xml:space="preserve">
+    <value>افتح ملف المريض ←</value>
+  </data>
+  <data name="Open record" xml:space="preserve">
+    <value>فتح السجل</value>
+  </data>
+  <data name="Ophthalmology" xml:space="preserve">
+    <value>طب العيون</value>
+  </data>
+  <data name="Orthopedics" xml:space="preserve">
+    <value>العظام</value>
+  </data>
+  <data name="Other" xml:space="preserve">
+    <value>أخرى</value>
+  </data>
+  <data name="Overview" xml:space="preserve">
+    <value>نظرة عامة</value>
+  </data>
+  <data name="Pages" xml:space="preserve">
+    <value>الصفحات</value>
+  </data>
+  <data name="Password" xml:space="preserve">
+    <value>كلمة المرور</value>
+  </data>
+  <data name="Password must be at least {0} characters." xml:space="preserve">
+    <value>يجب ألا تقل كلمة المرور عن {0} أحرف.</value>
+  </data>
+  <data name="Password must have at least one lowercase letter." xml:space="preserve">
+    <value>يجب أن تحتوي كلمة المرور على حرف صغير واحد على الأقل.</value>
+  </data>
+  <data name="Password must have at least one number." xml:space="preserve">
+    <value>يجب أن تحتوي كلمة المرور على رقم واحد على الأقل.</value>
+  </data>
+  <data name="Password must have at least one symbol." xml:space="preserve">
+    <value>يجب أن تحتوي كلمة المرور على رمز واحد على الأقل.</value>
+  </data>
+  <data name="Password must have at least one uppercase letter." xml:space="preserve">
+    <value>يجب أن تحتوي كلمة المرور على حرف كبير واحد على الأقل.</value>
+  </data>
+  <data name="Password needs at least 8 characters, a lowercase letter and a number." xml:space="preserve">
+    <value>كلمة المرور يجب أن تكون 8 أحرف على الأقل وتتضمن حرفًا صغيرًا ورقمًا.</value>
+  </data>
+  <data name="Passwords do not match." xml:space="preserve">
+    <value>كلمتا المرور غير متطابقتين.</value>
+  </data>
+  <data name="Past" xml:space="preserve">
+    <value>سابقة</value>
+  </data>
+  <data name="Past &amp; cancelled" xml:space="preserve">
+    <value>السابقة والملغاة</value>
+  </data>
+  <data name="Past appointments can't be cancelled." xml:space="preserve">
+    <value>لا يمكن إلغاء المواعيد السابقة.</value>
+  </data>
+  <data name="Past appointments can't be rescheduled." xml:space="preserve">
+    <value>لا يمكن تغيير المواعيد السابقة.</value>
+  </data>
+  <data name="Past surgeries, long-term medication, family history..." xml:space="preserve">
+    <value>عمليات سابقة، أدوية مزمنة، تاريخ عائلي...</value>
+  </data>
+  <data name="Patient" xml:space="preserve">
+    <value>المريض</value>
+  </data>
+  <data name="Patient demographics" xml:space="preserve">
+    <value>بيانات المرضى</value>
+  </data>
+  <data name="Patient file" xml:space="preserve">
+    <value>ملف المريض</value>
+  </data>
+  <data name="Patient ID" xml:space="preserve">
+    <value>رقم المريض</value>
+  </data>
+  <data name="Patient not found." xml:space="preserve">
+    <value>المريض غير موجود.</value>
+  </data>
+  <data name="Patient Profile" xml:space="preserve">
+    <value>ملف المريض</value>
+  </data>
+  <data name="Patients" xml:space="preserve">
+    <value>المرضى</value>
+  </data>
+  <data name="Patients by gender" xml:space="preserve">
+    <value>المرضى حسب النوع</value>
+  </data>
+  <data name="Patients by gender." xml:space="preserve">
+    <value>المرضى حسب النوع.</value>
+  </data>
+  <data name="Patients can only book inside these hours. Vacations block bookings for the whole day." xml:space="preserve">
+    <value>يمكن للمرضى الحجز داخل هذه الأوقات فقط. الإجازات تغلق الحجز لليوم كاملًا.</value>
+  </data>
+  <data name="Patients this week" xml:space="preserve">
+    <value>مرضى هذا الأسبوع</value>
+  </data>
+  <data name="Patients who booked with you or have a record written by you." xml:space="preserve">
+    <value>المرضى الذين حجزوا معك أو لديهم سجل كتبته.</value>
+  </data>
+  <data name="PDF" xml:space="preserve">
+    <value>PDF</value>
+  </data>
+  <data name="PDF, JPG or PNG · up to 5 files, 10 MB each." xml:space="preserve">
+    <value>PDF أو JPG أو PNG · حتى 5 ملفات، 10 ميجابايت لكل ملف.</value>
+  </data>
+  <data name="Pediatrics" xml:space="preserve">
+    <value>طب الأطفال</value>
+  </data>
+  <data name="Pending" xml:space="preserve">
+    <value>معلّق</value>
+  </data>
+  <data name="Pending / vacation" xml:space="preserve">
+    <value>معلّق / إجازة</value>
+  </data>
+  <data name="Pending requests" xml:space="preserve">
+    <value>طلبات معلّقة</value>
+  </data>
+  <data name="Personal Info" xml:space="preserve">
+    <value>البيانات الشخصية</value>
+  </data>
+  <data name="Personal Information" xml:space="preserve">
+    <value>البيانات الشخصية</value>
+  </data>
+  <data name="Phone" xml:space="preserve">
+    <value>الهاتف</value>
+  </data>
+  <data name="Phone (optional)" xml:space="preserve">
+    <value>الهاتف (اختياري)</value>
+  </data>
+  <data name="Phone number" xml:space="preserve">
+    <value>رقم الهاتف</value>
+  </data>
+  <data name="Photo" xml:space="preserve">
+    <value>الصورة</value>
+  </data>
+  <data name="Photo must be 2 MB or smaller." xml:space="preserve">
+    <value>يجب ألا يزيد حجم الصورة عن 2 ميجابايت.</value>
+  </data>
+  <data name="Photo must be JPG, PNG or WEBP." xml:space="preserve">
+    <value>يجب أن تكون الصورة JPG أو PNG أو WEBP.</value>
+  </data>
+  <data name="Photo of {0}" xml:space="preserve">
+    <value>صورة {0}</value>
+  </data>
+  <data name="Pick a date" xml:space="preserve">
+    <value>اختر تاريخًا</value>
+  </data>
+  <data name="Pick a highlighted day in the calendar to see the free times." xml:space="preserve">
+    <value>اختر يومًا مميزًا في التقويم لعرض الأوقات المتاحة.</value>
+  </data>
+  <data name="Please choose a date and a free time first." xml:space="preserve">
+    <value>اختر تاريخًا ووقتًا متاحًا أولًا.</value>
+  </data>
+  <data name="Please choose a date and a time." xml:space="preserve">
+    <value>اختر التاريخ والوقت.</value>
+  </data>
+  <data name="PM" xml:space="preserve">
+    <value>م</value>
+  </data>
+  <data name="Prescription" xml:space="preserve">
+    <value>الروشتة</value>
+  </data>
+  <data name="Prescription no." xml:space="preserve">
+    <value>رقم الروشتة</value>
+  </data>
+  <data name="Prescription saved. You can print it now." xml:space="preserve">
+    <value>تم حفظ الروشتة. يمكنك طباعتها الآن.</value>
+  </data>
+  <data name="Prescription {0}" xml:space="preserve">
+    <value>روشتة {0}</value>
+  </data>
+  <data name="Prescriptions" xml:space="preserve">
+    <value>الروشتات</value>
+  </data>
+  <data name="Prescriptions issued" xml:space="preserve">
+    <value>روشتات صادرة</value>
+  </data>
+  <data name="Prescriptions you issued. To write one, open a medical record." xml:space="preserve">
+    <value>الروشتات التي أصدرتها. لكتابة روشتة افتح سجلًا طبيًا.</value>
+  </data>
+  <data name="Previous" xml:space="preserve">
+    <value>السابق</value>
+  </data>
+  <data name="Print" xml:space="preserve">
+    <value>طباعة</value>
+  </data>
+  <data name="Privacy" xml:space="preserve">
+    <value>الخصوصية</value>
+  </data>
+  <data name="Privacy Policy" xml:space="preserve">
+    <value>سياسة الخصوصية</value>
+  </data>
+  <data name="Professional details" xml:space="preserve">
+    <value>البيانات المهنية</value>
+  </data>
+  <data name="Reason" xml:space="preserve">
+    <value>السبب</value>
+  </data>
+  <data name="Reason (optional)" xml:space="preserve">
+    <value>السبب (اختياري)</value>
+  </data>
+  <data name="Reason (shared with the patient)" xml:space="preserve">
+    <value>السبب (سيظهر للمريض)</value>
+  </data>
+  <data name="Reason for rejecting (optional)" xml:space="preserve">
+    <value>سبب الرفض (اختياري)</value>
+  </data>
+  <data name="Reason for visit (optional)" xml:space="preserve">
+    <value>سبب الزيارة (اختياري)</value>
+  </data>
+  <data name="Record" xml:space="preserve">
+    <value>السجل</value>
+  </data>
+  <data name="Records you wrote. To add one, open the patient's file or a completed appointment." xml:space="preserve">
+    <value>السجلات التي كتبتها. لإضافة سجل افتح ملف المريض أو موعدًا مكتملًا.</value>
+  </data>
+  <data name="Register" xml:space="preserve">
+    <value>تسجيل</value>
+  </data>
+  <data name="Register as" xml:space="preserve">
+    <value>التسجيل كـ</value>
+  </data>
+  <data name="Register as doctor" xml:space="preserve">
+    <value>التسجيل كطبيب</value>
+  </data>
+  <data name="Register as patient" xml:space="preserve">
+    <value>التسجيل كمريض</value>
+  </data>
+  <data name="Registration received. You can sign in after an admin approves your account." xml:space="preserve">
+    <value>تم استلام التسجيل. يمكنك الدخول بعد موافقة الإدارة على حسابك.</value>
+  </data>
+  <data name="Reject" xml:space="preserve">
+    <value>رفض</value>
+  </data>
+  <data name="Reject request" xml:space="preserve">
+    <value>رفض الطلب</value>
+  </data>
+  <data name="Reject the booking from" xml:space="preserve">
+    <value>رفض حجز</value>
+  </data>
+  <data name="Reject the registration of {0}?" xml:space="preserve">
+    <value>رفض تسجيل {0}؟</value>
+  </data>
+  <data name="Reject the registration of {0}? They won't be able to sign in." xml:space="preserve">
+    <value>رفض تسجيل {0}؟ لن يتمكن من تسجيل الدخول.</value>
+  </data>
+  <data name="Rejected" xml:space="preserve">
+    <value>مرفوض</value>
+  </data>
+  <data name="Remember me" xml:space="preserve">
+    <value>تذكرني</value>
+  </data>
+  <data name="Remember me on this device" xml:space="preserve">
+    <value>تذكرني على هذا الجهاز</value>
+  </data>
+  <data name="Remind me" xml:space="preserve">
+    <value>ذكّرني</value>
+  </data>
+  <data name="REMIND ME 24H BEFORE" xml:space="preserve">
+    <value>ذكّرني قبلها بـ 24 ساعة</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>حذف</value>
+  </data>
+  <data name="Remove this medication" xml:space="preserve">
+    <value>حذف هذا الدواء</value>
+  </data>
+  <data name="Remove vacation {0}" xml:space="preserve">
+    <value>حذف إجازة {0}</value>
+  </data>
+  <data name="Remove {0}" xml:space="preserve">
+    <value>حذف {0}</value>
+  </data>
+  <data name="Removed." xml:space="preserve">
+    <value>تم الحذف.</value>
+  </data>
+  <data name="Reports" xml:space="preserve">
+    <value>التقارير</value>
+  </data>
+  <data name="Request appointment" xml:space="preserve">
+    <value>طلب الموعد</value>
+  </data>
+  <data name="Reschedule" xml:space="preserve">
+    <value>تغيير الموعد</value>
+  </data>
+  <data name="Reschedule Appointment" xml:space="preserve">
+    <value>تغيير موعد</value>
+  </data>
+  <data name="Reset" xml:space="preserve">
+    <value>إعادة تعيين</value>
+  </data>
+  <data name="Revenue" xml:space="preserve">
+    <value>الإيرادات</value>
+  </data>
+  <data name="Revenue (completed)" xml:space="preserve">
+    <value>الإيرادات (المكتملة)</value>
+  </data>
+  <data name="Revenue (EGP)" xml:space="preserve">
+    <value>الإيرادات (جنيه)</value>
+  </data>
+  <data name="Revenue from completed visits per month." xml:space="preserve">
+    <value>إيرادات الزيارات المكتملة لكل شهر.</value>
+  </data>
+  <data name="Revenue per month" xml:space="preserve">
+    <value>الإيرادات لكل شهر</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>حفظ</value>
+  </data>
+  <data name="Save as PDF" xml:space="preserve">
+    <value>حفظ كـ PDF</value>
+  </data>
+  <data name="Save changes" xml:space="preserve">
+    <value>حفظ التغييرات</value>
+  </data>
+  <data name="Save information" xml:space="preserve">
+    <value>حفظ البيانات</value>
+  </data>
+  <data name="Save preferences" xml:space="preserve">
+    <value>حفظ التفضيلات</value>
+  </data>
+  <data name="Save prescription" xml:space="preserve">
+    <value>حفظ الروشتة</value>
+  </data>
+  <data name="Save record" xml:space="preserve">
+    <value>حفظ السجل</value>
+  </data>
+  <data name="Save setting" xml:space="preserve">
+    <value>حفظ الإعداد</value>
+  </data>
+  <data name="Save working hours" xml:space="preserve">
+    <value>حفظ مواعيد العمل</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>بحث</value>
+  </data>
+  <data name="Search by name" xml:space="preserve">
+    <value>البحث بالاسم</value>
+  </data>
+  <data name="Search by specialization, see real availability, and book in a few clicks. Your prescriptions and medical history stay in one secure place." xml:space="preserve">
+    <value>ابحث حسب التخصص، وشاهد المواعيد المتاحة فعلًا، واحجز في خطوات قليلة. روشتاتك وتاريخك الطبي محفوظة في مكان واحد آمن.</value>
+  </data>
+  <data name="Search patient or diagnosis" xml:space="preserve">
+    <value>ابحث بالمريض أو التشخيص</value>
+  </data>
+  <data name="Search patient, number or diagnosis" xml:space="preserve">
+    <value>ابحث بالمريض أو الرقم أو التشخيص</value>
+  </data>
+  <data name="Select blood type" xml:space="preserve">
+    <value>اختر فصيلة الدم</value>
+  </data>
+  <data name="Select branch…" xml:space="preserve">
+    <value>اختر الفرع…</value>
+  </data>
+  <data name="Select specialization…" xml:space="preserve">
+    <value>اختر التخصص…</value>
+  </data>
+  <data name="Select…" xml:space="preserve">
+    <value>اختر…</value>
+  </data>
+  <data name="Set working hours" xml:space="preserve">
+    <value>تحديد مواعيد العمل</value>
+  </data>
+  <data name="Setting &quot;{0}&quot; saved." xml:space="preserve">
+    <value>تم حفظ الإعداد "{0}".</value>
+  </data>
+  <data name="Show" xml:space="preserve">
+    <value>إظهار</value>
+  </data>
+  <data name="Show password" xml:space="preserve">
+    <value>إظهار كلمة المرور</value>
+  </data>
+  <data name="Sign in" xml:space="preserve">
+    <value>تسجيل الدخول</value>
+  </data>
+  <data name="Sign in to manage your appointments, records and prescriptions." xml:space="preserve">
+    <value>سجّل الدخول لإدارة مواعيدك وسجلاتك وروشتاتك.</value>
+  </data>
+  <data name="Sign in with another account" xml:space="preserve">
+    <value>الدخول بحساب آخر</value>
+  </data>
+  <data name="Sign out" xml:space="preserve">
+    <value>تسجيل الخروج</value>
+  </data>
+  <data name="Sign up" xml:space="preserve">
+    <value>إنشاء حساب</value>
+  </data>
+  <data name="Slot length" xml:space="preserve">
+    <value>مدة الكشف</value>
+  </data>
+  <data name="SMS" xml:space="preserve">
+    <value>رسالة نصية</value>
+  </data>
+  <data name="SMS reminders" xml:space="preserve">
+    <value>تذكيرات بالرسائل</value>
+  </data>
+  <data name="Something went wrong. Please try again." xml:space="preserve">
+    <value>حدث خطأ ما. يرجى المحاولة مرة أخرى.</value>
+  </data>
+  <data name="Sort by" xml:space="preserve">
+    <value>ترتيب حسب</value>
+  </data>
+  <data name="Specialization" xml:space="preserve">
+    <value>التخصص</value>
+  </data>
+  <data name="Specialization &quot;{0}&quot; added." xml:space="preserve">
+    <value>تمت إضافة تخصص "{0}".</value>
+  </data>
+  <data name="Specialization deleted." xml:space="preserve">
+    <value>تم حذف التخصص.</value>
+  </data>
+  <data name="Specialization is required." xml:space="preserve">
+    <value>التخصص مطلوب.</value>
+  </data>
+  <data name="Specialization updated." xml:space="preserve">
+    <value>تم تحديث التخصص.</value>
+  </data>
+  <data name="Specializations" xml:space="preserve">
+    <value>التخصصات</value>
+  </data>
+  <data name="Start" xml:space="preserve">
+    <value>البداية</value>
+  </data>
+  <data name="Start date" xml:space="preserve">
+    <value>تاريخ البداية</value>
+  </data>
+  <data name="Start time" xml:space="preserve">
+    <value>وقت البداية</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>الحالة</value>
+  </data>
+  <data name="Submit registration" xml:space="preserve">
+    <value>إرسال التسجيل</value>
+  </data>
+  <data name="Submitted" xml:space="preserve">
+    <value>تاريخ التقديم</value>
+  </data>
+  <data name="Switch to dark mode" xml:space="preserve">
+    <value>التبديل إلى الوضع الليلي</value>
+  </data>
+  <data name="Switch to light mode" xml:space="preserve">
+    <value>التبديل إلى الوضع النهاري</value>
+  </data>
+  <data name="Symptoms" xml:space="preserve">
+    <value>الأعراض</value>
+  </data>
+  <data name="Tell us briefly why you're booking..." xml:space="preserve">
+    <value>أخبرنا باختصار عن سبب الحجز...</value>
+  </data>
+  <data name="Terms" xml:space="preserve">
+    <value>الشروط</value>
+  </data>
+  <data name="TestResult" xml:space="preserve">
+    <value>نتيجة تحليل</value>
+  </data>
+  <data name="The doctor doesn't work on {0}." xml:space="preserve">
+    <value>الطبيب لا يعمل يوم {0}.</value>
+  </data>
+  <data name="The doctor is on vacation on this date." xml:space="preserve">
+    <value>الطبيب في إجازة في هذا التاريخ.</value>
+  </data>
+  <data name="The end date must be on or after the start date." xml:space="preserve">
+    <value>يجب أن يكون تاريخ النهاية في نفس يوم البداية أو بعده.</value>
+  </data>
+  <data name="The file could not be removed." xml:space="preserve">
+    <value>تعذّر حذف الملف.</value>
+  </data>
+  <data name="The new time is the same as the current one." xml:space="preserve">
+    <value>الوقت الجديد هو نفس الوقت الحالي.</value>
+  </data>
+  <data name="The patient could not be updated." xml:space="preserve">
+    <value>تعذّر تحديث المريض.</value>
+  </data>
+  <data name="The prescription could not be saved." xml:space="preserve">
+    <value>تعذّر حفظ الروشتة.</value>
+  </data>
+  <data name="The record could not be saved. If it is linked to an appointment, make sure the appointment is yours and has no record yet." xml:space="preserve">
+    <value>تعذّر حفظ السجل. إذا كان مرتبطًا بموعد فتأكد أن الموعد خاص بك وليس له سجل بعد.</value>
+  </data>
+  <data name="The record could not be updated." xml:space="preserve">
+    <value>تعذّر تحديث السجل.</value>
+  </data>
+  <data name="The right doctor," xml:space="preserve">
+    <value>الطبيب المناسب،</value>
+  </data>
+  <data name="The setting could not be saved." xml:space="preserve">
+    <value>تعذّر حفظ الإعداد.</value>
+  </data>
+  <data name="The specialization could not be updated." xml:space="preserve">
+    <value>تعذّر تحديث التخصص.</value>
+  </data>
+  <data name="The start time doesn't match one of the doctor's available slots." xml:space="preserve">
+    <value>وقت البداية لا يطابق أحد أوقات الطبيب المتاحة.</value>
+  </data>
+  <data name="The vacation could not be added." xml:space="preserve">
+    <value>تعذّرت إضافة الإجازة.</value>
+  </data>
+  <data name="The vacation could not be removed." xml:space="preserve">
+    <value>تعذّر حذف الإجازة.</value>
+  </data>
+  <data name="The {0} field is required." xml:space="preserve">
+    <value>حقل {0} مطلوب.</value>
+  </data>
+  <data name="The {0} must be at most {1} characters." xml:space="preserve">
+    <value>يجب ألا يزيد طول حقل {0} عن {1} حرفًا.</value>
+  </data>
+  <data name="The {0} must be between {1} and {2}." xml:space="preserve">
+    <value>يجب أن تكون قيمة حقل {0} بين {1} و{2}.</value>
+  </data>
+  <data name="The {0} must be between {2} and {1} characters." xml:space="preserve">
+    <value>يجب أن يكون طول حقل {0} بين {2} و{1} حرفًا.</value>
+  </data>
+  <data name="This account has been deactivated. Please contact the clinic." xml:space="preserve">
+    <value>تم إيقاف هذا الحساب. يرجى التواصل مع العيادة.</value>
+  </data>
+  <data name="This appointment already has a medical record." xml:space="preserve">
+    <value>هذا الموعد له سجل طبي بالفعل.</value>
+  </data>
+  <data name="This appointment time has already passed." xml:space="preserve">
+    <value>وقت هذا الموعد قد مضى بالفعل.</value>
+  </data>
+  <data name="This branch still has doctors, so it can't be deleted." xml:space="preserve">
+    <value>هذا الفرع به أطباء، لذلك لا يمكن حذفه.</value>
+  </data>
+  <data name="This doctor is not available for booking." xml:space="preserve">
+    <value>هذا الطبيب غير متاح للحجز.</value>
+  </data>
+  <data name="This license number is already registered." xml:space="preserve">
+    <value>رقم الترخيص هذا مسجّل بالفعل.</value>
+  </data>
+  <data name="This specialization has doctors, so it can't be deleted. Deactivate it instead." xml:space="preserve">
+    <value>هذا التخصص به أطباء، لذلك لا يمكن حذفه. يمكنك إيقافه بدلًا من ذلك.</value>
+  </data>
+  <data name="This status change is not supported." xml:space="preserve">
+    <value>تغيير الحالة هذا غير مدعوم.</value>
+  </data>
+  <data name="This time is outside the doctor's working hours ({0})." xml:space="preserve">
+    <value>هذا الوقت خارج مواعيد عمل الطبيب ({0}).</value>
+  </data>
+  <data name="This time slot is already booked." xml:space="preserve">
+    <value>هذا الوقت محجوز بالفعل.</value>
+  </data>
+  <data name="This time slot was just booked by someone else. Please choose another one." xml:space="preserve">
+    <value>تم حجز هذا الوقت للتو من شخص آخر. اختر وقتًا آخر.</value>
+  </data>
+  <data name="This week" xml:space="preserve">
+    <value>هذا الأسبوع</value>
+  </data>
+  <data name="Time" xml:space="preserve">
+    <value>الوقت</value>
+  </data>
+  <data name="Tmrw {0}" xml:space="preserve">
+    <value>غدًا {0}</value>
+  </data>
+  <data name="To" xml:space="preserve">
+    <value>إلى</value>
+  </data>
+  <data name="to book one." xml:space="preserve">
+    <value>لحجز موعد.</value>
+  </data>
+  <data name="Today" xml:space="preserve">
+    <value>اليوم</value>
+  </data>
+  <data name="Today's appointments" xml:space="preserve">
+    <value>مواعيد اليوم</value>
+  </data>
+  <data name="Today, {0}" xml:space="preserve">
+    <value>اليوم، {0}</value>
+  </data>
+  <data name="Toggle navigation" xml:space="preserve">
+    <value>فتح القائمة</value>
+  </data>
+  <data name="Tomorrow, {0}" xml:space="preserve">
+    <value>غدًا، {0}</value>
+  </data>
+  <data name="Too many failed attempts. Try again in 15 minutes." xml:space="preserve">
+    <value>محاولات خاطئة كثيرة. حاول مرة أخرى بعد 15 دقيقة.</value>
+  </data>
+  <data name="Top doctors" xml:space="preserve">
+    <value>أفضل الأطباء</value>
+  </data>
+  <data name="Total" xml:space="preserve">
+    <value>الإجمالي</value>
+  </data>
+  <data name="Treatment" xml:space="preserve">
+    <value>العلاج</value>
+  </data>
+  <data name="Treatment notes" xml:space="preserve">
+    <value>ملاحظات العلاج</value>
+  </data>
+  <data name="Treatment plan, lifestyle advice, follow-up…" xml:space="preserve">
+    <value>خطة العلاج، نصائح نمط الحياة، المتابعة…</value>
+  </data>
+  <data name="Type" xml:space="preserve">
+    <value>النوع</value>
+  </data>
+  <data name="Unlock" xml:space="preserve">
+    <value>فتح</value>
+  </data>
+  <data name="Up to {0} EGP" xml:space="preserve">
+    <value>حتى {0} جنيه</value>
+  </data>
+  <data name="Upcoming appointments" xml:space="preserve">
+    <value>المواعيد القادمة</value>
+  </data>
+  <data name="Upload" xml:space="preserve">
+    <value>رفع</value>
+  </data>
+  <data name="Upload up to {0} files at a time." xml:space="preserve">
+    <value>ارفع حتى {0} ملفات في المرة الواحدة.</value>
+  </data>
+  <data name="Use letters, numbers, dots, dashes or underscores." xml:space="preserve">
+    <value>استخدم حروفًا وأرقامًا ونقاطًا وشرطات فقط.</value>
+  </data>
+  <data name="Use this page to detail your site's privacy policy." xml:space="preserve">
+    <value>تفاصيل سياسة الخصوصية للموقع.</value>
+  </data>
+  <data name="Vacation" xml:space="preserve">
+    <value>إجازة</value>
+  </data>
+  <data name="Vacation added. Patients can't book on these dates." xml:space="preserve">
+    <value>تمت إضافة الإجازة. لا يمكن للمرضى الحجز في هذه التواريخ.</value>
+  </data>
+  <data name="Vacation removed." xml:space="preserve">
+    <value>تم حذف الإجازة.</value>
+  </data>
+  <data name="Vacation: {0} – {1} (bookings blocked)" xml:space="preserve">
+    <value>إجازة: {0} – {1} (الحجز مغلق)</value>
+  </data>
+  <data name="Vacations" xml:space="preserve">
+    <value>الإجازات</value>
+  </data>
+  <data name="Value" xml:space="preserve">
+    <value>القيمة</value>
+  </data>
+  <data name="Video" xml:space="preserve">
+    <value>فيديو</value>
+  </data>
+  <data name="Video / follow-up" xml:space="preserve">
+    <value>فيديو / متابعة</value>
+  </data>
+  <data name="Video call" xml:space="preserve">
+    <value>مكالمة فيديو</value>
+  </data>
+  <data name="Video consultation" xml:space="preserve">
+    <value>استشارة فيديو</value>
+  </data>
+  <data name="View" xml:space="preserve">
+    <value>عرض</value>
+  </data>
+  <data name="View / print" xml:space="preserve">
+    <value>عرض / طباعة</value>
+  </data>
+  <data name="View all" xml:space="preserve">
+    <value>عرض الكل</value>
+  </data>
+  <data name="View profile" xml:space="preserve">
+    <value>عرض الملف</value>
+  </data>
+  <data name="Visit date" xml:space="preserve">
+    <value>تاريخ الزيارة</value>
+  </data>
+  <data name="Visit notes" xml:space="preserve">
+    <value>ملاحظات الزيارة</value>
+  </data>
+  <data name="Visit on {0}" xml:space="preserve">
+    <value>زيارة يوم {0}</value>
+  </data>
+  <data name="VISIT TYPE" xml:space="preserve">
+    <value>نوع الزيارة</value>
+  </data>
+  <data name="Visits" xml:space="preserve">
+    <value>الزيارات</value>
+  </data>
+  <data name="Warning: patient is allergic to {0}." xml:space="preserve">
+    <value>تحذير: المريض لديه حساسية من {0}.</value>
+  </data>
+  <data name="Week" xml:space="preserve">
+    <value>أسبوع</value>
+  </data>
+  <data name="Weekly schedule" xml:space="preserve">
+    <value>الجدول الأسبوعي</value>
+  </data>
+  <data name="Welcome back" xml:space="preserve">
+    <value>مرحبًا بعودتك</value>
+  </data>
+  <data name="What the patient reports, examination findings…" xml:space="preserve">
+    <value>ما يذكره المريض، ونتائج الفحص…</value>
+  </data>
+  <data name="Within 30 days of a completed visit with this doctor" xml:space="preserve">
+    <value>خلال 30 يومًا من زيارة مكتملة مع هذا الطبيب</value>
+  </data>
+  <data name="Working" xml:space="preserve">
+    <value>يعمل</value>
+  </data>
+  <data name="Working hours" xml:space="preserve">
+    <value>مواعيد العمل</value>
+  </data>
+  <data name="Working hours saved." xml:space="preserve">
+    <value>تم حفظ مواعيد العمل.</value>
+  </data>
+  <data name="Write prescription" xml:space="preserve">
+    <value>كتابة روشتة</value>
+  </data>
+  <data name="XRay" xml:space="preserve">
+    <value>أشعة</value>
+  </data>
+  <data name="Year" xml:space="preserve">
+    <value>السنة</value>
+  </data>
+  <data name="Years of experience" xml:space="preserve">
+    <value>سنوات الخبرة</value>
+  </data>
+  <data name="You already have another appointment at this time." xml:space="preserve">
+    <value>لديك موعد آخر في نفس الوقت.</value>
+  </data>
+  <data name="You can't book a time in the past." xml:space="preserve">
+    <value>لا يمكن حجز وقت في الماضي.</value>
+  </data>
+  <data name="You'll get a notification once the doctor confirms." xml:space="preserve">
+    <value>سيصلك إشعار بمجرد تأكيد الطبيب.</value>
+  </data>
+  <data name="Your account doesn't have permission to open this page." xml:space="preserve">
+    <value>حسابك لا يملك صلاحية فتح هذه الصفحة.</value>
+  </data>
+  <data name="Your account is waiting for admin approval." xml:space="preserve">
+    <value>حسابك في انتظار موافقة الإدارة.</value>
+  </data>
+  <data name="Your information was saved." xml:space="preserve">
+    <value>تم حفظ بياناتك.</value>
+  </data>
+  <data name="Your registration was rejected. Please contact the clinic." xml:space="preserve">
+    <value>تم رفض تسجيلك. يرجى التواصل مع العيادة.</value>
+  </data>
+  <data name="{0} and {1} do not match." xml:space="preserve">
+    <value>{0} و{1} غير متطابقين.</value>
+  </data>
+  <data name="{0} appointment(s)" xml:space="preserve">
+    <value>{0} موعد</value>
+  </data>
+  <data name="{0} at a glance" xml:space="preserve">
+    <value>نظرة سريعة على {0}</value>
+  </data>
+  <data name="{0} available" xml:space="preserve">
+    <value>{0} متاح</value>
+  </data>
+  <data name="{0} branch" xml:space="preserve">
+    <value>فرع {0}</value>
+  </data>
+  <data name="{0} can sign in again." xml:space="preserve">
+    <value>يمكن لـ {0} الدخول مرة أخرى.</value>
+  </data>
+  <data name="{0} day(s) could not be saved. Check the times and try again." xml:space="preserve">
+    <value>تعذّر حفظ {0} يوم. راجع الأوقات وحاول مرة أخرى.</value>
+  </data>
+  <data name="{0} doctor(s) found." xml:space="preserve">
+    <value>تم العثور على {0} طبيب.</value>
+  </data>
+  <data name="{0} doctor(s) with free times on {1}." xml:space="preserve">
+    <value>{0} طبيب لديه مواعيد متاحة يوم {1}.</value>
+  </data>
+  <data name="{0} EGP" xml:space="preserve">
+    <value>{0} جنيه</value>
+  </data>
+  <data name="{0} EGP this month" xml:space="preserve">
+    <value>{0} جنيه هذا الشهر</value>
+  </data>
+  <data name="{0} end" xml:space="preserve">
+    <value>نهاية {0}</value>
+  </data>
+  <data name="{0} file(s) could not be uploaded." xml:space="preserve">
+    <value>تعذّر رفع {0} ملف.</value>
+  </data>
+  <data name="{0} file(s) uploaded." xml:space="preserve">
+    <value>تم رفع {0} ملف.</value>
+  </data>
+  <data name="{0} file(s) · {1} prescription(s)" xml:space="preserve">
+    <value>{0} ملف · {1} روشتة</value>
+  </data>
+  <data name="{0} free" xml:space="preserve">
+    <value>{0} متاح</value>
+  </data>
+  <data name="{0} h ago" xml:space="preserve">
+    <value>منذ {0} ساعة</value>
+  </data>
+  <data name="{0} is locked and can no longer sign in." xml:space="preserve">
+    <value>تم إغلاق حساب {0} ولن يتمكن من الدخول.</value>
+  </data>
+  <data name="{0} left" xml:space="preserve">
+    <value>متبقٍ {0}</value>
+  </data>
+  <data name="{0} medication(s)" xml:space="preserve">
+    <value>{0} دواء</value>
+  </data>
+  <data name="{0} min" xml:space="preserve">
+    <value>{0} دقيقة</value>
+  </data>
+  <data name="{0} min ago" xml:space="preserve">
+    <value>منذ {0} دقيقة</value>
+  </data>
+  <data name="{0} pending" xml:space="preserve">
+    <value>{0} معلّق</value>
+  </data>
+  <data name="{0} pending appointment(s)" xml:space="preserve">
+    <value>{0} موعد معلّق</value>
+  </data>
+  <data name="{0} record(s) · {1} appointment(s) with you" xml:space="preserve">
+    <value>{0} سجل · {1} موعد معك</value>
+  </data>
+  <data name="{0} remaining today" xml:space="preserve">
+    <value>{0} متبقية اليوم</value>
+  </data>
+  <data name="{0} shown · {1} waiting for approval" xml:space="preserve">
+    <value>{0} معروض · {1} في انتظار الموافقة</value>
+  </data>
+  <data name="{0} slot length" xml:space="preserve">
+    <value>مدة الكشف يوم {0}</value>
+  </data>
+  <data name="{0} start" xml:space="preserve">
+    <value>بداية {0}</value>
+  </data>
+  <data name="{0} waiting for approval" xml:space="preserve">
+    <value>{0} في انتظار الموافقة</value>
+  </data>
+  <data name="{0} years" xml:space="preserve">
+    <value>{0} سنة</value>
+  </data>
+  <data name="{0} years of experience" xml:space="preserve">
+    <value>خبرة {0} سنة</value>
+  </data>
+  <data name="{0} yrs exp." xml:space="preserve">
+    <value>خبرة {0} سنة</value>
+  </data>
+  <data name="{0} yrs experience" xml:space="preserve">
+    <value>خبرة {0} سنة</value>
+  </data>
+  <data name="{0}% vs last month" xml:space="preserve">
+    <value>{0}% مقارنة بالشهر الماضي</value>
+  </data>
+  <data name="{0}: end time must be after start time." xml:space="preserve">
+    <value>{0}: يجب أن يكون وقت النهاية بعد وقت البداية.</value>
+  </data>
+  <data name="{0}: files must be between 1 byte and 10 MB." xml:space="preserve">
+    <value>{0}: يجب أن يكون حجم الملف بين 1 بايت و10 ميجابايت.</value>
+  </data>
+  <data name="{0}: only PDF, JPG and PNG files are allowed." xml:space="preserve">
+    <value>{0}: يُسمح فقط بملفات PDF وJPG وPNG.</value>
+  </data>
+  <data name="← All patients" xml:space="preserve">
+    <value>→ كل المرضى</value>
+  </data>
+  <data name="← Back to doctors" xml:space="preserve">
+    <value>→ العودة إلى الأطباء</value>
+  </data>
+  <data name="← Back to my appointments" xml:space="preserve">
+    <value>→ العودة إلى مواعيدي</value>
+  </data>
+  <data name="← Back to record" xml:space="preserve">
+    <value>→ العودة إلى السجل</value>
+  </data>
+  <data name="← Previous" xml:space="preserve">
+    <value>→ السابق</value>
+  </data>
+</root>

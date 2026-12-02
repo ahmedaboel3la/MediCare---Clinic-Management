@@ -18,10 +18,10 @@
 
     var doctorId = await Portal.GetDoctorIdAsync(User);
     var doctor = doctorId is int id ? await Doctors.GetDoctorByIdAsync(id) : null;
-    var name = doctor?.FullName ?? User.Identity?.Name ?? "Doctor";
+    var name = doctor?.FullName ?? User.Identity?.Name ?? L["Doctor"].Value;
     var initials = string.Concat(name.Replace("Dr.", "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => char.ToUpperInvariant(p[0])));
 }
-<nav class="mc-sidebar" aria-label="Doctor menu">
+<nav class="mc-sidebar" aria-label="@L["Doctor menu"]">
     <a class="mc-brand" asp-controller="DoctorDashboard" asp-action="Index">
         <span class="mc-brand-icon">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
@@ -31,17 +31,18 @@
 
     <div class="mc-nav">
         <a class="mc-nav-link @Active("DoctorDashboard", "Index")" aria-current="@Current("DoctorDashboard", "Index")"
-           asp-controller="DoctorDashboard" asp-action="Index">Dashboard</a>
+           asp-controller="DoctorDashboard" asp-action="Index">@L["Dashboard"]</a>
         <a class="mc-nav-link @Active("DoctorDashboard", "Appointments")" aria-current="@Current("DoctorDashboard", "Appointments")"
-           asp-controller="DoctorDashboard" asp-action="Appointments">Appointments</a>
+           asp-controller="DoctorDashboard" asp-action="Appointments">@L["Appointments"]</a>
         <a class="mc-nav-link @Active("DoctorPatients")" aria-current="@Current("DoctorPatients")"
-           asp-controller="DoctorPatients" asp-action="Index">Patients</a>
+           asp-controller="DoctorPatients" asp-action="Index">@L["Patients"]</a>
         <a class="mc-nav-link @Active("MedicalRecords")" aria-current="@Current("MedicalRecords")"
-           asp-controller="MedicalRecords" asp-action="Index">Medical records</a>
+           asp-controller="MedicalRecords" asp-action="Index">@L["Medical records"]</a>
         <a class="mc-nav-link @Active("Prescriptions")" aria-current="@Current("Prescriptions")"
-           asp-controller="Prescriptions" asp-action="Index">Prescriptions</a>
+           asp-controller="Prescriptions" asp-action="Index">@L["Prescriptions"]</a>
         <a class="mc-nav-link @Active("DoctorDashboard", "WorkingHours")" aria-current="@Current("DoctorDashboard", "WorkingHours")"
-           asp-controller="DoctorDashboard" asp-action="WorkingHours">Working hours</a>
+           asp-controller="DoctorDashboard" asp-action="WorkingHours">@L["Working hours"]</a>
+        <partial name="_LanguageToggle" view-data='new ViewDataDictionary(ViewData) { { "LanguageToggleClass", "mc-nav-link" } }' />
         <partial name="_ThemeToggle" view-data='new ViewDataDictionary(ViewData) { { "ThemeToggleClass", "mc-nav-link" } }' />
     </div>
 
@@ -49,10 +50,10 @@
         <span class="mc-avatar">@initials</span>
         <div class="mc-profile-text">
             <span class="mc-profile-name">@name</span>
-            <span class="mc-profile-role">@(doctor?.SpecializationName ?? "Doctor")</span>
+            <span class="mc-profile-role">@(doctor?.SpecializationName is { } spec ? L[spec].Value : L["Doctor"].Value)</span>
         </div>
         <form asp-controller="Account" asp-action="Logout" method="post" class="mc-signout">
-            <button type="submit" class="mc-signout-btn" title="Sign out" aria-label="Sign out">
+            <button type="submit" class="mc-signout-btn" title="@L["Sign out"]" aria-label="@L["Sign out"]">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"></path></svg>
             </button>
         </form>
