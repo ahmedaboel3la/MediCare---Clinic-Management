@@ -12,6 +12,8 @@ using MediCare.Web.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using MediCare.Web.Infrastructure.Localization;
+using Microsoft.Extensions.Localization;
 using Microsoft.EntityFrameworkCore;
 
 namespace MediCare.Web.Controllers;
@@ -29,7 +31,8 @@ public class PatientController(
     IPrescriptionService prescriptionService,
     IPortalQueries portal,
     UserManager<ApplicationUser> userManager,
-    IWebHostEnvironment environment) : Controller
+    IWebHostEnvironment environment,
+    IStringLocalizer<SharedResource> L) : Controller
 {
     private const int MaxRecords = 10;
 
@@ -98,7 +101,7 @@ public class PatientController(
             return Forbid();
 
         if (form.DateOfBirth.Date >= ClinicClock.Today || form.DateOfBirth.Year < 1900)
-            ModelState.AddModelError(nameof(form.DateOfBirth), "Enter a valid date of birth.");
+            ModelState.AddModelError(nameof(form.DateOfBirth), L["Enter a valid date of birth."]);
 
         if (!ModelState.IsValid)
             return Fail(string.Join(" ", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage)));
@@ -124,7 +127,7 @@ public class PatientController(
             MedicalHistorySummary = Clean(form.MedicalHistorySummary)
         });
 
-        return Done("Your information was saved.");
+        return Done(L["Your information was saved."]);
     }
 
     // ---------- Allergies & conditions ----------
@@ -136,10 +139,10 @@ public class PatientController(
             return Forbid();
 
         if (string.IsNullOrWhiteSpace(name) || name.Trim().Length > 100)
-            return Fail("Enter a name of up to 100 characters.");
+            return Fail(L["Enter a name of up to 100 characters."]);
 
         await patientService.AddPatientAllergyAsync(patientId, new CreatePatientAllergyDto { Name = name.Trim(), Kind = kind });
-        return Done("Added.");
+        return Done(L["Added."]);
     }
 
     [HttpPost, ValidateAntiForgeryToken]
@@ -154,7 +157,7 @@ public class PatientController(
             return NotFound();
 
         await patientService.DeletePatientAllergyAsync(id);
-        return Done("Removed.");
+        return Done(L["Removed."]);
     }
 
     // ---------- Notification preferences ----------
@@ -178,7 +181,7 @@ public class PatientController(
         preference.ReminderTiming = Enum.IsDefined(form.ReminderTiming) ? form.ReminderTiming : ReminderTiming.Hours24;
         await unitOfWork.SaveChangesAsync();
 
-        return Done("Notification preferences saved.");
+        return Done(L["Notification preferences saved."]);
     }
 
     // ---------- Appointments ----------
@@ -192,7 +195,7 @@ public class PatientController(
 
         // Goes through the notifying service (T22): the doctor is told.
         var result = await appointmentService.CancelAppointmentAsync(id);
-        return result.Succeeded ? Done("Appointment cancelled.") : Fail(result.Error ?? "Could not cancel.");
+        return result.Succeeded ? Done(L["Appointment cancelled."]) : Fail(L.Translate(result.Error));
     }
 
     // ---------- Files ----------

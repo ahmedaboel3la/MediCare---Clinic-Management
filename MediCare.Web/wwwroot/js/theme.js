@@ -3,6 +3,7 @@
 // wrong theme); this file only wires the [data-theme-toggle] buttons.
 (function () {
     "use strict";
+    const t = window.mcT || function (k) { var a = arguments; return String(k).replace(/\{(\d+)\}/g, function (m, i) { return a[+i + 1]; }); };
 
     const KEY = "mc-theme";
     const root = document.documentElement;
@@ -15,9 +16,9 @@
         root.setAttribute("data-theme", theme);
         document.querySelectorAll("[data-theme-toggle]").forEach(function (button) {
             button.setAttribute("aria-pressed", String(theme === "dark"));
-            button.setAttribute("aria-label", theme === "dark" ? "Switch to light mode" : "Switch to dark mode");
+            button.setAttribute("aria-label", theme === "dark" ? t("Switch to light mode") : t("Switch to dark mode"));
             const label = button.querySelector("[data-theme-label]");
-            if (label) label.textContent = theme === "dark" ? "Light mode" : "Dark mode";
+            if (label) label.textContent = theme === "dark" ? t("Light mode") : t("Dark mode");
         });
     }
 

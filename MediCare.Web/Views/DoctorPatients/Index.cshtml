@@ -1,37 +1,37 @@
 @model MediCare.Web.Models.Clinical.DoctorPatientsViewModel
 @{
-    ViewData["Title"] = "Patients";
+    ViewData["Title"] = L["Patients"].Value;
 }
 
 <div class="mc-page-header">
     <div class="mc-page-title">
-        <h1>Patients</h1>
-        <span class="mc-muted">Patients who booked with you or have a record written by you.</span>
+        <h1>@L["Patients"]</h1>
+        <span class="mc-muted">@L["Patients who booked with you or have a record written by you."]</span>
     </div>
 </div>
 
 <form method="get" class="mc-card mc-filters">
     <div class="mc-field">
-        <label class="mc-label" for="search">Search by name</label>
-        <input class="mc-input" id="search" name="search" value="@Model.Search" placeholder="e.g. Mona" />
+        <label class="mc-label" for="search">@L["Search by name"]</label>
+        <input class="mc-input" id="search" name="search" value="@Model.Search" placeholder="@L["e.g. Mona"]" />
     </div>
     <div class="mc-filters-actions">
-        <button type="submit" class="mc-btn-sm mc-btn-primary">Search</button>
-        <a class="mc-btn-sm mc-btn-outline" asp-action="Index">Clear</a>
+        <button type="submit" class="mc-btn-sm mc-btn-primary">@L["Search"]</button>
+        <a class="mc-btn-sm mc-btn-outline" asp-action="Index">@L["Clear"]</a>
     </div>
 </form>
 
 <section class="mc-card">
     @if (Model.Patients.Count == 0)
     {
-        <p class="mc-empty">@(string.IsNullOrWhiteSpace(Model.Search) ? "No patients yet. Patients appear here after their first booking." : "No patients match your search.")</p>
+        <p class="mc-empty">@(string.IsNullOrWhiteSpace(Model.Search) ? L["No patients yet. Patients appear here after their first booking."].Value : L["No patients match your search."].Value)</p>
     }
     else
     {
         <div class="mc-table-wrap">
             <table class="mc-table">
                 <thead>
-                    <tr><th>Patient</th><th>Age</th><th>Gender</th><th>Blood type</th><th>Visits</th><th>Last visit</th><th>Next appointment</th><th class="text-end"></th></tr>
+                    <tr><th>@L["Patient"]</th><th>@L["Age"]</th><th>@L["Gender"]</th><th>@L["Blood type"]</th><th>@L["Visits"]</th><th>@L["Last visit"]</th><th>@L["Next appointment"]</th><th class="text-end"></th></tr>
                 </thead>
                 <tbody>
                     @foreach (var p in Model.Patients)
@@ -39,15 +39,15 @@
                         <tr>
                             <td><a asp-action="Details" asp-route-id="@p.PatientId"><strong>@p.FullName</strong></a></td>
                             <td>@p.Age</td>
-                            <td>@p.Gender</td>
+                            <td>@L[p.Gender]</td>
                             <td>@(p.BloodType ?? "—")</td>
                             <td>@p.VisitsCount</td>
-                            <td>@(p.LastVisit?.ToString("d MMM yyyy") ?? "—")</td>
-                            <td>@(p.NextAppointment?.ToString("ddd d MMM") ?? "—")</td>
+                            <td>@(p.LastVisit?.ToString("d MMM yyyy", AppCultures.Display) ?? "—")</td>
+                            <td>@(p.NextAppointment?.ToString("ddd d MMM", AppCultures.Display) ?? "—")</td>
                             <td class="text-end">
                                 <div class="mc-row-actions">
-                                    <a class="mc-btn-sm mc-btn-outline" asp-action="Details" asp-route-id="@p.PatientId">Open file</a>
-                                    <a class="mc-btn-sm mc-btn-primary" asp-controller="MedicalRecords" asp-action="Create" asp-route-patientId="@p.PatientId">New record</a>
+                                    <a class="mc-btn-sm mc-btn-outline" asp-action="Details" asp-route-id="@p.PatientId">@L["Open file"]</a>
+                                    <a class="mc-btn-sm mc-btn-primary" asp-controller="MedicalRecords" asp-action="Create" asp-route-patientId="@p.PatientId">@L["New record"]</a>
                                 </div>
                             </td>
                         </tr>

@@ -4,12 +4,14 @@ using MediCare.Web.Models.Doctors;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.Extensions.Localization;
 
 namespace MediCare.Web.Controllers;
 
 /// <summary>Public doctors listing (search + filters) and doctor profile. T14.</summary>
 [AllowAnonymous]
-public class DoctorsController(IDoctorService doctorService, IAccountService accountService) : Controller
+public class DoctorsController(IDoctorService doctorService, IAccountService accountService,
+    IStringLocalizer<SharedResource> L) : Controller
 {
     private const int DefaultPageSize = 9;
 
@@ -31,9 +33,9 @@ public class DoctorsController(IDoctorService doctorService, IAccountService acc
             Filters = filters,
             Doctors = doctors.ToList(),
             Specializations = lookups.Specializations.Select(s =>
-                new SelectListItem(s.Name, s.Id.ToString(), s.Id == filters.SpecializationId)),
+                new SelectListItem(L[s.Name], s.Id.ToString(), s.Id == filters.SpecializationId)),
             Branches = lookups.Branches.Select(b =>
-                new SelectListItem(b.Name, b.Id.ToString(), b.Id == filters.BranchId))
+                new SelectListItem(string.Join(" - ", b.Name.Split(" - ").Select(p => L[p].Value)), b.Id.ToString(), b.Id == filters.BranchId))
         });
     }
 

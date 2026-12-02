@@ -1,13 +1,13 @@
 @model MediCare.Web.Models.Clinical.MedicalRecordFormViewModel
 @{
-    ViewData["Title"] = "Edit medical record";
+    ViewData["Title"] = L["Edit medical record"].Value;
     var recordId = (int)ViewData["RecordId"]!;
 }
 
 <div class="mc-page-header">
     <div class="mc-page-title">
-        <a class="mc-back" asp-action="Details" asp-route-id="@recordId">← Back to record</a>
-        <h1>Edit medical record</h1>
+        <a class="mc-back" asp-action="Details" asp-route-id="@recordId">@L["← Back to record"]</a>
+        <h1>@L["Edit medical record"]</h1>
         <span class="mc-muted">@Model.Patient?.FullName</span>
     </div>
 </div>
@@ -21,8 +21,8 @@
             <partial name="_RecordFields" model="Model" />
 
             <div class="d-flex gap-2 flex-wrap">
-                <button type="submit" class="mc-btn mc-btn-primary">Save changes</button>
-                <a class="mc-btn mc-btn-outline" asp-action="Details" asp-route-id="@recordId">Cancel</a>
+                <button type="submit" class="mc-btn mc-btn-primary">@L["Save changes"]</button>
+                <a class="mc-btn mc-btn-outline" asp-action="Details" asp-route-id="@recordId">@L["Cancel"]</a>
             </div>
         </form>
     </section>

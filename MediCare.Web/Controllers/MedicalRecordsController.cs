@@ -6,6 +6,8 @@ using MediCare.Web.Models.Clinical;
 using MediCare.Web.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using MediCare.Web.Infrastructure.Localization;
+using Microsoft.Extensions.Localization;
 
 namespace MediCare.Web.Controllers;
 
@@ -20,7 +22,8 @@ public class MedicalRecordsController(
     IPatientService patientService,
     IAppointmentService appointmentService,
     IWebHostEnvironment environment,
-    ILogger<MedicalRecordsController> logger) : Controller
+    ILogger<MedicalRecordsController> logger,
+    IStringLocalizer<SharedResource> L) : Controller
 {
     private static readonly string[] AllowedExtensions = [".pdf", ".jpg", ".jpeg", ".png"];
     private const long MaxFileBytes = 10 * 1024 * 1024; // same limit as LocalFileStorageService
@@ -76,7 +79,7 @@ public class MedicalRecordsController(
                 .FirstOrDefault(a => a.Id == apptId)?.MedicalRecordId;
             if (existing is int existingId)
             {
-                TempData["Error"] = "This appointment already has a medical record.";
+                TempData["Error"] = L["This appointment already has a medical record."].Value;
                 return RedirectToAction(nameof(Details), new { id = existingId });
             }
         }
@@ -99,7 +102,7 @@ public class MedicalRecordsController(
         if (recordId is null)
         {
             ModelState.AddModelError(string.Empty,
-                "The record could not be saved. If it is linked to an appointment, make sure the appointment is yours and has no record yet.");
+                L["The record could not be saved. If it is linked to an appointment, make sure the appointment is yours and has no record yet."]);
             await FillFormAsync(model, doctorId);
             return View(model);
         }
@@ -107,8 +110,8 @@ public class MedicalRecordsController(
         var failedUploads = await UploadAsync(recordId.Value, model.Files, model.DocumentType);
 
         TempData[failedUploads == 0 ? "Success" : "Error"] = failedUploads == 0
-            ? "Medical record saved."
-            : $"Medical record saved, but {failedUploads} file(s) could not be uploaded.";
+            ? L["Medical record saved."].Value
+            : L["Medical record saved, but {0} file(s) could not be uploaded.", failedUploads].Value;
         return RedirectToAction(nameof(Details), new { id = recordId });
     }
 
@@ -175,7 +178,7 @@ public class MedicalRecordsController(
             TreatmentNotes = model.TreatmentNotes?.Trim()
         });
 
-        TempData[ok ? "Success" : "Error"] = ok ? "Medical record updated." : "The record could not be updated.";
+        TempData[ok ? "Success" : "Error"] = ok ? L["Medical record updated."].Value : L["The record could not be updated."].Value;
         return RedirectToAction(nameof(Details), new { id });
     }
 
@@ -191,7 +194,7 @@ public class MedicalRecordsController(
             return NotFound();
 
         if (files.Count == 0)
-            ModelState.AddModelError(nameof(files), "Choose at least one file.");
+            ModelState.AddModelError(nameof(files), L["Choose at least one file."]);
         ValidateFiles(files, nameof(files));
 
         if (!ModelState.IsValid)
@@ -202,8 +205,8 @@ public class MedicalRecordsController(
 
         var failed = await UploadAsync(id, files, documentType);
         TempData[failed == 0 ? "Success" : "Error"] = failed == 0
-            ? $"{files.Count} file(s) uploaded."
-            : $"{failed} file(s) could not be uploaded.";
+            ? L["{0} file(s) uploaded.", files.Count].Value
+            : L["{0} file(s) could not be uploaded.", failed].Value;
         return RedirectToAction(nameof(Details), new { id });
     }
 
@@ -235,7 +238,7 @@ public class MedicalRecordsController(
             return NotFound();
 
         var ok = await documentService.DeleteDocumentAsync(documentId);
-        TempData[ok ? "Success" : "Error"] = ok ? "File removed." : "The file could not be removed.";
+        TempData[ok ? "Success" : "Error"] = ok ? L["File removed."].Value : L["The file could not be removed."].Value;
         return RedirectToAction(nameof(Details), new { id = document.MedicalRecordId });
     }
 
@@ -244,15 +247,15 @@ public class MedicalRecordsController(
     private void ValidateFiles(IReadOnlyCollection<IFormFile> files, string field)
     {
         if (files.Count > MaxFilesPerUpload)
-            ModelState.AddModelError(field, $"Upload up to {MaxFilesPerUpload} files at a time.");
+            ModelState.AddModelError(field, L["Upload up to {0} files at a time.", MaxFilesPerUpload]);
 
         foreach (var file in files)
         {
             var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
             if (!AllowedExtensions.Contains(ext))
-                ModelState.AddModelError(field, $"{file.FileName}: only PDF, JPG and PNG files are allowed.");
+                ModelState.AddModelError(field, L["{0}: only PDF, JPG and PNG files are allowed.", file.FileName]);
             else if (file.Length == 0 || file.Length > MaxFileBytes)
-                ModelState.AddModelError(field, $"{file.FileName}: files must be between 1 byte and 10 MB.");
+                ModelState.AddModelError(field, L["{0}: files must be between 1 byte and 10 MB.", file.FileName]);
         }
     }
 
@@ -290,7 +293,7 @@ public class MedicalRecordsController(
             var appointment = await appointmentService.GetAppointmentByIdAsync(appointmentId);
             if (appointment is not null && appointment.DoctorId == doctorId && appointment.PatientId == model.PatientId)
             {
-                model.AppointmentLabel = $"{appointment.AppointmentDate:ddd d MMM} · {DateTime.Today.Add(appointment.StartTime):h:mm tt}"
+                model.AppointmentLabel = $"{appointment.AppointmentDate.ToString("ddd d MMM", AppCultures.Display)} · {DateTime.Today.Add(appointment.StartTime).ToString("h:mm tt", AppCultures.Display)}"
                                          + (string.IsNullOrWhiteSpace(appointment.ReasonForVisit) ? "" : $" · {appointment.ReasonForVisit}");
                 if (string.IsNullOrEmpty(model.Symptoms) && !string.IsNullOrWhiteSpace(appointment.ReasonForVisit))
                     model.Symptoms = appointment.ReasonForVisit;

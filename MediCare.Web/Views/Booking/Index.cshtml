@@ -1,6 +1,6 @@
 @model MediCare.Web.Models.Booking.BookingViewModel
 @{
-    ViewData["Title"] = Model.Reschedule is null ? "Book Appointment" : "Reschedule Appointment";
+    ViewData["Title"] = Model.Reschedule is null ? L["Book appointment"].Value : L["Reschedule Appointment"].Value;
 }
 @* Design: Omnia (T13). Real data and booking: T20. *@
 
@@ -314,16 +314,15 @@
     <div class="container booking-container">
 
         <div class="booking-steps">
-            <span class="booking-step completed" id="stepDoctor">1 · Doctor</span>
-            <span class="booking-step active" id="stepDateTime">2 · Date &amp; time</span>
-            <span class="booking-step" id="stepConfirm">3 · Confirm</span>
+            <span class="booking-step completed" id="stepDoctor">1 · @L["Doctor"]</span>
+            <span class="booking-step active" id="stepDateTime">2 · @L["Date & time"]</span>
+            <span class="booking-step" id="stepConfirm">3 · @L["Confirm"]</span>
         </div>
 
         @if (isReschedule)
         {
             <div class="booking-alert info" role="status">
-                Moving your appointment of <strong>@Model.Reschedule!.CurrentStart.ToString("ddd d MMM 'at' h:mm tt")</strong>.
-                Pick a new free time below — the doctor will need to confirm it again.
+                @L["Moving your appointment of {0}. Pick a new free time below — the doctor will need to confirm it again.", Model.Reschedule!.CurrentStart.ToString("ddd d MMM, h:mm tt", AppCultures.Display)]
             </div>
         }
 
@@ -334,7 +333,7 @@
                 <div class="booking-card">
 
                     <a asp-controller="@(isReschedule ? "Patient" : "Doctors")" asp-action="Index" class="back-link">
-                        ← @(isReschedule ? "Back to my appointments" : "Back to doctors")
+                        @(isReschedule ? L["← Back to my appointments"] : L["← Back to doctors"])
                     </a>
 
                     <div class="doctor-info">
@@ -348,19 +347,19 @@
                         }
 
                         <div>
-                            <h3>Dr. @d.FullName</h3>
-                            <p>@d.SpecializationName · @d.BranchName branch · @d.YearsOfExperience yrs experience</p>
+                            <h3>@L["Dr. {0}", d.FullName]</h3>
+                            <p>@L[d.SpecializationName] · @L["{0} branch", L[d.BranchName].Value] · @L["{0} yrs experience", d.YearsOfExperience]</p>
                         </div>
                     </div>
 
-                    <h4 class="section-heading">Choose a date</h4>
+                    <h4 class="section-heading">@L["Choose a date"]</h4>
 
                     <div id="bookingCalendar"></div>
 
                     <div class="calendar-legend">
-                        <span><i class="legend-dot available-dot"></i>Available</span>
-                        <span><i class="legend-dot few-dot"></i>Few slots left</span>
-                        <span><i class="legend-dot vacation-dot"></i>No free times (off / vacation / full)</span>
+                        <span><i class="legend-dot available-dot"></i>@L["Available"]</span>
+                        <span><i class="legend-dot few-dot"></i>@L["Few slots left"]</span>
+                        <span><i class="legend-dot vacation-dot"></i>@L["No free times (off / vacation / full)"]</span>
                     </div>
 
                 </div>
@@ -368,14 +367,14 @@
                 <div class="booking-card">
 
                     <h4 class="section-heading">
-                        Available times · <span id="selectedDateLabel">choose a date</span>
+                        @L["Available times"] · <span id="selectedDateLabel">@L["Pick a date"]</span>
                     </h4>
 
                     <div class="time-slots" id="timeSlots" aria-live="polite"></div>
-                    <p class="slots-empty" id="slotsEmpty">Pick a highlighted day in the calendar to see the free times.</p>
+                    <p class="slots-empty" id="slotsEmpty">@L["Pick a highlighted day in the calendar to see the free times."]</p>
 
                     <p class="note-text">
-                        Only free times are shown — the system blocks double bookings.
+                        @L["Only free times are shown — the system blocks double bookings."]
                     </p>
 
                 </div>
@@ -386,85 +385,85 @@
 
                 <div class="booking-card">
 
-                    <h4 class="section-heading">Appointment summary</h4>
+                    <h4 class="section-heading">@L["Appointment summary"]</h4>
 
                     <div id="bookingError" class="booking-alert error" role="alert" hidden></div>
 
-                    <div class="fee-text">@d.ConsultationFee.ToString("0.##") EGP</div>
-                    <p class="text-muted small mb-3">Consultation fee</p>
+                    <div class="fee-text">@L["{0} EGP", d.ConsultationFee.ToString("0.##")]</div>
+                    <p class="text-muted small mb-3">@L["Consultation fee"]</p>
 
                     @if (!isReschedule)
                     {
-                        <div class="summary-label">VISIT TYPE</div>
+                        <div class="summary-label">@L["VISIT TYPE"]</div>
 
                         <label class="visit-option">
                             <input type="radio" name="visitType" value="Clinic" checked />
-                            <strong>In-clinic visit</strong>
-                            <small>Face-to-face at the branch</small>
+                            <strong>@L["In-clinic visit"]</strong>
+                            <small>@L["Face-to-face at the branch"]</small>
                         </label>
 
                         <label class="visit-option">
                             <input type="radio" name="visitType" value="Video" />
-                            <strong>Video consultation</strong>
-                            <small>Join from your phone or laptop</small>
+                            <strong>@L["Video consultation"]</strong>
+                            <small>@L["Join from your phone or laptop"]</small>
                         </label>
 
                         <label class="visit-option">
                             <input type="radio" name="visitType" value="FollowUp" />
-                            <strong>Follow-up</strong>
-                            <small>Within 30 days of a completed visit with this doctor</small>
+                            <strong>@L["Follow-up"]</strong>
+                            <small>@L["Within 30 days of a completed visit with this doctor"]</small>
                         </label>
                     }
 
-                    <div class="summary-label">APPOINTMENT DETAILS</div>
+                    <div class="summary-label">@L["APPOINTMENT DETAILS"]</div>
 
                     <div class="summary-row">
-                        <span>Doctor</span>
-                        <strong>Dr. @d.FullName</strong>
+                        <span>@L["Doctor"]</span>
+                        <strong>@L["Dr. {0}", d.FullName]</strong>
                     </div>
 
                     <div class="summary-row">
-                        <span>Date</span>
-                        <strong id="summaryDate">Not selected</strong>
+                        <span>@L["Date"]</span>
+                        <strong id="summaryDate">@L["Not selected"]</strong>
                     </div>
 
                     <div class="summary-row">
-                        <span>Time</span>
-                        <strong id="summaryTime">Not selected</strong>
+                        <span>@L["Time"]</span>
+                        <strong id="summaryTime">@L["Not selected"]</strong>
                     </div>
 
                     <div class="summary-row">
-                        <span>Fee</span>
-                        <strong>@d.ConsultationFee.ToString("0.##") EGP</strong>
+                        <span>@L["Fee"]</span>
+                        <strong>@L["{0} EGP", d.ConsultationFee.ToString("0.##")]</strong>
                     </div>
 
                     @if (!isReschedule)
                     {
                         <hr />
 
-                        <label for="visitReason" class="section-heading">Reason for visit (optional)</label>
+                        <label for="visitReason" class="section-heading">@L["Reason for visit (optional)"]</label>
                         <textarea id="visitReason" class="form-control" rows="3" maxlength="500"
-                                  placeholder="Tell us briefly why you're booking..."></textarea>
+                                  placeholder="@L["Tell us briefly why you're booking..."]"></textarea>
 
-                        <div class="summary-label">REMIND ME 24H BEFORE</div>
+                        <div class="summary-label">@L["REMIND ME 24H BEFORE"]</div>
 
                         <label class="reminder-option">
                             <input type="checkbox" id="smsReminder" checked />
-                            SMS
+                            @L["SMS"]
                         </label>
 
                         <label class="reminder-option">
                             <input type="checkbox" id="emailReminder" checked />
-                            Email
+                            @L["Email"]
                         </label>
                     }
 
                     <button type="button" class="request-button" id="requestAppointment" disabled>
-                        @(isReschedule ? "Move appointment" : "Request appointment")
+                        @(isReschedule ? L["Move appointment"] : L["Request appointment"])
                     </button>
 
                     <p class="note-text text-center">
-                        You'll get a notification once the doctor confirms.
+                        @L["You'll get a notification once the doctor confirms."]
                     </p>
 
                     @Html.AntiForgeryToken()
@@ -476,6 +475,10 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+@if (AppCultures.IsArabic)
+{
+    <script src="https://cdn.jsdelivr.net/npm/@@fullcalendar/core@6.1.15/locales/ar.global.min.js"></script>
+}
 
 <script>
     // T20 – real booking.
@@ -528,14 +531,14 @@
         }
 
         function formatDate(dateString) {
-            return new Date(dateString + 'T00:00:00').toLocaleDateString('en-US', {
+            return new Date(dateString + 'T00:00:00').toLocaleDateString(window.mcLocale, {
                 weekday: 'short', month: 'short', day: 'numeric'
             });
         }
 
         function formatTime(hhmm) {
             const [h, m] = hhmm.split(':').map(Number);
-            return new Date(2000, 0, 1, h, m).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+            return new Date(2000, 0, 1, h, m).toLocaleTimeString(window.mcLocale, { hour: 'numeric', minute: '2-digit' });
         }
 
         function showError(message) {
@@ -561,7 +564,7 @@
                 return button;
             }));
             slotsEmpty.hidden = times.length > 0;
-            slotsEmpty.textContent = 'No free times on this day. Please choose another date.';
+            slotsEmpty.textContent = mcT('No free times on this day. Please choose another date.');
         }
 
         function selectDate(dateString) {
@@ -569,7 +572,7 @@
             selectedTime = '';
             selectedDateLabel.textContent = formatDate(dateString);
             summaryDate.textContent = formatDate(dateString);
-            summaryTime.textContent = 'Not selected';
+            summaryTime.textContent = mcT('Not selected');
             showError('');
             renderTimes(dateString);
             refreshButton();
@@ -597,6 +600,9 @@
 
         const calendar = new FullCalendar.Calendar(document.getElementById('bookingCalendar'), {
             initialView: 'dayGridMonth',
+            locale: window.mcLang === 'ar' ? 'ar' : 'en',
+            direction: document.documentElement.dir || 'ltr',
+            firstDay: 0,
             headerToolbar: { left: 'title', center: '', right: 'prev,next' },
             height: 'auto',
             fixedWeekCount: false,
@@ -606,7 +612,7 @@
             events: function (info, success, failure) {
                 const url = `${config.slotsUrl}?start=${toIsoDate(info.start)}&end=${toIsoDate(info.end)}`;
                 fetch(url, { headers: { 'Accept': 'application/json' } })
-                    .then(r => r.ok ? r.json() : Promise.reject(new Error('Could not load free times.')))
+                    .then(r => r.ok ? r.json() : Promise.reject(new Error(mcT('Could not load free times.'))))
                     .then(function (slots) {
                         Object.keys(slotsByDate).forEach(k => delete slotsByDate[k]);
                         slots.forEach(function (slot) {
@@ -620,8 +626,8 @@
                             if (key < config.today) continue;
                             const count = (slotsByDate[key] || []).length;
                             events.push(count === 0
-                                ? { start: key, title: 'Full / off', display: 'list-item', color: '#b9c1cc' }
-                                : { start: key, title: count <= FEW_SLOTS ? `${count} left` : `${count} free`, display: 'list-item',
+                                ? { start: key, title: mcT('Full / off'), display: 'list-item', color: '#b9c1cc' }
+                                : { start: key, title: count <= FEW_SLOTS ? mcT('{0} left', count) : mcT('{0} free', count), display: 'list-item',
                                     color: count <= FEW_SLOTS ? '#f0a020' : '#087e8b' });
                         }
                         success(events);
@@ -643,7 +649,7 @@
 
         requestButton.addEventListener('click', async function () {
             if (!selectedDate || !selectedTime) {
-                showError('Please choose a date and a free time first.');
+                showError(mcT('Please choose a date and a free time first.'));
                 return;
             }
 
@@ -676,12 +682,12 @@
                 }
 
                 // e.g. someone booked this time a second ago, or it's outside working hours.
-                showError(data.error || 'Could not book this time. Please try another one.');
+                showError(data.error || mcT('Could not book this time. Please try another one.'));
                 selectedTime = '';
-                summaryTime.textContent = 'Not selected';
+                summaryTime.textContent = mcT('Not selected');
                 calendar.refetchEvents();
             } catch {
-                showError('Connection problem. Please try again.');
+                showError(mcT('Connection problem. Please try again.'));
             }
             refreshButton();
         });

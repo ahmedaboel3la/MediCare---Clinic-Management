@@ -1,6 +1,6 @@
 @model MediCare.Web.Models.Patient.PatientProfileViewModel
 @{
-    ViewData["Title"] = "Patient Profile";
+    ViewData["Title"] = L["Patient Profile"].Value;
 }
 @* Design: Omnia (T19). Real data, editing and downloads: T30. *@
 
@@ -603,8 +603,8 @@
         "Pending" => "status-pending",
         _ => "status-cancelled"
     };
-    string When(DateTime date, TimeSpan start) => (date.Date + start).ToString("ddd d MMM yyyy · h:mm tt");
-    string VisitType(string type) => type switch { "Video" => "Video consultation", "FollowUp" => "Follow-up", _ => "In-clinic visit" };
+    string When(DateTime date, TimeSpan start) => (date.Date + start).ToString("ddd d MMM yyyy · h:mm tt", AppCultures.Display);
+    string VisitType(string type) => type switch { "Video" => L["Video consultation"].Value, "FollowUp" => L["Follow-up"].Value, _ => L["In-clinic visit"].Value };
 }
 
 <div class="patient-page">
@@ -629,45 +629,45 @@
                         <div class="patient-avatar" aria-hidden="true">@Model.Initials</div>
                         <div>
                             <h3>@p.FullName</h3>
-                            <p class="patient-id">Patient ID · @Model.PatientCode</p>
+                            <p class="patient-id">@L["Patient ID"] · @Model.PatientCode</p>
                         </div>
                     </div>
 
                     <div class="patient-info-list">
                         <div class="patient-info-row">
-                            <span>Age</span>
+                            <span>@L["Age"]</span>
                             <strong>@p.Age</strong>
                         </div>
                         <div class="patient-info-row">
-                            <span>Gender</span>
-                            <strong>@p.Gender</strong>
+                            <span>@L["Gender"]</span>
+                            <strong>@L[p.Gender]</strong>
                         </div>
                         <div class="patient-info-row">
-                            <span>Blood type</span>
+                            <span>@L["Blood type"]</span>
                             <strong class="@(string.IsNullOrEmpty(p.BloodType) ? "empty-value" : "")">@(p.BloodType ?? "—")</strong>
                         </div>
                         <div class="patient-info-row">
-                            <span>Phone</span>
+                            <span>@L["Phone"]</span>
                             <strong class="@(string.IsNullOrEmpty(p.PhoneNumber) ? "empty-value" : "")">@(p.PhoneNumber ?? "—")</strong>
                         </div>
                         <div class="patient-info-row">
-                            <span>Email</span>
+                            <span>@L["Email"]</span>
                             <strong>@p.Email</strong>
                         </div>
                     </div>
 
                     <button type="button" class="outline-button no-print" id="editPatientInfo">
-                        Personal Info
+                        @L["Personal Info"]
                     </button>
                 </div>
 
                 <!-- Allergies and conditions -->
                 <div class="patient-card">
-                    <h4 class="patient-section-title">Allergies &amp; conditions</h4>
+                    <h4 class="patient-section-title">@L["Allergies & conditions"]</h4>
 
                     @if (!p.Allergies.Any())
                     {
-                        <p class="muted-empty">None recorded.</p>
+                        <p class="muted-empty">@L["None recorded."]</p>
                     }
                     <div>
                         @foreach (var a in p.Allergies.OrderBy(a => a.Kind).ThenBy(a => a.Name))
@@ -676,51 +676,51 @@
                                 <input type="hidden" name="id" value="@a.Id" />
                                 <span class="@(a.Kind == MediCare.Data.Models.Enums.AllergyKind.Allergy ? "allergy-tag" : "condition-tag")">
                                     @a.Name
-                                    <button type="submit" class="tag-remove no-print" aria-label="Remove @a.Name" title="Remove">×</button>
+                                    <button type="submit" class="tag-remove no-print" aria-label="@L["Remove {0}", a.Name]" title="@L["Remove"]">×</button>
                                 </span>
                             </form>
                         }
                     </div>
 
                     <form asp-action="AddAllergy" method="post" class="add-allergy no-print">
-                        <input name="name" class="patient-select" placeholder="e.g. Penicillin" maxlength="100" required aria-label="Allergy or condition" />
-                        <select name="kind" class="patient-select" aria-label="Type">
-                            <option value="Allergy">Allergy</option>
-                            <option value="ChronicCondition">Condition</option>
+                        <input name="name" class="patient-select" placeholder="@L["e.g. Penicillin"]" maxlength="100" required aria-label="@L["Allergy or condition"]" />
+                        <select name="kind" class="patient-select" aria-label="@L["Type"]">
+                            <option value="Allergy">@L["Allergy"]</option>
+                            <option value="ChronicCondition">@L["Condition"]</option>
                         </select>
-                        <button type="submit" class="small-action">Add</button>
+                        <button type="submit" class="small-action">@L["Add"]</button>
                     </form>
                 </div>
 
                 <!-- Notification preferences -->
                 <form asp-action="SavePreferences" method="post" class="patient-card no-print">
-                    <h4 class="patient-section-title">Notification preferences</h4>
+                    <h4 class="patient-section-title">@L["Notification preferences"]</h4>
 
                     <label class="notification-option">
-                        <span>SMS reminders</span>
+                        <span>@L["SMS reminders"]</span>
                         <input type="checkbox" asp-for="Preferences.SmsEnabled" />
                     </label>
 
                     <label class="notification-option">
-                        <span>Email updates</span>
+                        <span>@L["Email updates"]</span>
                         <input type="checkbox" asp-for="Preferences.EmailEnabled" />
                     </label>
 
                     <label class="notification-option">
-                        <span>In-app alerts</span>
+                        <span>@L["In-app alerts"]</span>
                         <input type="checkbox" asp-for="Preferences.InAppEnabled" />
                     </label>
 
                     <label class="d-block mt-3">
-                        <span class="small text-muted">Remind me</span>
+                        <span class="small text-muted">@L["Remind me"]</span>
                         <select asp-for="Preferences.ReminderTiming" class="patient-select">
-                            <option value="Hours24">24 hours before</option>
-                            <option value="Hours2">2 hours before</option>
-                            <option value="Both">24 hours and 2 hours before</option>
+                            <option value="Hours24">@L["24 hours before"]</option>
+                            <option value="Hours2">@L["2 hours before"]</option>
+                            <option value="Both">@L["24 hours and 2 hours before"]</option>
                         </select>
                     </label>
 
-                    <button type="submit" class="outline-button mt-3">Save preferences</button>
+                    <button type="submit" class="outline-button mt-3">@L["Save preferences"]</button>
                 </form>
             </div>
 
@@ -730,9 +730,9 @@
                 <!-- Upcoming appointments -->
                 <div class="patient-card">
                     <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h4 class="patient-section-title mb-0">Upcoming appointments</h4>
+                        <h4 class="patient-section-title mb-0">@L["Upcoming appointments"]</h4>
                         <a asp-controller="Doctors" asp-action="Index" class="small text-decoration-none no-print" style="color:#087e8b;">
-                            Book appointment
+                            @L["Book appointment"]
                         </a>
                     </div>
 
@@ -740,7 +740,7 @@
                         @if (!Model.Upcoming.Any())
                         {
                             <div class="col-12 text-center text-muted py-3">
-                                No upcoming appointments. <a asp-controller="Doctors" asp-action="Index">Find a doctor</a> to book one.
+                                @L["No upcoming appointments."] <a asp-controller="Doctors" asp-action="Index">@L["Find a doctor"]</a> @L["to book one."]
                             </div>
                         }
                         @foreach (var a in Model.Upcoming)
@@ -749,22 +749,22 @@
                                 <div class="appointment-card @(a.Status == "Pending" ? "pending" : "")">
                                     <div class="d-flex justify-content-between align-items-center">
                                         <p class="appointment-date">@When(a.AppointmentDate, a.StartTime)</p>
-                                        <span class="status-badge @StatusClass(a.Status)">@a.Status</span>
+                                        <span class="status-badge @StatusClass(a.Status)">@L[a.Status]</span>
                                     </div>
 
                                     <p class="appointment-doctor">
-                                        Dr. @a.DoctorName · @a.SpecializationName · @VisitType(a.Type)
+                                        @L["Dr. {0}", a.DoctorName] · @L[a.SpecializationName] · @VisitType(a.Type)
                                     </p>
-                                    <p class="small text-muted mb-2">Fee: @a.Fee.ToString("0.##") EGP</p>
+                                    <p class="small text-muted mb-2">@L["Fee"]: @L["{0} EGP", a.Fee.ToString("0.##")]</p>
 
                                     <div class="appointment-actions no-print">
                                         <a asp-controller="Booking" asp-action="Reschedule" asp-route-id="@a.Id" class="small-action text-decoration-none">
-                                            Reschedule
+                                            @L["Reschedule"]
                                         </a>
                                         <form asp-action="CancelAppointment" method="post" class="d-inline"
-                                              onsubmit="return confirm('Cancel this appointment? The doctor will be notified.');">
+                                              data-confirm="@L["Cancel this appointment? The doctor will be notified."]" onsubmit="return confirm(this.dataset.confirm);">
                                             <input type="hidden" name="id" value="@a.Id" />
-                                            <button type="submit" class="cancel-action">Cancel</button>
+                                            <button type="submit" class="cancel-action">@L["Cancel"]</button>
                                         </form>
                                     </div>
                                 </div>
@@ -774,13 +774,13 @@
 
                     @if (Model.Past.Any())
                     {
-                        <h4 class="patient-section-title mt-4">Past &amp; cancelled</h4>
+                        <h4 class="patient-section-title mt-4">@L["Past & cancelled"]</h4>
                         <ul class="past-list">
                             @foreach (var a in Model.Past.Take(10))
                             {
                                 <li>
-                                    <span>@When(a.AppointmentDate, a.StartTime) · Dr. @a.DoctorName</span>
-                                    <span class="status-badge @StatusClass(a.Status)">@a.Status</span>
+                                    <span>@When(a.AppointmentDate, a.StartTime) · @L["Dr. {0}", a.DoctorName]</span>
+                                    <span class="status-badge @StatusClass(a.Status)">@L[a.Status]</span>
                                 </li>
                             }
                         </ul>
@@ -792,22 +792,22 @@
 
                     <div class="col-md-6">
                         <div class="patient-card h-100">
-                            <h4 class="patient-section-title">Medical history</h4>
+                            <h4 class="patient-section-title">@L["Medical history"]</h4>
 
                             @if (!Model.Records.Any())
                             {
-                                <p class="muted-empty">No visits recorded yet. Your doctor adds them after each visit.</p>
+                                <p class="muted-empty">@L["No visits recorded yet. Your doctor adds them after each visit."]</p>
                             }
                             @foreach (var r in Model.Records)
                             {
                                 <div class="history-item">
-                                    <div class="history-date">@r.VisitDate.ToString("dd MMM yyyy") · Dr. @r.DoctorName</div>
+                                    <div class="history-date">@r.VisitDate.ToString("dd MMM yyyy", AppCultures.Display) · @L["Dr. {0}", r.DoctorName]</div>
                                     <h5>@r.Diagnosis</h5>
                                     <p>
-                                        Symptoms: @r.Symptoms.
+                                        @L["Symptoms"]: @r.Symptoms.
                                         @if (!string.IsNullOrWhiteSpace(r.TreatmentNotes))
                                         {
-                                            <text>Treatment: @r.TreatmentNotes</text>
+                                            <text>@L["Treatment"]: @r.TreatmentNotes</text>
                                         }
                                     </p>
                                     @foreach (var doc in r.Documents ?? [])
@@ -823,13 +823,13 @@
                     <div class="col-md-6">
                         <div class="patient-card h-100">
                             <div class="prescription-header">
-                                <h4 class="patient-section-title">Prescription</h4>
+                                <h4 class="patient-section-title">@L["Prescription"]</h4>
                                 <span class="prescription-symbol">℞</span>
                             </div>
 
                             @if (Model.SelectedPrescription is not { } rx)
                             {
-                                <p class="muted-empty">No prescriptions yet.</p>
+                                <p class="muted-empty">@L["No prescriptions yet."]</p>
                             }
                             else
                             {
@@ -844,21 +844,21 @@
                                 }
 
                                 <p class="prescription-code">
-                                    @rx.PrescriptionNumber · @rx.IssuedDate.ToString("dd MMM yyyy") · Dr. @rx.DoctorName
+                                    @rx.PrescriptionNumber · @rx.IssuedDate.ToString("dd MMM yyyy", AppCultures.Display) · @L["Dr. {0}", rx.DoctorName]
                                 </p>
 
                                 <div class="diagnosis-text">
-                                    <strong>Diagnosis:</strong> @rx.Diagnosis
+                                    <strong>@L["Diagnosis"]:</strong> @rx.Diagnosis
                                 </div>
 
                                 <div class="table-responsive">
                                     <table class="prescription-table">
                                         <thead>
                                             <tr>
-                                                <th>Medication</th>
-                                                <th>Dosage</th>
-                                                <th>Frequency</th>
-                                                <th>Duration</th>
+                                                <th>@L["Medication"]</th>
+                                                <th>@L["Dosage"]</th>
+                                                <th>@L["Frequency"]</th>
+                                                <th>@L["Duration"]</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -877,13 +877,13 @@
 
                                 @if (!string.IsNullOrWhiteSpace(rx.Notes))
                                 {
-                                    <div class="prescription-notes">Notes: @rx.Notes</div>
+                                    <div class="prescription-notes">@L["Notes"]: @rx.Notes</div>
                                 }
 
                                 <div class="prescription-actions no-print">
-                                    <button type="button" class="print-button" onclick="window.print()">Print</button>
-                                    <button type="button" class="download-button" onclick="window.print()" title="Choose 'Save as PDF' in the print window">
-                                        Save as PDF
+                                    <button type="button" class="print-button" onclick="window.print()">@L["Print"]</button>
+                                    <button type="button" class="download-button" onclick="window.print()" title="@L["Choose 'Save as PDF' in the print window"]">
+                                        @L["Save as PDF"]
                                     </button>
                                 </div>
                             }
@@ -900,10 +900,10 @@
     <div class="personal-modal-box" role="dialog" aria-modal="true" aria-labelledby="personalInfoTitle">
         <div class="personal-modal-header">
             <div>
-                <h4 id="personalInfoTitle">Personal Information</h4>
-                <p>Keep your details up to date for your doctors</p>
+                <h4 id="personalInfoTitle">@L["Personal Information"]</h4>
+                <p>@L["Keep your details up to date for your doctors"]</p>
             </div>
-            <button type="button" class="modal-close" id="closePersonalModal" aria-label="Close">&times;</button>
+            <button type="button" class="modal-close" id="closePersonalModal" aria-label="@L["Close"]">&times;</button>
         </div>
 
         <form asp-action="UpdateInfo" method="post">
@@ -923,7 +923,7 @@
                     <div class="col-sm-6">
                         <div class="personal-form-group">
                             <label asp-for="PersonalInfo.Gender"></label>
-                            <select asp-for="PersonalInfo.Gender" asp-items="Html.GetEnumSelectList<MediCare.Data.Models.Enums.Gender>()"></select>
+                            <select asp-for="PersonalInfo.Gender" asp-items="Html.GetEnumSelectList<MediCare.Data.Models.Enums.Gender>().Select(i => { i.Text = L[i.Text].Value; return i; })"></select>
                         </div>
                     </div>
                 </div>
@@ -933,7 +933,7 @@
                         <div class="personal-form-group">
                             <label asp-for="PersonalInfo.BloodType"></label>
                             <select asp-for="PersonalInfo.BloodType">
-                                <option value="">Select blood type</option>
+                                <option value="">@L["Select blood type"]</option>
                                 @foreach (var type in new[] { "A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-" })
                                 {
                                     <option value="@type">@type</option>
@@ -956,19 +956,19 @@
 
                 <div class="personal-form-group">
                     <label asp-for="PersonalInfo.EmergencyContact"></label>
-                    <input asp-for="PersonalInfo.EmergencyContact" placeholder="Name and phone" />
+                    <input asp-for="PersonalInfo.EmergencyContact" placeholder="@L["Name and phone"]" />
                 </div>
 
                 <div class="personal-form-group mb-0">
                     <label asp-for="PersonalInfo.MedicalHistorySummary"></label>
                     <textarea asp-for="PersonalInfo.MedicalHistorySummary" rows="3" class="form-control"
-                              placeholder="Past surgeries, long-term medication, family history..."></textarea>
+                              placeholder="@L["Past surgeries, long-term medication, family history..."]"></textarea>
                 </div>
             </div>
 
             <div class="personal-modal-footer">
-                <button type="button" class="modal-cancel-btn" id="cancelPersonalInfo">Cancel</button>
-                <button type="submit" class="modal-save-btn">Save information</button>
+                <button type="button" class="modal-cancel-btn" id="cancelPersonalInfo">@L["Cancel"]</button>
+                <button type="submit" class="modal-save-btn">@L["Save information"]</button>
             </div>
         </form>
     </div>

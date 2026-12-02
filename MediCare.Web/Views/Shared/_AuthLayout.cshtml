@@ -4,7 +4,7 @@
     Uses the same design tokens as the dashboards (dashboard.css) plus auth.css.
 *@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="@AppCultures.Lang" dir="@AppCultures.Dir">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -12,11 +12,12 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" />
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/@(AppCultures.IsArabic ? "bootstrap.rtl.min.css" : "bootstrap.min.css")" />
     <link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/forms.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" />
     <partial name="_ThemeHead" />
+    <partial name="_LangHead" />
 </head>
 <body class="mc-body">
     <div class="mc-auth">
@@ -29,12 +30,12 @@
             </a>
 
             <div class="mc-auth-pitch">
-                <span class="mc-auth-eyebrow">Clinic management &amp; appointments</span>
-                <h2>The right doctor,<br />at the right time.</h2>
+                <span class="mc-auth-eyebrow">@L["Clinic management & appointments"]</span>
+                <h2>@L["The right doctor,"]<br />@L["at the right time."]</h2>
                 <ul class="mc-auth-points">
-                    <li>Book with real doctor availability</li>
-                    <li>Medical records and prescriptions in one place</li>
-                    <li>Instant updates when a booking is confirmed</li>
+                    <li>@L["Book with real doctor availability"]</li>
+                    <li>@L["Medical records and prescriptions in one place"]</li>
+                    <li>@L["Instant updates when a booking is confirmed"]</li>
                 </ul>
             </div>
 
@@ -42,6 +43,10 @@
         </aside>
 
         <main class="mc-auth-main" id="main-content">
+            <div class="mc-auth-tools">
+                <partial name="_LanguageToggle" />
+                <partial name="_ThemeToggle" />
+            </div>
             @* Small screens hide the brand panel, so show the logo above the card instead. *@
             <a class="mc-brand mc-auth-mobile-brand" asp-controller="Home" asp-action="Index">
                 <span class="mc-brand-icon">
@@ -57,6 +62,7 @@
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <partial name="_JsText" />
     <script src="~/js/auth.js" asp-append-version="true"></script>
     <script src="~/js/theme.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)

@@ -6,6 +6,7 @@ using MediCare.Web.Models.Clinical;
 using MediCare.Web.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Localization;
 
 namespace MediCare.Web.Controllers;
 
@@ -17,7 +18,8 @@ public class PrescriptionsController(
     IPrescriptionService prescriptionService,
     IMedicalRecordService recordService,
     IPatientService patientService,
-    IDoctorService doctorService) : Controller
+    IDoctorService doctorService,
+    IStringLocalizer<SharedResource> L) : Controller
 {
     private const int MaxItems = 15;
 
@@ -73,9 +75,9 @@ public class PrescriptionsController(
         TryValidateModel(model);
 
         if (model.Items.Count == 0)
-            ModelState.AddModelError(string.Empty, "Add at least one medication.");
+            ModelState.AddModelError(string.Empty, L["Add at least one medication."]);
         if (model.Items.Count > MaxItems)
-            ModelState.AddModelError(string.Empty, $"A prescription can have up to {MaxItems} medications.");
+            ModelState.AddModelError(string.Empty, L["A prescription can have up to {0} medications.", MaxItems]);
 
         if (!ModelState.IsValid)
         {
@@ -102,11 +104,11 @@ public class PrescriptionsController(
         var prescriptionId = ok ? await portal.GetLatestPrescriptionIdAsync(doctorId, model.MedicalRecordId) : null;
         if (prescriptionId is null)
         {
-            TempData["Error"] = "The prescription could not be saved.";
+            TempData["Error"] = L["The prescription could not be saved."].Value;
             return RedirectToAction("Details", "MedicalRecords", new { id = model.MedicalRecordId });
         }
 
-        TempData["Success"] = "Prescription saved. You can print it now.";
+        TempData["Success"] = L["Prescription saved. You can print it now."].Value;
         return RedirectToAction(nameof(Details), new { id = prescriptionId });
     }
 
@@ -128,7 +130,7 @@ public class PrescriptionsController(
             Patient = await patientService.GetPatientDetailsAsync(prescription.PatientId),
             DoctorName = doctor?.FullName ?? prescription.DoctorName,
             Specialization = doctor?.SpecializationName ?? string.Empty,
-            Branch = doctor is null ? string.Empty : $"{doctor.BranchName}, {doctor.BranchCity}"
+            Branch = doctor is null ? string.Empty : $"{L[doctor.BranchName]}, {L[doctor.BranchCity]}"
         });
     }
 

@@ -4,18 +4,18 @@
     their data from the *Chart actions (JSON), and the doctor approval queue.
 *@
 @{
-    ViewData["Title"] = "Clinic overview";
+    ViewData["Title"] = L["Clinic overview"].Value;
     var returnUrl = Context.Request.Path + Context.Request.QueryString;
 }
 
 <div class="mc-page-header">
     <div class="mc-page-title">
-        <h1>Clinic overview</h1>
+        <h1>@L["Clinic overview"]</h1>
         <span class="mc-muted">@Model.Subtitle</span>
     </div>
     <div class="mc-header-actions">
-        <a class="mc-btn-sm mc-btn-outline" asp-controller="Admin" asp-action="Export" asp-route-report="monthly" asp-route-format="excel" asp-route-year="@Model.Year">Export Excel</a>
-        <a class="mc-btn mc-btn-primary" asp-controller="Admin" asp-action="Export" asp-route-report="monthly" asp-route-format="pdf" asp-route-year="@Model.Year">Export PDF</a>
+        <a class="mc-btn-sm mc-btn-outline" asp-controller="Admin" asp-action="Export" asp-route-report="monthly" asp-route-format="excel" asp-route-year="@Model.Year">@L["Export Excel"]</a>
+        <a class="mc-btn mc-btn-primary" asp-controller="Admin" asp-action="Export" asp-route-report="monthly" asp-route-format="pdf" asp-route-year="@Model.Year">@L["Export PDF"]</a>
     </div>
 </div>
 
@@ -27,50 +27,50 @@
      data-specializations-url="@Url.Action("SpecializationsChart")"
      data-demographics-url="@Url.Action("DemographicsChart")">
     <section class="mc-card">
-        <div class="mc-card-head"><h2>Monthly appointments</h2><span class="mc-muted small">@Model.Year</span></div>
-        <div class="mc-chart"><canvas id="chartMonthly" aria-label="Appointments per month" role="img"></canvas></div>
+        <div class="mc-card-head"><h2>@L["Monthly appointments"]</h2><span class="mc-muted small">@Model.Year</span></div>
+        <div class="mc-chart"><canvas id="chartMonthly" aria-label="@L["Appointments per month"]" role="img"></canvas></div>
     </section>
     <section class="mc-card">
-        <div class="mc-card-head"><h2>Most popular specializations</h2><span class="mc-muted small">All time</span></div>
-        <div class="mc-chart"><canvas id="chartSpecializations" aria-label="Appointments per specialization" role="img"></canvas></div>
+        <div class="mc-card-head"><h2>@L["Most popular specializations"]</h2><span class="mc-muted small">@L["All time"]</span></div>
+        <div class="mc-chart"><canvas id="chartSpecializations" aria-label="@L["Appointments per specialization"]" role="img"></canvas></div>
     </section>
     <section class="mc-card">
-        <div class="mc-card-head"><h2>Revenue</h2><span class="mc-muted small">Completed visits · @Model.Year</span></div>
-        <div class="mc-chart"><canvas id="chartRevenue" aria-label="Revenue per month" role="img"></canvas></div>
+        <div class="mc-card-head"><h2>@L["Revenue"]</h2><span class="mc-muted small">@L["Completed visits"] · @Model.Year</span></div>
+        <div class="mc-chart"><canvas id="chartRevenue" aria-label="@L["Revenue per month"]" role="img"></canvas></div>
     </section>
     <section class="mc-card">
-        <div class="mc-card-head"><h2>Patient demographics</h2><span class="mc-muted small">By gender</span></div>
-        <div class="mc-chart"><canvas id="chartDemographics" aria-label="Patients by gender" role="img"></canvas></div>
+        <div class="mc-card-head"><h2>@L["Patient demographics"]</h2><span class="mc-muted small">@L["By gender"]</span></div>
+        <div class="mc-chart"><canvas id="chartDemographics" aria-label="@L["Patients by gender"]" role="img"></canvas></div>
     </section>
 </div>
 
 <section class="mc-card">
     <div class="mc-card-head">
-        <h2>Doctor registrations awaiting approval</h2>
-        <span class="mc-tag mc-tag-amber">@Model.PendingDoctors.Count pending</span>
+        <h2>@L["Doctor registrations awaiting approval"]</h2>
+        <span class="mc-tag mc-tag-amber">@L["{0} pending", Model.PendingDoctors.Count]</span>
     </div>
     <partial name="_PendingDoctorsTable" model="Model.PendingDoctors" view-data='new ViewDataDictionary(ViewData) { { "ReturnUrl", returnUrl } }' />
 </section>
 
 <section class="mc-card">
     <div class="mc-card-head">
-        <h2>Top doctors</h2>
-        <a class="mc-link" asp-controller="Admin" asp-action="Export" asp-route-report="doctors" asp-route-format="excel">Export</a>
+        <h2>@L["Top doctors"]</h2>
+        <a class="mc-link" asp-controller="Admin" asp-action="Export" asp-route-report="doctors" asp-route-format="excel">@L["Export"]</a>
     </div>
     @if (Model.TopDoctors.Count == 0)
     {
-        <p class="mc-empty">No completed appointments yet.</p>
+        <p class="mc-empty">@L["No completed appointments yet."]</p>
     }
     else
     {
         <div class="mc-table-wrap">
             <table class="mc-table">
-                <thead><tr><th>#</th><th>Doctor</th><th>Completed visits</th><th>Revenue</th></tr></thead>
+                <thead><tr><th>#</th><th>@L["Doctor"]</th><th>@L["Completed visits"]</th><th>@L["Revenue"]</th></tr></thead>
                 <tbody>
                     @{ var rank = 1; }
                     @foreach (var d in Model.TopDoctors)
                     {
-                        <tr><td>@(rank++)</td><td><strong>@d.DoctorName</strong></td><td>@d.AppointmentsCount</td><td>@d.Revenue.ToString("N0") EGP</td></tr>
+                        <tr><td>@(rank++)</td><td><strong>@d.DoctorName</strong></td><td>@d.AppointmentsCount</td><td>@L["{0} EGP", d.Revenue.ToString("N0")]</td></tr>
                     }
                 </tbody>
             </table>

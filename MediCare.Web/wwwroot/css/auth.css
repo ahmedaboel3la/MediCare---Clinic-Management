@@ -128,7 +128,8 @@
 
 /* ---------- Small screens ---------- */
 
-.mc-auth-mobile-brand { display: none; }
+/* Same specificity as ".mc-body .mc-brand" so the logo really stays hidden on wide screens (shown again below 900px). */
+.mc-body .mc-auth-mobile-brand { display: none; }
 
 @media (max-width: 900px) {
     .mc-auth-brand { display: none; }

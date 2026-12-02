@@ -11,17 +11,17 @@
         <span class="mc-avatar mc-avatar-lg">@initials</span>
         <div>
             <a class="mc-patient-name" asp-controller="DoctorPatients" asp-action="Details" asp-route-id="@Model.Id">@Model.FullName</a>
-            <span class="mc-muted small d-block">Patient ID · MC-@Model.Id.ToString("D5")</span>
+            <span class="mc-muted small d-block">@L["Patient ID"] · MC-@Model.Id.ToString("D5")</span>
         </div>
     </div>
     <dl class="mc-details">
-        <dt>Age</dt><dd>@Model.Age</dd>
-        <dt>Gender</dt><dd>@Model.Gender</dd>
-        <dt>Blood type</dt><dd>@(Model.BloodType ?? "—")</dd>
-        <dt>Phone</dt><dd>@(Model.PhoneNumber ?? "—")</dd>
+        <dt>@L["Age"]</dt><dd>@Model.Age</dd>
+        <dt>@L["Gender"]</dt><dd>@L[Model.Gender.ToString()]</dd>
+        <dt>@L["Blood type"]</dt><dd>@(Model.BloodType ?? "—")</dd>
+        <dt>@L["Phone"]</dt><dd>@(Model.PhoneNumber ?? "—")</dd>
     </dl>
     <div>
-        <span class="mc-label d-block mb-1">Allergies &amp; conditions</span>
+        <span class="mc-label d-block mb-1">@L["Allergies & conditions"]</span>
         <div class="mc-allergies">
             @foreach (var a in allergies)
             {
@@ -33,12 +33,12 @@
             }
             @if (Model.Allergies.Count == 0)
             {
-                <span class="mc-muted small">None recorded</span>
+                <span class="mc-muted small">@L["None recorded"]</span>
             }
         </div>
     </div>
     @if (!string.IsNullOrWhiteSpace(Model.MedicalHistorySummary))
     {
-        <p class="mc-muted small mb-0"><strong>History:</strong> @Model.MedicalHistorySummary</p>
+        <p class="mc-muted small mb-0"><strong>@L["History:"]</strong> @Model.MedicalHistorySummary</p>
     }
 </section>

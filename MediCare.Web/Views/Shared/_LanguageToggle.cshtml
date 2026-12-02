@@ -1,0 +1,13 @@
+@* English / العربية switch. Shows the *other* language and comes back to the same page.
+   Pass a class with view-data "LanguageToggleClass" to match where it sits. *@
+@{
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+    var toArabic = !AppCultures.IsArabic;
+}
+<a class="mc-lang-toggle @(ViewData["LanguageToggleClass"] as string)"
+   asp-controller="Language" asp-action="Set" asp-route-lang="@(toArabic ? "ar" : "en")" asp-route-returnUrl="@returnUrl"
+   lang="@(toArabic ? "ar" : "en")" hreflang="@(toArabic ? "ar" : "en")"
+   aria-label="@(toArabic ? "التبديل إلى العربية" : "Switch to English")">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"></path></svg>
+    <span>@(toArabic ? "العربية" : "English")</span>
+</a>

@@ -53,7 +53,7 @@
 
     function renderSlotLabel(arg) {
         const hour = arg.date.getHours();
-        return (hour % 12 || 12) + (hour < 12 ? ' AM' : ' PM');
+        return (hour % 12 || 12) + ' ' + (hour < 12 ? mcT('AM') : mcT('PM'));
     }
 
     function updateTitle(info) {
@@ -64,7 +64,7 @@
         if (info.view.type === 'timeGridDay') {
             titleEl.textContent = calendar.formatDate(info.start, { weekday: 'long', day: 'numeric', month: 'short' });
         } else {
-            titleEl.textContent = 'Week · ' + calendar.formatRange(info.start, lastDay, { day: 'numeric', month: 'short', separator: '–' });
+            titleEl.textContent = mcT('Week') + ' · ' + calendar.formatRange(info.start, lastDay, { day: 'numeric', month: 'short', separator: '–' });
         }
     }
 
@@ -95,16 +95,16 @@
         setText('eventModalTitle', d.patientName);
         setText('eventModalWhen', d.when);
         const statusEl = document.getElementById('eventModalStatus');
-        statusEl.textContent = d.status;
+        statusEl.textContent = mcT(d.status);
         statusEl.className = 'mc-status mc-status-' + d.status.toLowerCase();
         setText('eventModalType', d.type);
         setText('eventModalNote', d.rejectionReason ? (d.reason || '—') + ' · Rejected: ' + d.rejectionReason : d.reason);
-        setText('eventModalFee', d.fee ? d.fee.toLocaleString('en-GB') + ' EGP' : null);
+        setText('eventModalFee', d.fee ? mcT('{0} EGP', d.fee.toLocaleString('en-GB')) : null);
         setText('patientAge', d.age);
         setText('patientGender', d.gender);
         setText('patientBlood', d.bloodType);
         setText('patientPhone', d.phone);
-        setText('patientHistory', d.medicalHistory ? 'History: ' + d.medicalHistory : '');
+        setText('patientHistory', d.medicalHistory ? mcT('History:') + ' ' + d.medicalHistory : '');
 
         const allergies = document.getElementById('patientAllergies');
         allergies.replaceChildren();
@@ -117,7 +117,7 @@
         if (!d.allergies || d.allergies.length === 0) {
             const none = document.createElement('span');
             none.className = 'mc-muted small';
-            none.textContent = 'No known allergies';
+            none.textContent = mcT('No known allergies');
             allergies.appendChild(none);
         }
 
@@ -148,7 +148,7 @@
         $('[data-modal-error]').hidden = true;
         modalEl.querySelectorAll('[data-modal-status], [data-modal-reject], #eventModalRecord, #eventModalAddRecord')
             .forEach(function (b) { b.hidden = true; });
-        setText('eventModalTitle', 'Appointment');
+        setText('eventModalTitle', mcT('Appointment'));
         setText('eventModalWhen', '');
         modal.show();
 
@@ -157,7 +157,7 @@
             .then(fillModal)
             .catch(function () {
                 toggle('[data-modal-loading]', false);
-                showError('Could not load this appointment.');
+                showError(mcT('Could not load this appointment.'));
             });
     }
 
@@ -173,10 +173,10 @@
         })
             .then(function (r) { return r.json().then(function (data) { return { ok: r.ok, data: data }; }); })
             .then(function (res) {
-                if (!res.ok) { showError(res.data.message || 'Something went wrong.'); return; }
+                if (!res.ok) { showError(res.data.message || mcT('Something went wrong. Please try again.')); return; }
                 window.location.reload(); // refresh stats, pending list and calendar together
             })
-            .catch(function () { showError('Something went wrong. Please try again.'); });
+            .catch(function () { showError(mcT('Something went wrong. Please try again.')); });
     }
 
     if (modalEl) {
@@ -201,7 +201,8 @@
 
     const calendar = new FullCalendar.Calendar(el, {
         initialView: isSmallScreen ? 'listWeek' : 'timeGridWeek',
-        locale: 'en-GB',
+        locale: window.mcLang === 'ar' ? 'ar' : 'en-GB',
+        direction: document.documentElement.dir || 'ltr',
         firstDay: 0,                 // week starts on Sunday
         headerToolbar: false,        // we use our own toolbar markup
         height: 'auto',
@@ -214,14 +215,14 @@
         slotLabelContent: renderSlotLabel,
         dayHeaderFormat: { weekday: 'short', day: 'numeric' },
         eventTimeFormat: { hour: 'numeric', minute: '2-digit', hour12: true },
-        noEventsContent: 'No appointments in this period',
+        noEventsContent: mcT('No appointments in this period.'),
         businessHours: parseJson(el.dataset.businessHours, []),
 
         events: {
             url: el.dataset.eventsUrl,
             failure: function () {
                 el.dataset.loadError = 'true';
-                if (titleEl) titleEl.textContent = 'Could not load appointments';
+                if (titleEl) titleEl.textContent = mcT('Could not load the calendar.');
             }
         },
         eventDataTransform: toCalendarEvent,

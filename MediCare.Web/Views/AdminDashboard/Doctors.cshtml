@@ -1,74 +1,74 @@
 @model MediCare.Web.Models.Admin.AdminDoctorsViewModel
 @using MediCare.Data.Models.Enums
 @{
-    ViewData["Title"] = "Doctors";
+    ViewData["Title"] = L["Doctors"].Value;
     var returnUrl = Context.Request.Path + Context.Request.QueryString;
 }
 
 <div class="mc-page-header">
     <div class="mc-page-title">
-        <h1>Doctors</h1>
-        <span class="mc-muted">@Model.Doctors.Count shown · @Model.PendingCount waiting for approval</span>
+        <h1>@L["Doctors"]</h1>
+        <span class="mc-muted">@L["{0} shown · {1} waiting for approval", Model.Doctors.Count, Model.PendingCount]</span>
     </div>
     <div class="mc-header-actions">
-        <a class="mc-btn-sm mc-btn-outline" asp-controller="Admin" asp-action="Export" asp-route-report="doctors" asp-route-format="excel">Export top doctors</a>
+        <a class="mc-btn-sm mc-btn-outline" asp-controller="Admin" asp-action="Export" asp-route-report="doctors" asp-route-format="excel">@L["Export top doctors"]</a>
     </div>
 </div>
 
 <form method="get" class="mc-card mc-filters">
     <div class="mc-field">
-        <label class="mc-label" for="search">Name, email or license</label>
+        <label class="mc-label" for="search">@L["Name, email or license"]</label>
         <input class="mc-input" id="search" name="search" value="@Model.Search" />
     </div>
     <div class="mc-field">
-        <label class="mc-label" for="status">Status</label>
+        <label class="mc-label" for="status">@L["Status"]</label>
         <select class="mc-input" id="status" name="status">
-            <option value="">All</option>
+            <option value="">@L["All"]</option>
             @foreach (var s in Enum.GetValues<ApprovalStatus>())
             {
-                <option value="@s" selected="@(Model.Status == s)">@s</option>
+                <option value="@s" selected="@(Model.Status == s)">@L[s.ToString()]</option>
             }
         </select>
     </div>
     <div class="mc-filters-actions">
-        <button type="submit" class="mc-btn-sm mc-btn-primary">Apply</button>
-        <a class="mc-btn-sm mc-btn-outline" asp-action="Doctors">Reset</a>
+        <button type="submit" class="mc-btn-sm mc-btn-primary">@L["Apply"]</button>
+        <a class="mc-btn-sm mc-btn-outline" asp-action="Doctors">@L["Reset"]</a>
     </div>
 </form>
 
 <section class="mc-card">
     @if (Model.Doctors.Count == 0)
     {
-        <p class="mc-empty">No doctors match these filters.</p>
+        <p class="mc-empty">@L["No doctors match these filters."]</p>
     }
     else
     {
         <div class="mc-table-wrap">
             <table class="mc-table">
-                <thead><tr><th>Doctor</th><th>Specialization</th><th>Branch</th><th>License</th><th>Fee</th><th>Submitted</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+                <thead><tr><th>@L["Doctor"]</th><th>@L["Specialization"]</th><th>@L["Branch"]</th><th>@L["License"]</th><th>@L["Fee"]</th><th>@L["Submitted"]</th><th>@L["Status"]</th><th class="text-end">@L["Actions"]</th></tr></thead>
                 <tbody>
                     @foreach (var d in Model.Doctors)
                     {
                         <tr>
                             <td><strong>@d.FullName</strong><br /><span class="mc-muted small">@d.Email</span></td>
-                            <td>@d.Specialization</td>
-                            <td>@d.Branch</td>
+                            <td>@L[d.Specialization]</td>
+                            <td>@L[d.Branch]</td>
                             <td>@d.LicenseNumber</td>
-                            <td class="text-nowrap">@d.Fee.ToString("N0") EGP</td>
-                            <td class="text-nowrap">@ClinicClock.FromUtc(d.SubmittedAt).ToString("d MMM yyyy")</td>
-                            <td><span class="mc-status mc-status-@d.ApprovalStatus.ToString().ToLowerInvariant()">@d.ApprovalStatus</span></td>
+                            <td class="text-nowrap">@L["{0} EGP", d.Fee.ToString("N0")]</td>
+                            <td class="text-nowrap">@ClinicClock.FromUtc(d.SubmittedAt).ToString("d MMM yyyy", AppCultures.Display)</td>
+                            <td><span class="mc-status mc-status-@d.ApprovalStatus.ToString().ToLowerInvariant()">@L[d.ApprovalStatus.ToString()]</span></td>
                             <td class="text-end">
                                 @if (d.ApprovalStatus == ApprovalStatus.Pending)
                                 {
                                     <div class="mc-row-actions">
                                         <form asp-action="ApproveDoctor" asp-route-id="@d.Id" method="post">
                                             <input type="hidden" name="returnUrl" value="@returnUrl" />
-                                            <button type="submit" class="mc-btn-sm mc-btn-primary">Approve</button>
+                                            <button type="submit" class="mc-btn-sm mc-btn-primary">@L["Approve"]</button>
                                         </form>
                                         <form asp-action="RejectDoctor" asp-route-id="@d.Id" method="post"
-                                              data-confirm="Reject the registration of @d.FullName?">
+                                              data-confirm="@L["Reject the registration of {0}?", d.FullName]">
                                             <input type="hidden" name="returnUrl" value="@returnUrl" />
-                                            <button type="submit" class="mc-btn-sm mc-btn-outline">Reject</button>
+                                            <button type="submit" class="mc-btn-sm mc-btn-outline">@L["Reject"]</button>
                                         </form>
                                     </div>
                                 }

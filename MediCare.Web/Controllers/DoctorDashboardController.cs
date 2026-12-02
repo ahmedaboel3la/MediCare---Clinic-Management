@@ -8,6 +8,8 @@ using MediCare.Web.Models.DoctorDashboard;
 using MediCare.Web.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using MediCare.Web.Infrastructure.Localization;
+using Microsoft.Extensions.Localization;
 
 namespace MediCare.Web.Controllers;
 
@@ -25,9 +27,11 @@ public class DoctorDashboardController(
     IAppointmentService appointmentService,
     IDoctorService doctorService,
     IPatientService patientService,
-    IPrescriptionService prescriptionService) : Controller
+    IPrescriptionService prescriptionService,
+    IStringLocalizer<SharedResource> L) : Controller
 {
-    private static readonly CultureInfo En = CultureInfo.GetCultureInfo("en-GB");
+    // Display-only formatting (day / month names) in the current language; never used for parsing.
+    private static CultureInfo En => AppCultures.IsArabic ? CultureInfo.GetCultureInfo(AppCultures.Arabic) : CultureInfo.GetCultureInfo("en-GB");
 
     // ---------- Dashboard ----------
 
@@ -56,23 +60,23 @@ public class DoctorDashboardController(
         var schedules = (await doctorService.GetDoctorSchedulesAsync(doctorId)).ToList();
         var vacations = await doctorService.GetDoctorVacationsAsync(doctorId);
 
-        var firstName = (doctor?.FullName ?? "Doctor").Replace("Dr.", "").Trim().Split(' ')[0];
+        var firstName = (doctor?.FullName ?? L["Doctor"]).Replace("Dr.", "").Trim().Split(' ')[0];
 
         var model = new DoctorDashboardViewModel
         {
-            DoctorName = doctor?.FullName ?? "Doctor",
-            Greeting = now.Hour < 12 ? $"Good morning, Dr. {firstName}"
-                : now.Hour < 17 ? $"Good afternoon, Dr. {firstName}"
-                : $"Good evening, Dr. {firstName}",
-            DateLine = today.ToString("dddd, d MMMM", En) + (doctor is null ? "" : $" · {doctor.BranchName} branch"),
+            DoctorName = doctor?.FullName ?? L["Doctor"],
+            Greeting = now.Hour < 12 ? L["Good morning, Dr. {0}", firstName]
+                : now.Hour < 17 ? L["Good afternoon, Dr. {0}", firstName]
+                : L["Good evening, Dr. {0}", firstName],
+            DateLine = today.ToString("dddd, d MMMM", En) + (doctor is null ? "" : " · " + L["{0} branch", L[doctor.BranchName].Value]),
             Stats =
             [
-                new StatCard("Today's appointments", todays.Count.ToString(),
-                    $"{todays.Count(a => a.Start > now)} remaining today"),
-                new StatCard("Pending requests", pending.Count.ToString(), "Awaiting your confirmation"),
-                new StatCard("Patients this week", thisWeek.Select(a => a.PatientId).Distinct().Count().ToString(),
+                new StatCard(L["Today's appointments"], todays.Count.ToString(),
+                    L["{0} remaining today", todays.Count(a => a.Start > now)]),
+                new StatCard(L["Pending requests"], pending.Count.ToString(), L["Awaiting your confirmation"]),
+                new StatCard(L["Patients this week"], thisWeek.Select(a => a.PatientId).Distinct().Count().ToString(),
                     $"{weekStart.ToString("d MMM", En)} – {weekEnd.AddDays(-1).ToString("d MMM", En)}"),
-                new StatCard("Prescriptions issued", prescriptionsThisWeek.ToString(), "This week")
+                new StatCard(L["Prescriptions issued"], prescriptionsThisWeek.ToString(), L["This week"])
             ],
             PendingRequests = pending.Take(5).Select(a => new PendingRequestItem(a.Id, a.PatientName, a.Start, a.Reason)).ToList(),
             NewestRequest = pending.Select(a => new PendingRequestItem(a.Id, a.PatientName, a.Start, a.Reason)).FirstOrDefault(),
@@ -114,12 +118,12 @@ public class DoctorDashboardController(
             .Select(v => new CalendarEventViewModel
             {
                 Id = $"vacation-{v.Id}",
-                Title = "Vacation",
+                Title = L["Vacation"],
                 Start = v.StartDate.Date,
                 End = v.EndDate.Date.AddDays(1),
                 Kind = "Blocked",
                 Display = "background",
-                Note = v.Reason ?? "Bookings blocked"
+                Note = v.Reason ?? L["Bookings blocked"]
             }));
 
         return Json(events);
@@ -149,7 +153,7 @@ public class DoctorDashboardController(
             Id = appointment.Id,
             PatientId = appointment.PatientId,
             PatientName = appointment.PatientName,
-            When = $"{start.ToString("ddd d MMM", En)} · {start.ToString("h:mm tt", CultureInfo.InvariantCulture)} – {end.ToString("h:mm tt", CultureInfo.InvariantCulture)}",
+            When = $"{start.ToString("ddd d MMM", En)} · {start.ToString("h:mm tt", AppCultures.Display)} – {end.ToString("h:mm tt", AppCultures.Display)}",
             Status = appointment.Status,
             Type = TypeLabel(Enum.Parse<AppointmentType>(appointment.Type)),
             Reason = appointment.ReasonForVisit,
@@ -183,7 +187,7 @@ public class DoctorDashboardController(
         string? error = null;
         if (status is not (AppointmentStatus.Confirmed or AppointmentStatus.Rejected or AppointmentStatus.Completed))
         {
-            error = "This status change is not supported.";
+            error = L["This status change is not supported."].Value;
         }
         else
         {
@@ -194,14 +198,14 @@ public class DoctorDashboardController(
             var result = await appointmentService.UpdateAppointmentStatusAsync(id,
                 new UpdateAppointmentStatusDto { Status = status, RejectionReason = rejectionReason });
             if (!result.Succeeded)
-                error = result.Error;
+                error = L.Translate(result.Error);
         }
 
         var message = error ?? status switch
         {
-            AppointmentStatus.Confirmed => "Appointment confirmed.",
-            AppointmentStatus.Rejected => "Appointment rejected.",
-            _ => "Appointment marked as completed."
+            AppointmentStatus.Confirmed => L["Appointment confirmed."],
+            AppointmentStatus.Rejected => L["Appointment rejected."],
+            _ => L["Appointment marked as completed."]
         };
 
         if (IsAjax())
@@ -256,7 +260,7 @@ public class DoctorDashboardController(
         for (var i = 0; i < days.Count; i++)
         {
             if (days[i].IsWorking && days[i].EndTime <= days[i].StartTime)
-                ModelState.AddModelError($"Days[{i}].EndTime", $"{days[i].DayOfWeek}: end time must be after start time.");
+                ModelState.AddModelError($"Days[{i}].EndTime", L["{0}: end time must be after start time.", En.DateTimeFormat.GetDayName(days[i].DayOfWeek)]);
         }
 
         if (!ModelState.IsValid)
@@ -300,8 +304,8 @@ public class DoctorDashboardController(
         }
 
         TempData[failed == 0 ? "Success" : "Error"] = failed == 0
-            ? "Working hours saved."
-            : $"{failed} day(s) could not be saved. Check the times and try again.";
+            ? L["Working hours saved."].Value
+            : L["{0} day(s) could not be saved. Check the times and try again.", failed].Value;
         return RedirectToAction(nameof(WorkingHours));
     }
 
@@ -314,9 +318,9 @@ public class DoctorDashboardController(
         if (input.StartDate is DateTime s && input.EndDate is DateTime e)
         {
             if (e.Date < s.Date)
-                ModelState.AddModelError("NewVacation.EndDate", "The end date must be on or after the start date.");
+                ModelState.AddModelError("NewVacation.EndDate", L["The end date must be on or after the start date."]);
             if (s.Date < ClinicClock.Today)
-                ModelState.AddModelError("NewVacation.StartDate", "A vacation can't start in the past.");
+                ModelState.AddModelError("NewVacation.StartDate", L["A vacation can't start in the past."]);
         }
 
         if (!ModelState.IsValid)
@@ -333,7 +337,7 @@ public class DoctorDashboardController(
             Reason = input.Reason
         });
 
-        TempData[ok ? "Success" : "Error"] = ok ? "Vacation added. Patients can't book on these dates." : "The vacation could not be added.";
+        TempData[ok ? "Success" : "Error"] = ok ? L["Vacation added. Patients can't book on these dates."].Value : L["The vacation could not be added."].Value;
         return RedirectToAction(nameof(WorkingHours));
     }
 
@@ -348,7 +352,7 @@ public class DoctorDashboardController(
             return NotFound();
 
         var ok = await doctorService.DeleteDoctorVacationAsync(id);
-        TempData[ok ? "Success" : "Error"] = ok ? "Vacation removed." : "The vacation could not be removed.";
+        TempData[ok ? "Success" : "Error"] = ok ? L["Vacation removed."].Value : L["The vacation could not be removed."].Value;
         return RedirectToAction(nameof(WorkingHours));
     }
 
@@ -358,11 +362,11 @@ public class DoctorDashboardController(
 
     private bool IsAjax() => Request.Headers.XRequestedWith == "XMLHttpRequest";
 
-    private static string TypeLabel(AppointmentType type) => type switch
+    private string TypeLabel(AppointmentType type) => type switch
     {
-        AppointmentType.Video => "Video call",
-        AppointmentType.FollowUp => "Follow-up",
-        _ => "In-clinic"
+        AppointmentType.Video => L["Video call"],
+        AppointmentType.FollowUp => L["Follow-up"],
+        _ => L["In-clinic"]
     };
 
     // Week in clinic order (Sunday first), as used by the Working hours page and the summary card.
@@ -388,7 +392,7 @@ public class DoctorDashboardController(
     }
 
     // Groups days with the same hours: "Sun – Thu  9:00 AM – 6:00 PM", "Friday  Off".
-    private static WorkingHoursSummary BuildWorkingHoursSummary(
+    private WorkingHoursSummary BuildWorkingHoursSummary(
         IReadOnlyCollection<DoctorScheduleDto> schedules, IEnumerable<DoctorVacationDto> vacations, DateTime today)
     {
         var byDay = schedules.GroupBy(s => s.DayOfWeek).ToDictionary(g => g.Key, g => g.First());
@@ -410,7 +414,7 @@ public class DoctorDashboardController(
                 var days = i == j
                     ? En.DateTimeFormat.GetDayName(ClinicWeek[i])
                     : $"{En.DateTimeFormat.GetAbbreviatedDayName(ClinicWeek[i])} – {En.DateTimeFormat.GetAbbreviatedDayName(ClinicWeek[j])}";
-                rows.Add(new WorkingHoursRow(days, hours, hours == "Off"));
+                rows.Add(new WorkingHoursRow(days, hours == "Off" ? L["Off"] : hours, hours == "Off"));
                 i = j + 1;
             }
         }
@@ -421,7 +425,7 @@ public class DoctorDashboardController(
         {
             Rows = rows,
             UpcomingVacation = next is null ? null
-                : $"Vacation: {next.StartDate.ToString("d MMM", En)} – {next.EndDate.ToString("d MMM", En)} (bookings blocked)"
+                : L["Vacation: {0} – {1} (bookings blocked)", next.StartDate.ToString("d MMM", En), next.EndDate.ToString("d MMM", En)].Value
         };
     }
 
@@ -449,5 +453,5 @@ public class DoctorDashboardController(
         };
     }
 
-    private static string Time(TimeSpan t) => DateTime.Today.Add(t).ToString("h:mm tt", CultureInfo.InvariantCulture);
+    private static string Time(TimeSpan t) => DateTime.Today.Add(t).ToString("h:mm tt", AppCultures.Display);
 }

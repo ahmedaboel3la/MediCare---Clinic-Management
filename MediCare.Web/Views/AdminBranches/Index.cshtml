@@ -1,12 +1,12 @@
 @model MediCare.Web.Models.Admin.AdminBranchesViewModel
 @{
-    ViewData["Title"] = "Branches";
+    ViewData["Title"] = L["Branches"].Value;
 }
 
 <div class="mc-page-header">
     <div class="mc-page-title">
-        <h1>Branches</h1>
-        <span class="mc-muted">Doctors pick a branch when they register; patients see it on the doctor's profile. A branch with doctors can't be deleted.</span>
+        <h1>@L["Branches"]</h1>
+        <span class="mc-muted">@L["Doctors pick a branch when they register; patients see it on the doctor's profile. A branch with doctors can't be deleted."]</span>
     </div>
 </div>
 
@@ -14,32 +14,32 @@
     <section class="mc-card">
         @if (Model.Branches.Count == 0)
         {
-            <p class="mc-empty">No branches yet. Add the first one.</p>
+            <p class="mc-empty">@L["No branches yet. Add the first one."]</p>
         }
         else
         {
             <div class="mc-table-wrap">
                 <table class="mc-table mc-branches-table">
-                    <thead><tr><th>Name</th><th>City</th><th>Address</th><th>Phone</th><th>Doctors</th><th class="text-end"></th></tr></thead>
+                    <thead><tr><th>@L["Name"]</th><th>@L["City"]</th><th>@L["Address"]</th><th>@L["Phone"]</th><th>@L["Doctors"]</th><th class="text-end"></th></tr></thead>
                     <tbody>
                         @foreach (var b in Model.Branches)
                         {
                             var formId = $"branch-{b.Id}";
                             <tr>
-                                <td><input class="mc-input" form="@formId" name="Name" value="@b.Name" maxlength="100" required aria-label="Name" /></td>
-                                <td><input class="mc-input" form="@formId" name="City" value="@b.City" maxlength="100" required aria-label="City" /></td>
-                                <td><input class="mc-input" form="@formId" name="Address" value="@b.Address" maxlength="250" required aria-label="Address" /></td>
-                                <td><input class="mc-input" form="@formId" name="Phone" value="@b.Phone" maxlength="20" aria-label="Phone" /></td>
+                                <td><input class="mc-input" form="@formId" name="Name" value="@b.Name" maxlength="100" required aria-label="@L["Name"]" /></td>
+                                <td><input class="mc-input" form="@formId" name="City" value="@b.City" maxlength="100" required aria-label="@L["City"]" /></td>
+                                <td><input class="mc-input" form="@formId" name="Address" value="@b.Address" maxlength="250" required aria-label="@L["Address"]" /></td>
+                                <td><input class="mc-input" form="@formId" name="Phone" value="@b.Phone" maxlength="20" aria-label="@L["Phone"]" /></td>
                                 <td>@b.DoctorsCount</td>
                                 <td class="text-end">
                                     <div class="mc-row-actions">
                                         <form id="@formId" asp-action="Update" asp-route-id="@b.Id" method="post">
-                                            <button type="submit" class="mc-btn-sm mc-btn-outline">Save</button>
+                                            <button type="submit" class="mc-btn-sm mc-btn-outline">@L["Save"]</button>
                                         </form>
                                         @if (b.DoctorsCount == 0)
                                         {
-                                            <form asp-action="Delete" asp-route-id="@b.Id" method="post" data-confirm="Delete @b.Name?">
-                                                <button type="submit" class="mc-link-btn is-danger">Delete</button>
+                                            <form asp-action="Delete" asp-route-id="@b.Id" method="post" data-confirm="@L["Delete {0}?", b.Name]">
+                                                <button type="submit" class="mc-link-btn is-danger">@L["Delete"]</button>
                                             </form>
                                         }
                                     </div>
@@ -53,29 +53,29 @@
     </section>
 
     <section class="mc-card mc-branch-add">
-            <h2>Add branch</h2>
+            <h2>@L["Add branch"]</h2>
             <form asp-action="Create" method="post" class="mc-form">
                 <div class="mc-field">
-                    <label asp-for="NewBranch.Name" class="mc-label">Name</label>
-                    <input asp-for="NewBranch.Name" class="mc-input" placeholder="e.g. Heliopolis" />
+                    <label asp-for="NewBranch.Name" class="mc-label">@L["Name"]</label>
+                    <input asp-for="NewBranch.Name" class="mc-input" placeholder="@L["e.g. Heliopolis"]" />
                     <span asp-validation-for="NewBranch.Name" class="mc-field-error"></span>
                 </div>
                 <div class="mc-field">
-                    <label asp-for="NewBranch.City" class="mc-label">City</label>
-                    <input asp-for="NewBranch.City" class="mc-input" placeholder="e.g. Cairo" />
+                    <label asp-for="NewBranch.City" class="mc-label">@L["City"]</label>
+                    <input asp-for="NewBranch.City" class="mc-input" placeholder="@L["e.g. Cairo"]" />
                     <span asp-validation-for="NewBranch.City" class="mc-field-error"></span>
                 </div>
                 <div class="mc-field">
-                    <label asp-for="NewBranch.Address" class="mc-label">Address</label>
+                    <label asp-for="NewBranch.Address" class="mc-label">@L["Address"]</label>
                     <input asp-for="NewBranch.Address" class="mc-input" />
                     <span asp-validation-for="NewBranch.Address" class="mc-field-error"></span>
                 </div>
                 <div class="mc-field">
-                    <label asp-for="NewBranch.Phone" class="mc-label">Phone (optional)</label>
+                    <label asp-for="NewBranch.Phone" class="mc-label">@L["Phone (optional)"]</label>
                     <input asp-for="NewBranch.Phone" class="mc-input" />
                     <span asp-validation-for="NewBranch.Phone" class="mc-field-error"></span>
                 </div>
-                <button type="submit" class="mc-btn-sm mc-btn-primary">Add</button>
+                <button type="submit" class="mc-btn-sm mc-btn-primary">@L["Add"]</button>
             </form>
     </section>
 </div>

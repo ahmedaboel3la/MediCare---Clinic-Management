@@ -3,7 +3,7 @@
     Doctor dashboard. T09 layout → T17 FullCalendar → T21 real data (DoctorDashboardController.Index).
 *@
 @{
-    ViewData["Title"] = "Doctor Dashboard";
+    ViewData["Title"] = L["Doctor Dashboard"].Value;
 }
 
 <div class="mc-page-header">
@@ -14,7 +14,7 @@
     <div class="mc-header-actions">
         @* T18: real notification bell (SignalR). Shows nothing until the doctor is signed in. *@
         <partial name="_NotificationBell" view-data='new ViewDataDictionary(ViewData) { { "BellButtonClass", "mc-icon-btn" } }' />
-        <a class="mc-btn mc-btn-primary" asp-controller="DoctorPatients" asp-action="Index">+ New record</a>
+        <a class="mc-btn mc-btn-primary" asp-controller="DoctorPatients" asp-action="Index">@L["+ New record"]</a>
     </div>
 </div>
 
@@ -23,15 +23,15 @@
     <div class="mc-alert" role="status">
         <span class="mc-alert-text">
             <span class="mc-alert-dot"></span>
-            <span><strong>New booking request</strong> — @request.PatientName, @request.Start.ToString("ddd d MMM 'at' h:mm tt")</span>
+            <span><strong>@L["New booking request"]</strong> — @request.PatientName, @request.Start.ToString("ddd d MMM, h:mm tt", AppCultures.Display)</span>
         </span>
         <span class="mc-alert-actions">
             <form asp-action="UpdateStatus" method="post">
                 <input type="hidden" name="id" value="@request.AppointmentId" />
                 <input type="hidden" name="status" value="Confirmed" />
-                <button type="submit" class="mc-btn-sm mc-btn-mint">Confirm</button>
+                <button type="submit" class="mc-btn-sm mc-btn-mint">@L["Confirm"]</button>
             </form>
-            <button type="button" class="mc-btn-sm mc-btn-ghost" data-open-appointment="@request.AppointmentId">View</button>
+            <button type="button" class="mc-btn-sm mc-btn-ghost" data-open-appointment="@request.AppointmentId">@L["View"]</button>
         </span>
     </div>
 }
@@ -49,6 +49,10 @@
 
 @section Scripts {
     <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+    @if (AppCultures.IsArabic)
+    {
+        <script src="https://cdn.jsdelivr.net/npm/@@fullcalendar/core@6.1.15/locales/ar.global.min.js"></script>
+    }
     <script src="~/js/doctor-actions.js" asp-append-version="true"></script>
     <script src="~/js/doctor-calendar.js" asp-append-version="true"></script>
 }

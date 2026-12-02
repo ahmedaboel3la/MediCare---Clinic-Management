@@ -5,31 +5,31 @@
 }
 @if (Model.Count == 0)
 {
-    <p class="mc-empty">No registrations waiting. New doctor sign-ups will appear here.</p>
+    <p class="mc-empty">@L["No registrations waiting. New doctor sign-ups will appear here."]</p>
 }
 else
 {
     <div class="mc-table-wrap">
         <table class="mc-table">
-            <thead><tr><th>Doctor</th><th>Specialization</th><th>License no.</th><th>Submitted</th><th class="text-end">Actions</th></tr></thead>
+            <thead><tr><th>@L["Doctor"]</th><th>@L["Specialization"]</th><th>@L["License no."]</th><th>@L["Submitted"]</th><th class="text-end">@L["Actions"]</th></tr></thead>
             <tbody>
                 @foreach (var d in Model)
                 {
                     <tr>
                         <td><strong>@d.FullName</strong><br /><span class="mc-muted small">@d.Email</span></td>
-                        <td>@d.Specialization</td>
+                        <td>@L[d.Specialization]</td>
                         <td>@d.LicenseNumber</td>
-                        <td class="text-nowrap">@ClinicClock.FromUtc(d.SubmittedAt).ToString("d MMM yyyy")</td>
+                        <td class="text-nowrap">@ClinicClock.FromUtc(d.SubmittedAt).ToString("d MMM yyyy", AppCultures.Display)</td>
                         <td class="text-end">
                             <div class="mc-row-actions">
                                 <form asp-controller="AdminDashboard" asp-action="ApproveDoctor" asp-route-id="@d.DoctorId" method="post">
                                     <input type="hidden" name="returnUrl" value="@returnUrl" />
-                                    <button type="submit" class="mc-btn-sm mc-btn-primary">Approve</button>
+                                    <button type="submit" class="mc-btn-sm mc-btn-primary">@L["Approve"]</button>
                                 </form>
                                 <form asp-controller="AdminDashboard" asp-action="RejectDoctor" asp-route-id="@d.DoctorId" method="post"
-                                      data-confirm="Reject the registration of @d.FullName? They won't be able to sign in.">
+                                      data-confirm="@L["Reject the registration of {0}? They won't be able to sign in.", d.FullName]">
                                     <input type="hidden" name="returnUrl" value="@returnUrl" />
-                                    <button type="submit" class="mc-btn-sm mc-btn-outline">Reject</button>
+                                    <button type="submit" class="mc-btn-sm mc-btn-outline">@L["Reject"]</button>
                                 </form>
                             </div>
                         </td>

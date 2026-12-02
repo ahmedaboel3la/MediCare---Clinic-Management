@@ -1,49 +1,49 @@
 @model MediCare.Web.Models.Clinical.MedicalRecordsIndexViewModel
 @{
-    ViewData["Title"] = "Medical records";
+    ViewData["Title"] = L["Medical records"].Value;
 }
 
 <div class="mc-page-header">
     <div class="mc-page-title">
-        <h1>Medical records</h1>
-        <span class="mc-muted">Records you wrote. To add one, open the patient's file or a completed appointment.</span>
+        <h1>@L["Medical records"]</h1>
+        <span class="mc-muted">@L["Records you wrote. To add one, open the patient's file or a completed appointment."]</span>
     </div>
     <div class="mc-header-actions">
-        <a class="mc-btn mc-btn-primary" asp-controller="DoctorPatients" asp-action="Index">+ New record</a>
+        <a class="mc-btn mc-btn-primary" asp-controller="DoctorPatients" asp-action="Index">@L["+ New record"]</a>
     </div>
 </div>
 
 <form method="get" class="mc-card mc-filters">
     <div class="mc-field">
-        <label class="mc-label" for="search">Search patient or diagnosis</label>
+        <label class="mc-label" for="search">@L["Search patient or diagnosis"]</label>
         <input class="mc-input" id="search" name="search" value="@Model.Search" />
     </div>
     <div class="mc-filters-actions">
-        <button type="submit" class="mc-btn-sm mc-btn-primary">Search</button>
-        <a class="mc-btn-sm mc-btn-outline" asp-action="Index">Clear</a>
+        <button type="submit" class="mc-btn-sm mc-btn-primary">@L["Search"]</button>
+        <a class="mc-btn-sm mc-btn-outline" asp-action="Index">@L["Clear"]</a>
     </div>
 </form>
 
 <section class="mc-card">
     @if (Model.Records.Count == 0)
     {
-        <p class="mc-empty">No medical records found.</p>
+        <p class="mc-empty">@L["No medical records found."]</p>
     }
     else
     {
         <div class="mc-table-wrap">
             <table class="mc-table">
-                <thead><tr><th>Visit date</th><th>Patient</th><th>Diagnosis</th><th>Files</th><th>Prescriptions</th><th class="text-end"></th></tr></thead>
+                <thead><tr><th>@L["Visit date"]</th><th>@L["Patient"]</th><th>@L["Diagnosis"]</th><th>@L["Files"]</th><th>@L["Prescriptions"]</th><th class="text-end"></th></tr></thead>
                 <tbody>
                     @foreach (var r in Model.Records)
                     {
                         <tr>
-                            <td class="text-nowrap">@ClinicClock.FromUtc(r.VisitDate).ToString("d MMM yyyy")</td>
+                            <td class="text-nowrap">@ClinicClock.FromUtc(r.VisitDate).ToString("d MMM yyyy", AppCultures.Display)</td>
                             <td><a asp-controller="DoctorPatients" asp-action="Details" asp-route-id="@r.PatientId">@r.PatientName</a></td>
                             <td class="mc-cell-wrap">@r.Diagnosis</td>
                             <td>@r.DocumentsCount</td>
                             <td>@r.PrescriptionsCount</td>
-                            <td class="text-end"><a class="mc-btn-sm mc-btn-outline" asp-action="Details" asp-route-id="@r.Id">Open</a></td>
+                            <td class="text-end"><a class="mc-btn-sm mc-btn-outline" asp-action="Details" asp-route-id="@r.Id">@L["Open"]</a></td>
                         </tr>
                     }
                 </tbody>

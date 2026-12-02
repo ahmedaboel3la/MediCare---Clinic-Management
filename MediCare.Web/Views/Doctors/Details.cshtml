@@ -1,20 +1,21 @@
 @model MediCare.Services.DTOs.Doctor.DoctorDetailsDto
 @{
-    ViewData["Title"] = Model.FullName;
+    ViewData["Title"] = L["Dr. {0}", Model.FullName].Value;
 }
 
-<a asp-action="Index" class="d-inline-block mb-3">&larr; Back to doctors</a>
+<div class="container py-4">
+<a asp-action="Index" class="d-inline-block mb-3">@L["← Back to doctors"]</a>
 
 <div class="row g-4">
     <div class="col-md-4">
         @if (!string.IsNullOrEmpty(Model.ProfileImagePath))
         {
-            <img src="@Model.ProfileImagePath" class="img-fluid rounded" alt="Photo of @Model.FullName" />
+            <img src="@Model.ProfileImagePath" class="img-fluid rounded" alt="@L["Photo of {0}", Model.FullName]" />
         }
     </div>
     <div class="col-md-8">
-        <h1 class="h3 mb-1">@Model.FullName</h1>
-        <p class="text-muted">@Model.SpecializationName · @Model.YearsOfExperience years of experience</p>
+        <h1 class="h3 mb-1">@L["Dr. {0}", Model.FullName]</h1>
+        <p class="text-muted">@L[Model.SpecializationName] · @L["{0} years of experience", Model.YearsOfExperience]</p>
 
         @if (!string.IsNullOrEmpty(Model.Bio))
         {
@@ -22,23 +23,24 @@
         }
 
         <dl class="row">
-            <dt class="col-sm-4">Consultation fee</dt>
-            <dd class="col-sm-8">@Model.ConsultationFee.ToString("0.##") EGP</dd>
+            <dt class="col-sm-4">@L["Consultation fee"]</dt>
+            <dd class="col-sm-8">@L["{0} EGP", Model.ConsultationFee.ToString("0.##")]</dd>
 
-            <dt class="col-sm-4">Branch</dt>
-            <dd class="col-sm-8">@Model.BranchName, @Model.BranchCity<br />@Model.BranchAddress</dd>
+            <dt class="col-sm-4">@L["Branch"]</dt>
+            <dd class="col-sm-8">@L[Model.BranchName], @L[Model.BranchCity]<br />@Model.BranchAddress</dd>
 
             @if (!string.IsNullOrEmpty(Model.BranchPhone))
             {
-                <dt class="col-sm-4">Phone</dt>
+                <dt class="col-sm-4">@L["Phone"]</dt>
                 <dd class="col-sm-8">@Model.BranchPhone</dd>
             }
 
-            <dt class="col-sm-4">License</dt>
+            <dt class="col-sm-4">@L["License"]</dt>
             <dd class="col-sm-8">@Model.LicenseNumber</dd>
         </dl>
 
         @* T20: patients book here; anyone else is asked to sign in as a patient first. *@
-        <a asp-controller="Booking" asp-action="Index" asp-route-doctorId="@Model.Id" class="btn btn-primary">Book an appointment</a>
+        <a asp-controller="Booking" asp-action="Index" asp-route-doctorId="@Model.Id" class="btn btn-primary">@L["Book an appointment"]</a>
     </div>
+</div>
 </div>

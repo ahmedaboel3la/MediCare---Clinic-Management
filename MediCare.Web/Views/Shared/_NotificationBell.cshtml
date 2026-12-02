@@ -19,18 +19,18 @@
 
         <button type="button" class="@buttonClass mc-notif-button"
                 data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"
-                aria-label="Notifications" data-notif-button>
+                aria-label="@L["Notifications"]" data-notif-button>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 8a6 6 0 1112 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4"></path></svg>
             <span class="mc-notif-count" data-notif-count hidden>0</span>
         </button>
 
         <div class="dropdown-menu dropdown-menu-end p-0 mc-notif-menu">
             <div class="mc-notif-header">
-                <strong>Notifications</strong>
-                <button type="button" class="btn btn-link btn-sm p-0" data-notif-mark-all>Mark all as read</button>
+                <strong>@L["Notifications"]</strong>
+                <button type="button" class="btn btn-link btn-sm p-0" data-notif-mark-all>@L["Mark all as read"]</button>
             </div>
             <ul class="list-unstyled mb-0 mc-notif-list" data-notif-list aria-live="polite"></ul>
-            <p class="mc-notif-empty mb-0" data-notif-empty>No notifications yet.</p>
+            <p class="mc-notif-empty mb-0" data-notif-empty>@L["No notifications yet."]</p>
         </div>
 
         @* Token for the POST calls (mark as read). *@

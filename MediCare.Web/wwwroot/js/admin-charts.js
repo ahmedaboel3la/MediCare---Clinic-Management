@@ -14,12 +14,27 @@
     const muted = color('--mc-muted', '#4A5A68');
     const grid = '#EEF2F4';
 
-    Chart.defaults.font.family = 'Inter, system-ui, sans-serif';
+    Chart.defaults.font.family = window.mcLang === 'ar' ? 'Cairo, system-ui, sans-serif' : 'Inter, system-ui, sans-serif';
     Chart.defaults.font.size = 12;
     Chart.defaults.color = muted;
     Chart.defaults.plugins.legend.labels.boxWidth = 10;
     Chart.defaults.plugins.legend.labels.boxHeight = 10;
     Chart.defaults.maintainAspectRatio = false;
+
+    // Arabic: mirror the axes (start from the right) and the legend / tooltips.
+    const rtl = document.documentElement.dir === 'rtl';
+    function mirror(config) {
+        if (!rtl) return config;
+        const o = config.options = config.options || {};
+        if (o.scales) {
+            if (o.scales.x) o.scales.x = Object.assign({}, o.scales.x, { reverse: true });
+            if (o.scales.y) o.scales.y = Object.assign({}, o.scales.y, { position: 'right' });
+        }
+        o.plugins = o.plugins || {};
+        o.plugins.legend = Object.assign({ rtl: true }, o.plugins.legend);
+        o.plugins.tooltip = Object.assign({ rtl: true }, o.plugins.tooltip);
+        return config;
+    }
 
     function load(url) {
         return fetch(url, { headers: { 'Accept': 'application/json' } })
@@ -44,10 +59,10 @@
         if (!canvas) return;
         load(url)
             .then(function (data) {
-                if (!hasData(data)) { showEmpty(canvas, 'No data yet.'); return; }
-                new Chart(canvas, build(data));
+                if (!hasData(data)) { showEmpty(canvas, mcT('No data yet.')); return; }
+                new Chart(canvas, mirror(build(data)));
             })
-            .catch(function () { showEmpty(canvas, 'Could not load this chart.'); });
+            .catch(function () { showEmpty(canvas, mcT('Could not load this chart.')); });
     }
 
     const axes = {
@@ -113,7 +128,7 @@
                 scales: { x: axes.x, y: { beginAtZero: true, grid: { color: grid } } },
                 plugins: {
                     legend: { display: false },
-                    tooltip: { callbacks: { label: function (c) { return c.parsed.y.toLocaleString('en-GB') + ' EGP'; } } }
+                    tooltip: { callbacks: { label: function (c) { return mcT('{0} EGP', c.parsed.y.toLocaleString('en-GB')); } } }
                 }
             }
         };

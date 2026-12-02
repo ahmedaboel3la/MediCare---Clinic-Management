@@ -7,6 +7,8 @@ using MediCare.Web.Models.Booking;
 using MediCare.Web.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using MediCare.Web.Infrastructure.Localization;
+using Microsoft.Extensions.Localization;
 
 namespace MediCare.Web.Controllers;
 
@@ -19,7 +21,8 @@ namespace MediCare.Web.Controllers;
 public class BookingController(
     IDoctorService doctorService,
     IAppointmentService appointmentService,
-    IUnitOfWork unitOfWork) : Controller
+    IUnitOfWork unitOfWork,
+    IStringLocalizer<SharedResource> L) : Controller
 {
     // GET /Booking?doctorId=5
     [HttpGet]
@@ -60,7 +63,7 @@ public class BookingController(
     public async Task<IActionResult> Create([FromBody] BookingRequest request)
     {
         if (!ModelState.IsValid)
-            return BadRequest(new { ok = false, error = "Please choose a date and a time." });
+            return BadRequest(new { ok = false, error = L["Please choose a date and a time."].Value });
 
         if (await CurrentPatientIdAsync() is not int patientId)
             return Forbid();
@@ -80,9 +83,9 @@ public class BookingController(
         });
 
         if (!result.Succeeded)
-            return Ok(new { ok = false, error = result.Error });
+            return Ok(new { ok = false, error = L.Translate(result.Error) });
 
-        TempData["StatusMessage"] = "Appointment requested. You'll get a notification once the doctor confirms.";
+        TempData["StatusMessage"] = L["Appointment requested. You'll get a notification once the doctor confirms."].Value;
         return Ok(new { ok = true, appointmentId = result.Data, redirectUrl = Url.Action("Index", "Patient") });
     }
 
@@ -90,7 +93,7 @@ public class BookingController(
     {
         var appointment = await appointmentService.GetAppointmentByIdAsync(appointmentId);
         if (appointment is null || appointment.PatientId != patientId)
-            return NotFound(new { ok = false, error = "Appointment not found." });
+            return NotFound(new { ok = false, error = L["Appointment not found."].Value });
 
         var result = await appointmentService.RescheduleAppointmentAsync(appointmentId, new RescheduleAppointmentDto
         {
@@ -99,9 +102,9 @@ public class BookingController(
         });
 
         if (!result.Succeeded)
-            return Ok(new { ok = false, error = result.Error });
+            return Ok(new { ok = false, error = L.Translate(result.Error) });
 
-        TempData["StatusMessage"] = "Appointment moved. The doctor needs to confirm the new time.";
+        TempData["StatusMessage"] = L["Appointment moved. The doctor needs to confirm the new time."].Value;
         return Ok(new { ok = true, appointmentId, redirectUrl = Url.Action("Index", "Patient") });
     }
 

@@ -1,13 +1,13 @@
 @model MediCare.Web.Models.Clinical.MedicalRecordFormViewModel
 @using MediCare.Data.Models.Enums
 @{
-    ViewData["Title"] = "New medical record";
+    ViewData["Title"] = L["New medical record"].Value;
 }
 
 <div class="mc-page-header">
     <div class="mc-page-title">
         <a class="mc-back" asp-controller="DoctorPatients" asp-action="Details" asp-route-id="@Model.PatientId">← @Model.Patient?.FullName</a>
-        <h1>New medical record</h1>
+        <h1>@L["New medical record"]</h1>
         <span class="mc-muted">@(Model.AppointmentLabel is null ? "Not linked to an appointment" : $"Visit: {Model.AppointmentLabel}")</span>
     </div>
 </div>
@@ -21,23 +21,23 @@
 
             <partial name="_RecordFields" model="Model" />
 
-            <h2 class="mc-form-section">Attachments (optional)</h2>
+            <h2 class="mc-form-section">@L["Attachments (optional)"]</h2>
             <div class="mc-form-grid">
                 <div class="mc-field">
-                    <label asp-for="Files" class="mc-label">Lab results, scans, photos</label>
+                    <label asp-for="Files" class="mc-label">@L["Lab results, scans, photos"]</label>
                     <input asp-for="Files" type="file" class="mc-input" multiple accept=".pdf,.jpg,.jpeg,.png" />
-                    <span class="mc-hint">PDF, JPG or PNG · up to 5 files, 10 MB each.</span>
+                    <span class="mc-hint">@L["PDF, JPG or PNG · up to 5 files, 10 MB each."]</span>
                     <span asp-validation-for="Files" class="mc-field-error"></span>
                 </div>
                 <div class="mc-field">
                     <label asp-for="DocumentType" class="mc-label"></label>
-                    <select asp-for="DocumentType" asp-items="Html.GetEnumSelectList<DocumentType>()" class="mc-input"></select>
+                    <select asp-for="DocumentType" asp-items="Html.GetEnumSelectList<DocumentType>().Select(i => { i.Text = L[i.Text].Value; return i; })" class="mc-input"></select>
                 </div>
             </div>
 
             <div class="d-flex gap-2 flex-wrap">
-                <button type="submit" class="mc-btn mc-btn-primary">Save record</button>
-                <a class="mc-btn mc-btn-outline" asp-controller="DoctorPatients" asp-action="Details" asp-route-id="@Model.PatientId">Cancel</a>
+                <button type="submit" class="mc-btn mc-btn-primary">@L["Save record"]</button>
+                <a class="mc-btn mc-btn-outline" asp-controller="DoctorPatients" asp-action="Details" asp-route-id="@Model.PatientId">@L["Cancel"]</a>
             </div>
         </form>
     </section>

@@ -17,31 +17,32 @@
         ("AdminBranches", "Index", "Branches"), ("AdminDashboard", "Reports", "Reports"), ("AdminDashboard", "Settings", "Clinic settings")
     };
 }
-<nav class="mc-sidebar" aria-label="Admin menu">
+<nav class="mc-sidebar" aria-label="@L["Admin menu"]">
     <a class="mc-brand" asp-controller="AdminDashboard" asp-action="Index">
         <span class="mc-brand-icon">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
         </span>
         <span class="mc-brand-name">MediCare</span>
-        <span class="mc-brand-tag">Admin</span>
+        <span class="mc-brand-tag">@L["Admin"]</span>
     </a>
 
     <div class="mc-nav">
         @foreach (var (ctrl, act, label) in links)
         {
-            <a class="mc-nav-link @Active(ctrl, act)" aria-current="@Current(ctrl, act)" asp-controller="@ctrl" asp-action="@act">@label</a>
+            <a class="mc-nav-link @Active(ctrl, act)" aria-current="@Current(ctrl, act)" asp-controller="@ctrl" asp-action="@act">@L[label]</a>
         }
+        <partial name="_LanguageToggle" view-data='new ViewDataDictionary(ViewData) { { "LanguageToggleClass", "mc-nav-link" } }' />
         <partial name="_ThemeToggle" view-data='new ViewDataDictionary(ViewData) { { "ThemeToggleClass", "mc-nav-link" } }' />
     </div>
 
     <div class="mc-sidebar-profile">
         <span class="mc-avatar">AD</span>
         <div class="mc-profile-text">
-            <span class="mc-profile-name">Administrator</span>
+            <span class="mc-profile-name">@L["Administrator"]</span>
             <span class="mc-profile-role">@User.Identity?.Name</span>
         </div>
         <form asp-controller="Account" asp-action="Logout" method="post" class="mc-signout">
-            <button type="submit" class="mc-signout-btn" title="Sign out" aria-label="Sign out">
+            <button type="submit" class="mc-signout-btn" title="@L["Sign out"]" aria-label="@L["Sign out"]">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"></path></svg>
             </button>
         </form>

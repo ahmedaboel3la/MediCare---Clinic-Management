@@ -2,14 +2,14 @@
 @* T21: summary of the doctor's weekly schedule (edited on the Working hours page). *@
 <section id="hours" class="mc-card mc-hours">
     <div class="mc-card-head">
-        <h2>Working hours</h2>
-        <a class="mc-link" asp-action="WorkingHours">Edit</a>
+        <h2>@L["Working hours"]</h2>
+        <a class="mc-link" asp-action="WorkingHours">@L["Edit"]</a>
     </div>
 
     @if (Model.Rows.Count == 0)
     {
-        <p class="mc-empty">No working hours yet. Patients can't book until you set them.</p>
-        <a class="mc-btn-sm mc-btn-primary text-center" asp-action="WorkingHours">Set working hours</a>
+        <p class="mc-empty">@L["No working hours yet. Patients can't book until you set them."]</p>
+        <a class="mc-btn-sm mc-btn-primary text-center" asp-action="WorkingHours">@L["Set working hours"]</a>
     }
 
     @foreach (var row in Model.Rows)
@@ -18,7 +18,7 @@
             <span class="mc-muted">@row.Days</span>
             @if (row.IsOff)
             {
-                <strong class="mc-muted">Off</strong>
+                <strong class="mc-muted">@L["Off"]</strong>
             }
             else
             {

@@ -1,13 +1,13 @@
 @model MediCare.Web.Models.Account.RegisterPatientViewModel
 @{
-    ViewData["Title"] = "Register as patient";
+    ViewData["Title"] = L["Register as patient"].Value;
 }
 
 <partial name="_RegisterRoleSwitch" model='"Patient"' />
 
 <div class="mc-auth-head">
-    <h1>Create your patient account</h1>
-    <p class="mc-muted">Book appointments and keep your records and prescriptions in one place.</p>
+    <h1>@L["Create your patient account"]</h1>
+    <p class="mc-muted">@L["Book appointments and keep your records and prescriptions in one place."]</p>
 </div>
 
 <form asp-action="RegisterPatient" method="post" class="mc-form" novalidate>
@@ -23,17 +23,17 @@
         </div>
         <div class="mc-field">
             <label asp-for="Gender" class="mc-label"></label>
-            <select asp-for="Gender" asp-items="Html.GetEnumSelectList<MediCare.Data.Models.Enums.Gender>()" class="mc-input">
-                <option value="">Select…</option>
+            <select asp-for="Gender" asp-items="Html.GetEnumSelectList<MediCare.Data.Models.Enums.Gender>().Select(i => { i.Text = L[i.Text].Value; return i; })" class="mc-input">
+                <option value="">@L["Select…"]</option>
             </select>
             <span asp-validation-for="Gender" class="mc-field-error"></span>
         </div>
     </div>
 
-    <button type="submit" class="mc-btn mc-btn-primary mc-btn-wide">Create account</button>
+    <button type="submit" class="mc-btn mc-btn-primary mc-btn-wide">@L["Create account"]</button>
 </form>
 
-<p class="mc-auth-switch mc-muted">Already registered? <a asp-action="Login">Sign in</a></p>
+<p class="mc-auth-switch mc-muted">@L["Already registered?"] <a asp-action="Login">@L["Sign in"]</a></p>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
