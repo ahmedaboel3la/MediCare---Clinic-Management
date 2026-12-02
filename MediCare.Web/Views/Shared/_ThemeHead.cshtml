@@ -1,0 +1,10 @@
+@* T04 / T30 – put inside <head> of every layout: applies the saved theme before the page paints. *@
+<link rel="stylesheet" href="~/css/theme.css" asp-append-version="true" />
+<script>
+    (function () {
+        try {
+            if (localStorage.getItem("mc-theme") === "dark")
+                document.documentElement.setAttribute("data-theme", "dark");
+        } catch { /* storage blocked: stay light */ }
+    })();
+</script>

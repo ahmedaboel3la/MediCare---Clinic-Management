@@ -599,7 +599,7 @@
     var p = Model.Patient;
     string StatusClass(string status) => status switch
     {
-        "Confirmed" => "status-confirmed",
+        "Confirmed" or "Completed" => "status-confirmed",
         "Pending" => "status-pending",
         _ => "status-cancelled"
     };

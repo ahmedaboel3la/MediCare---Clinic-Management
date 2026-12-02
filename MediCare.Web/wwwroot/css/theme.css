@@ -1,0 +1,130 @@
+/* T04 / T30 – Dark mode.
+   The theme is chosen with the toggle (wwwroot/js/theme.js) and stored in the browser.
+   <html data-theme="dark"> switches it on.
+
+   1) Dashboard + sign-in pages (dashboard.css / forms.css / auth.css) are built on --mc-* tokens,
+      so dark mode just redefines the tokens, plus the few places that hard-code white.
+   2) The public pages (_Layout: home, doctors, booking, patient profile) use inline colours;
+      they get a "smart invert" that flips the light design to dark and flips photos back. */
+
+/* ---------- 1. Token-based pages (.mc-body) ---------- */
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --mc-bg: #0E171D;
+    --mc-surface: #16222A;
+    --mc-border: #26353F;
+    --mc-border-soft: #1E2B34;
+    --mc-input-border: #3A4B57;
+    --mc-muted: #A3B3BF;
+    --mc-navy: #E6EDF2;            /* used as the main text colour */
+    --mc-teal: #14A3A3;
+    --mc-teal-dark: #0E8585;
+    --mc-teal-bg: #123331;
+    --mc-amber-bg: #3A2A16;
+    --mc-amber-text: #F5C27A;
+    --mc-blue-bg: #1B2740;
+    --mc-blue-text: #AFC3F7;
+}
+
+/* --mc-navy is also a dark background in three places: keep them dark. */
+:root[data-theme="dark"] .mc-sidebar,
+:root[data-theme="dark"] .mc-alert { background: #0A1318; }
+:root[data-theme="dark"] .mc-auth-brand {
+    background: radial-gradient(circle at 85% 15%, rgba(143, 211, 207, 0.12), transparent 45%), #0A1318;
+}
+:root[data-theme="dark"] .mc-avatar-lg { background: #26353F; }
+
+/* Places that hard-code white. */
+:root[data-theme="dark"] .mc-input,
+:root[data-theme="dark"] .mc-cal-arrow,
+:root[data-theme="dark"] .mc-btn-outline,
+:root[data-theme="dark"] .mc-icon-btn,
+:root[data-theme="dark"] .mc-cal-today,
+:root[data-theme="dark"] .mc-rx-row,
+:root[data-theme="dark"] .mc-rx-remove,
+:root[data-theme="dark"] .mc-segmented button[aria-selected="true"],
+:root[data-theme="dark"] .mc-role-switch a[aria-current="page"] {
+    background: var(--mc-surface);
+    color: var(--mc-navy);
+}
+
+:root[data-theme="dark"] .mc-table tbody tr:hover td { background: #1A2830; }
+:root[data-theme="dark"] .mc-badge-dot,
+:root[data-theme="dark"] .mc-timeline li::before { border-color: var(--mc-surface); }
+
+:root[data-theme="dark"] .mc-status-completed,
+:root[data-theme="dark"] .mc-dot-muted { background: #22303A; }
+:root[data-theme="dark"] .mc-status-rejected,
+:root[data-theme="dark"] .mc-status-cancelled,
+:root[data-theme="dark"] .mc-status-locked,
+:root[data-theme="dark"] .mc-tag-danger,
+:root[data-theme="dark"] .mc-notice-error { background: #3B1C1A; color: #F7A39B; }
+:root[data-theme="dark"] .mc-link-btn.is-danger,
+:root[data-theme="dark"] .mc-field-error { color: #F7A39B; }
+
+/* FullCalendar (doctor dashboard) */
+:root[data-theme="dark"] .mc-fullcalendar {
+    --fc-border-color: #26353F;
+    --fc-page-bg-color: #16222A;
+    --fc-neutral-bg-color: #1A2830;
+    --fc-today-bg-color: rgba(20, 163, 163, 0.12);
+    --fc-non-business-color: rgba(255, 255, 255, 0.04);
+}
+:root[data-theme="dark"] .mc-fullcalendar .fc-bg-event.mc-fc-event {
+    background: repeating-linear-gradient(135deg, var(--mc-amber-bg) 0 8px, #2E2212 8px 16px);
+}
+
+/* Bootstrap bits used inside dashboards (modals, dropdowns) */
+:root[data-theme="dark"] .mc-body .modal-content,
+:root[data-theme="dark"] .mc-body .dropdown-menu { background: var(--mc-surface); color: var(--mc-navy); }
+:root[data-theme="dark"] .mc-body .btn-close { filter: invert(1); }
+
+/* ---------- 2. Public pages (_Layout) ---------- */
+
+/* On <html> (not <body>): a filter on the root element does not break position:fixed
+   (modals, toasts, sticky header), a filter on any other element would. */
+:root[data-theme="dark"].mc-public {
+    filter: invert(0.92) hue-rotate(180deg);
+    background: #fff;     /* becomes near-black after the filter */
+    color-scheme: light;  /* native form controls stay light, then get inverted with the page */
+}
+
+/* Photos and videos keep their real colours (inverted twice). */
+:root[data-theme="dark"].mc-public img,
+:root[data-theme="dark"].mc-public video,
+:root[data-theme="dark"].mc-public picture {
+    filter: invert(1) hue-rotate(180deg);
+}
+
+/* ---------- Toggle button ---------- */
+
+.mc-theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.mc-theme-toggle .mc-theme-icon-dark { display: none; }
+:root[data-theme="dark"] .mc-theme-toggle .mc-theme-icon-dark { display: inline; }
+:root[data-theme="dark"] .mc-theme-toggle .mc-theme-icon-light { display: none; }
+
+/* In the dark sidebars: looks like a nav link. */
+.mc-nav .mc-theme-toggle { width: 100%; text-align: left; }
+
+/* In the public header: same size as the Sign in / Sign out buttons. */
+.header-actions .mc-theme-toggle {
+    min-height: 34px;
+    padding: 8px 10px;
+    border: 1px solid #dce4e8;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #142331;
+    font-size: 11px;
+    font-weight: 700;
+}

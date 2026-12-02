@@ -492,3 +492,4 @@ $RECYCLE.BIN/
 
 # Uploaded medical documents (patient data – never commit)
 /MediCare.Web/Uploads/
+/MediCare.Web/appsettings.Production.json

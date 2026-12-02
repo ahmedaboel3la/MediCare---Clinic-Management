@@ -1,18 +1,20 @@
-@* T31: admin sidebar. Every link is an action on AdminDashboardController. *@
+@* T31: admin sidebar. Links go to AdminDashboardController, plus AdminBranchesController for Branches. *@
 @{
     var controller = ViewContext.RouteData.Values["controller"] as string ?? "";
     var action = ViewContext.RouteData.Values["action"] as string ?? "";
 
-    string? Active(string a) =>
-        string.Equals(controller, "AdminDashboard", StringComparison.OrdinalIgnoreCase)
+    string? Active(string c, string a) =>
+        string.Equals(controller, c, StringComparison.OrdinalIgnoreCase)
         && string.Equals(action, a, StringComparison.OrdinalIgnoreCase) ? "active" : null;
 
-    string? Current(string a) => Active(a) is null ? null : "page";
+    string? Current(string c, string a) => Active(c, a) is null ? null : "page";
 
+    // (controller, action, label). Branches has its own controller but lives under /AdminDashboard/Branches.
     var links = new[]
     {
-        ("Index", "Overview"), ("Doctors", "Doctors"), ("Patients", "Patients"), ("Appointments", "Appointments"),
-        ("Specializations", "Specializations"), ("Reports", "Reports"), ("Settings", "Clinic settings")
+        ("AdminDashboard", "Index", "Overview"), ("AdminDashboard", "Doctors", "Doctors"), ("AdminDashboard", "Patients", "Patients"),
+        ("AdminDashboard", "Appointments", "Appointments"), ("AdminDashboard", "Specializations", "Specializations"),
+        ("AdminBranches", "Index", "Branches"), ("AdminDashboard", "Reports", "Reports"), ("AdminDashboard", "Settings", "Clinic settings")
     };
 }
 <nav class="mc-sidebar" aria-label="Admin menu">
@@ -25,10 +27,11 @@
     </a>
 
     <div class="mc-nav">
-        @foreach (var (act, label) in links)
+        @foreach (var (ctrl, act, label) in links)
         {
-            <a class="mc-nav-link @Active(act)" aria-current="@Current(act)" asp-controller="AdminDashboard" asp-action="@act">@label</a>
+            <a class="mc-nav-link @Active(ctrl, act)" aria-current="@Current(ctrl, act)" asp-controller="@ctrl" asp-action="@act">@label</a>
         }
+        <partial name="_ThemeToggle" view-data='new ViewDataDictionary(ViewData) { { "ThemeToggleClass", "mc-nav-link" } }' />
     </div>
 
     <div class="mc-sidebar-profile">

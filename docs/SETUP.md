@@ -94,10 +94,30 @@ The password must follow the app's rule (at least 8 characters with a lowercase 
 The startup log shows `SeedAdmin: created admin account …`. Sign in at `/Account/Login` and you land on
 **/AdminDashboard**. If the email already belongs to an account, it is left unchanged.
 
-Specializations can then be managed from **Admin → Specializations**. Branches have no screen yet.
+Specializations and branches can then be managed from **Admin → Specializations** and **Admin → Branches**.
 
 **Try the doctor flow:** register at `/Account/RegisterDoctor` → approve the doctor in
 **Admin → Doctors** → sign in as the doctor → set **Working hours**.
+
+### Demo data (for presenting)
+
+In Development, `appsettings.Development.json` has `"DemoData": { "Seed": true }`. On startup, **if the
+database has no doctors yet**, the app adds demo data: 5 approved doctors with working hours (Sunday–Thursday),
+1 doctor waiting for approval, 4 patients with allergies, appointments around today (pending, confirmed,
+completed with a medical record and prescription `RX-1001`, cancelled) and a vacation for Dr. Laila Ragab.
+
+All demo accounts use the password **`Demo12345`** (development only):
+
+| Role | Email |
+|---|---|
+| Doctor (cardiology, has requests and records) | `dr.sara.mansour@demo.medicare.local` |
+| Doctor | `dr.karim.adel@demo.medicare.local`, `dr.laila.ragab@demo.medicare.local`, `dr.youssef.samir@demo.medicare.local`, `dr.nour.hassan@demo.medicare.local` |
+| Doctor waiting for approval | `dr.tamer.hosny@demo.medicare.local` |
+| Patient (appointments, record, prescription) | `mona.ibrahim@demo.medicare.local` |
+| Patients | `ahmed.fathy@demo.medicare.local`, `hana.mostafa@demo.medicare.local`, `omar.tarek@demo.medicare.local` |
+
+Admin comes from `SeedAdmin` above. To start over with fresh demo data, point the connection string at a new
+database name (or drop the old one) and run again. Set `"Seed": false` to turn it off.
 
 ---
 
@@ -148,3 +168,5 @@ migrations will conflict in `ApplicationDbContextModelSnapshot.cs`.
 | Doctor can't sign in: *waiting for admin approval* | Approve them in **Admin → Doctors**. |
 | Port 5016 already in use | Stop the other app, or run with `--urls http://localhost:5020`. |
 | Calendar or charts don't appear | They load FullCalendar and Chart.js from jsDelivr, so you need internet access. |
+| `SqlException` *Error Number:-1983577846* / *SQL Server process failed to start* | LocalDB didn't start. Run `sqllocaldb start MSSQLLocalDB`; if that fails, another `sqlservr.exe` for LocalDB is still running — stop it in Task Manager, then start again. |
+| Demo data didn't appear | It is only added when the database has **no doctors**. Use a new database name in `appsettings.json`. |

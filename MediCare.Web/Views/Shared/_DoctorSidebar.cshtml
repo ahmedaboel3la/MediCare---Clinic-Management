@@ -42,6 +42,7 @@
            asp-controller="Prescriptions" asp-action="Index">Prescriptions</a>
         <a class="mc-nav-link @Active("DoctorDashboard", "WorkingHours")" aria-current="@Current("DoctorDashboard", "WorkingHours")"
            asp-controller="DoctorDashboard" asp-action="WorkingHours">Working hours</a>
+        <partial name="_ThemeToggle" view-data='new ViewDataDictionary(ViewData) { { "ThemeToggleClass", "mc-nav-link" } }' />
     </div>
 
     <div class="mc-sidebar-profile">

@@ -137,6 +137,18 @@ using (var scope = app.Services.CreateScope())
         builder.Configuration["SeedAdmin:FullName"]);
     if (adminSeed is not null)
         app.Logger.LogInformation("{Message}", adminSeed);
+
+    // Demo doctors / patients / appointments for presenting locally: Development only, opt-in with
+    // DemoData:Seed, and only into a database that has no doctors yet.
+    if (app.Environment.IsDevelopment() && app.Configuration.GetValue<bool>("DemoData:Seed"))
+    {
+        var demoSeed = await DemoDataSeeder.SeedAsync(
+            scope.ServiceProvider.GetRequiredService<ApplicationDbContext>(),
+            scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>(),
+            MediCare.Web.Services.ClinicClock.Today);
+        if (demoSeed is not null)
+            app.Logger.LogInformation("{Message}", demoSeed);
+    }
 }
 
 // Configure HTTP request pipeline

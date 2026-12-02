@@ -108,8 +108,11 @@ item belongs to them → call the service → show the `ServiceResult` message**
 | Medical records | `MedicalRecordsController` | Doctor | `/MedicalRecords`, `/Create`, `/Details/{id}`, `/Edit/{id}`, `/Download?documentId=` |
 | Prescriptions | `PrescriptionsController` | Doctor | `/Prescriptions`, `/Create?medicalRecordId=`, `/Details/{id}` (also the print view) |
 | Admin | `AdminDashboardController` | Admin | `/AdminDashboard` (KPIs + charts), `/Doctors`, `/Patients`, `/Appointments`, `/Specializations`, `/Reports`, `/Settings`, JSON: `/MonthlyChart`, `/RevenueChart`, `/SpecializationsChart`, `/DemographicsChart` |
+| Branches | `AdminBranchesController` | Admin | `/AdminDashboard/Branches` (add / edit / delete when no doctors) |
 | Report export | `AdminController.Export` | Admin | `/Admin/Export?report=monthly&format=pdf` |
-| Doctors listing | `DoctorsController` | anonymous | `/Doctors` |
+| Doctors listing | `DoctorsController` | anonymous | `/Doctors`, `/Doctors/Details/{id}`, JSON: `/api/doctors/{id}/slots` |
+| Booking | `BookingController` | Patient | `/Booking?doctorId=`, `/Booking/Reschedule/{id}`, JSON: `POST /Booking/Create` |
+| Patient profile | `PatientController` | Patient | `/Patient` (appointments, history, prescriptions, info, allergies, notification preferences), `/Patient/Document/{id}` |
 | Notifications | `NotificationsController` + `NotificationHub` | signed in | `/Notifications/Recent`, hub at `/hubs/notifications` |
 
 After sign-in, `AccountController.RedirectToRoleHome` sends each role to its home:
@@ -216,5 +219,8 @@ when the server runs in UTC (Azure). Dates the services store in UTC (`VisitDate
 
 | Item | Owner | Effect today |
 |---|---|---|
-| Branches have no admin screen | – | Add them with SQL (the seeder adds 3 on an empty database) |
-| Patient area (`PatientController`, T19/T30) | Omnia | `/Patient` shows the static design, not real data yet |
+| Real SMS / e-mail delivery (T33) | Omnia Hassan | Works once Twilio / SendGrid keys are set; not tried with real keys yet |
+| Dark mode on public pages | – | Dashboards use real dark colours; public pages (home, booking, patient) use an inverted version of the light design |
+
+Closed since the first version of this list: branches admin screen (`AdminBranchesController`) and the
+patient area (`/Patient`, `/Booking` now use real data).

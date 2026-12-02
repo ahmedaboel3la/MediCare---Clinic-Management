@@ -1,6 +1,18 @@
-﻿@{
+﻿@model MediCare.Web.Models.Home.HomeViewModel
+@{
     ViewData["Title"] = "Home";
+    var today = Model.Today;
+    string SlotLabel(DateTime? slot) => slot is not { } s ? "No free time in 2 weeks"
+        : s.Date == today ? $"Today, {s:h:mm tt}"
+        : s.Date == today.AddDays(1) ? $"Tomorrow, {s:h:mm tt}"
+        : s.ToString("ddd d MMM, h:mm tt");
+    string Short(DateTime? slot) => slot is not { } s ? "—"
+        : s.Date == today ? s.ToString("h:mm tt")
+        : s.Date == today.AddDays(1) ? $"Tmrw {s:h:mm tt}"
+        : s.ToString("ddd h:mm tt");
 }
+@* Design: Omnia (T08). Real doctors, specializations, branches and next free slots: HomeController. *@
+<link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
 
 <!-- HERO SECTION -->
 <section class="hero-section" id="search">
@@ -20,59 +32,48 @@
                         <label for="specialization">Specialization</label>
                         <select id="specialization">
                             <option value="All">All specializations</option>
-                            <option value="Cardiology">Cardiology</option>
-                            <option value="Dermatology">Dermatology</option>
-                            <option value="Pediatrics">Pediatrics</option>
-                            <option value="Orthopedics">Orthopedics</option>
-                            <option value="Neurology">Neurology</option>
-                            <option value="Dentistry">Dentistry</option>
+                            @foreach (var s in Model.Specializations)
+                            {
+                                <option value="@s">@s</option>
+                            }
                         </select>
                     </div>
                     <div class="search-field">
-                        <label for="location">Location</label>
-                        <input id="location" type="text" placeholder="City or area" />
+                        <label for="location">Location or name</label>
+                        <input id="location" type="text" placeholder="City, branch or doctor" />
                     </div>
                     <div class="search-field">
                         <label for="date">Date</label>
-                        <input id="date" type="date" />
+                        <input id="date" type="date" min="@today.ToString("yyyy-MM-dd")" max="@today.AddDays(13).ToString("yyyy-MM-dd")" />
                     </div>
                     <div class="search-button-wrapper">
                         <button type="submit" class="search-button">Search</button>
                     </div>
                 </form>
-                <p id="searchMessage" class="mt-2" role="status" aria-live="polite"></p>
+                <p id="searchMessage" class="search-message" role="status" aria-live="polite"></p>
             </div>
 
             <div class="col-lg-5">
                 <div class="availability-card">
                     <div class="availability-heading">
-                        <strong>Next available today</strong>
+                        <strong>Next available</strong>
                         <span>● Live</span>
                     </div>
-                    <div class="available-doctor">
-                        <div class="doctor-avatar">SM</div>
-                        <div class="available-doctor-info">
-                            <strong>Dr. Sara Mansour</strong>
-                            <span>Cardiology</span>
-                        </div>
-                        <span class="time-badge">4:30 PM</span>
-                    </div>
-                    <div class="available-doctor">
-                        <div class="doctor-avatar">KA</div>
-                        <div class="available-doctor-info">
-                            <strong>Dr. Karim Adel</strong>
-                            <span>Dermatology</span>
-                        </div>
-                        <span class="time-badge">6:00 PM</span>
-                    </div>
-                    <div class="available-doctor">
-                        <div class="doctor-avatar">NH</div>
-                        <div class="available-doctor-info">
-                            <strong>Dr. Nour Hassan</strong>
-                            <span>Pediatrics</span>
-                        </div>
-                        <span class="time-badge">Tmrw 10:00 AM</span>
-                    </div>
+                    @if (!Model.NextAvailable.Any())
+                    {
+                        <p class="availability-empty">No free times in the next two weeks.</p>
+                    }
+                    @foreach (var d in Model.NextAvailable)
+                    {
+                        <a class="available-doctor" asp-controller="Booking" asp-action="Index" asp-route-doctorId="@d.Id">
+                            <div class="doctor-avatar">@d.Initials</div>
+                            <div class="available-doctor-info">
+                                <strong>Dr. @d.Name</strong>
+                                <span>@d.Specialization</span>
+                            </div>
+                            <span class="time-badge">@Short(d.NextSlot)</span>
+                        </a>
+                    }
                 </div>
             </div>
         </div>
@@ -85,12 +86,10 @@
             <h2 class="section-title">Browse by specialization</h2>
             <div class="specialization-list">
                 <button type="button" class="specialization-btn active" data-specialization="All">All</button>
-                <button type="button" class="specialization-btn" data-specialization="Cardiology">Cardiology</button>
-                <button type="button" class="specialization-btn" data-specialization="Dermatology">Dermatology</button>
-                <button type="button" class="specialization-btn" data-specialization="Pediatrics">Pediatrics</button>
-                <button type="button" class="specialization-btn" data-specialization="Orthopedics">Orthopedics</button>
-                <button type="button" class="specialization-btn" data-specialization="Neurology">Neurology</button>
-                <button type="button" class="specialization-btn" data-specialization="Dentistry">Dentistry</button>
+                @foreach (var s in Model.Specializations)
+                {
+                    <button type="button" class="specialization-btn" data-specialization="@s">@s</button>
+                }
             </div>
         </div>
 
@@ -102,178 +101,113 @@
                         <h4>AVAILABILITY</h4>
                         <label><input type="checkbox" id="availableToday" /> Available today</label>
                         <label><input type="checkbox" id="availableWeek" /> This week</label>
-                        <label><input type="checkbox" id="weekendSlots" /> Weekend slots</label>
                     </div>
                     <div class="filter-group">
-                        <h4>LOCATION</h4>
-                        <label><input type="checkbox" class="branch-filter" value="Downtown" /> Downtown branch</label>
-                        <label><input type="checkbox" class="branch-filter" value="North" /> North branch</label>
+                        <h4>BRANCH</h4>
+                        @foreach (var b in Model.Branches)
+                        {
+                            <label><input type="checkbox" class="branch-filter" value="@b" /> @b</label>
+                        }
                     </div>
                     <div class="filter-group">
                         <h4>CONSULTATION FEE</h4>
-                        <input type="range" min="0" max="100" value="65" class="fee-range" />
-                        <small>Up to [MAX FEE]</small>
+                        <input type="range" id="feeRange" min="0" max="@Model.MaxFee.ToString("0")" step="50" value="@Model.MaxFee.ToString("0")" class="fee-range" aria-describedby="feeLabel" />
+                        <small id="feeLabel">Up to @Model.MaxFee.ToString("0") EGP</small>
                     </div>
                 </aside>
             </div>
 
             <div class="col-lg-9">
                 <div class="doctors-heading" id="doctors">
-                    <h2 id="doctorsCount">All doctors · 6 available</h2>
+                    <h2 id="doctorsCount">All doctors · @Model.Doctors.Count available</h2>
                     <label>
                         Sort by
                         <select id="doctorSort">
-                            <option value="default">Earliest available</option>
-                            <option value="rating">Highest rated</option>
+                            <option value="next">Earliest available</option>
+                            <option value="fee">Lowest fee</option>
+                            <option value="years">Most experienced</option>
                         </select>
                     </label>
                 </div>
 
                 <div class="row g-3" id="doctorList">
-                    <div class="col-md-6 col-xl-4 doctor-item" data-specialization="Cardiology" data-location="Downtown" data-name="Dr. Sara Mansour" data-rating="4.9" data-day="today">
-                        <div class="doctor-card">
-                            <div class="doctor-card-header">
-                                <div class="doctor-avatar light-avatar">SM</div>
-                                <div><h3>Dr. Sara Mansour</h3><p>Cardiology</p></div>
+                    @foreach (var d in Model.Doctors)
+                    {
+                        <div class="col-md-6 col-xl-4 doctor-item"
+                             data-specialization="@d.Specialization" data-branch="@d.Branch"
+                             data-search="@($"{d.Name} {d.Branch} {d.City}".ToLowerInvariant())"
+                             data-fee="@d.Fee.ToString("0")" data-years="@d.YearsOfExperience"
+                             data-next="@(d.NextSlot?.ToString("yyyy-MM-ddTHH:mm") ?? "9999")"
+                             data-days="@string.Join(",", d.FreeDays.Select(x => x.ToString("yyyy-MM-dd")))">
+                            <div class="doctor-card">
+                                <a class="doctor-card-header" asp-controller="Doctors" asp-action="Details" asp-route-id="@d.Id">
+                                    @if (!string.IsNullOrEmpty(d.PhotoPath))
+                                    {
+                                        <img src="@d.PhotoPath" alt="" class="doctor-avatar light-avatar" />
+                                    }
+                                    else
+                                    {
+                                        <div class="doctor-avatar light-avatar">@d.Initials</div>
+                                    }
+                                    <div><h3>Dr. @d.Name</h3><p>@d.Specialization</p></div>
+                                </a>
+                                <div class="doctor-details">
+                                    <span>@d.YearsOfExperience yrs exp.</span>
+                                    <span>@d.Branch</span>
+                                    <span>@d.Fee.ToString("0") EGP</span>
+                                </div>
+                                <div class="next-slot">
+                                    <div><small>Next slot</small><strong>@SlotLabel(d.NextSlot)</strong></div>
+                                    <a asp-controller="Booking" asp-action="Index" asp-route-doctorId="@d.Id" class="doctor-book-btn">Book</a>
+                                </div>
                             </div>
-                            <div class="doctor-details"><span>★ 4.9</span><span>14 yrs exp.</span><span>Downtown</span></div>
-                            <div class="next-slot"><div><small>Next slot</small><strong>Today, 4:30 PM</strong></div><a href="/Booking/Index" class="doctor-book-btn">Book</a></div>
                         </div>
-                    </div>
-
-                    <div class="col-md-6 col-xl-4 doctor-item" data-specialization="Dermatology" data-location="North" data-name="Dr. Karim Adel" data-rating="4.8" data-day="today">
-                        <div class="doctor-card">
-                            <div class="doctor-card-header">
-                                <div class="doctor-avatar light-avatar">KA</div>
-                                <div><h3>Dr. Karim Adel</h3><p>Dermatology</p></div>
-                            </div>
-                            <div class="doctor-details"><span>★ 4.8</span><span>9 yrs exp.</span><span>North</span></div>
-                            <div class="next-slot"><div><small>Next slot</small><strong>Today, 6:00 PM</strong></div><a href="/Booking/Index" class="doctor-book-btn">Book</a></div>
-                        </div>
-                    </div>
-
-                    <div class="col-md-6 col-xl-4 doctor-item" data-specialization="Pediatrics" data-location="Downtown" data-name="Dr. Nour Hassan" data-rating="4.9" data-day="tomorrow">
-                        <div class="doctor-card">
-                            <div class="doctor-card-header">
-                                <div class="doctor-avatar light-avatar">NH</div>
-                                <div><h3>Dr. Nour Hassan</h3><p>Pediatrics</p></div>
-                            </div>
-                            <div class="doctor-details"><span>★ 4.9</span><span>11 yrs exp.</span><span>Downtown</span></div>
-                            <div class="next-slot"><div><small>Next slot</small><strong>Tomorrow, 10:00 AM</strong></div><a href="/Booking/Index" class="doctor-book-btn">Book</a></div>
-                        </div>
-                    </div>
-
-                    <div class="col-md-6 col-xl-4 doctor-item" data-specialization="Orthopedics" data-location="North" data-name="Dr. Omar Farouk" data-rating="4.7" data-day="tomorrow">
-                        <div class="doctor-card">
-                            <div class="doctor-card-header">
-                                <div class="doctor-avatar light-avatar">OF</div>
-                                <div><h3>Dr. Omar Farouk</h3><p>Orthopedics</p></div>
-                            </div>
-                            <div class="doctor-details"><span>★ 4.7</span><span>17 yrs exp.</span><span>North</span></div>
-                            <div class="next-slot"><div><small>Next slot</small><strong>Tomorrow, 1:15 PM</strong></div><a href="/Booking/Index" class="doctor-book-btn">Book</a></div>
-                        </div>
-                    </div>
-
-                    <div class="col-md-6 col-xl-4 doctor-item" data-specialization="Neurology" data-location="Downtown" data-name="Dr. Laila Ragab" data-rating="4.8" data-day="weekend">
-                        <div class="doctor-card">
-                            <div class="doctor-card-header">
-                                <div class="doctor-avatar light-avatar">LR</div>
-                                <div><h3>Dr. Laila Ragab</h3><p>Neurology</p></div>
-                            </div>
-                            <div class="doctor-details"><span>★ 4.8</span><span>12 yrs exp.</span><span>Downtown</span></div>
-                            <div class="next-slot"><div><small>Next slot</small><strong>Sun, 11:30 AM</strong></div><a href="/Booking/Index" class="doctor-book-btn">Book</a></div>
-                        </div>
-                    </div>
-
-                    <div class="col-md-6 col-xl-4 doctor-item" data-specialization="Cardiology" data-location="North" data-name="Dr. Youssef Samir" data-rating="4.6" data-day="weekend">
-                        <div class="doctor-card">
-                            <div class="doctor-card-header">
-                                <div class="doctor-avatar light-avatar">YS</div>
-                                <div><h3>Dr. Youssef Samir</h3><p>Cardiology</p></div>
-                            </div>
-                            <div class="doctor-details"><span>★ 4.6</span><span>8 yrs exp.</span><span>North</span></div>
-                            <div class="next-slot"><div><small>Next slot</small><strong>Sun, 3:00 PM</strong></div><a href="/Booking/Index" class="doctor-book-btn">Book</a></div>
-                        </div>
-                    </div>
+                    }
                 </div>
-                <p id="noDoctorsMessage" class="alert alert-light mt-3" style="display:none;">No doctors match your search. Try changing the filters.</p>
+                <p id="noDoctorsMessage" class="alert alert-light mt-3" @(Model.Doctors.Count == 0 ? "" : "hidden")>
+                    No doctors match your search. Try changing the filters.
+                </p>
             </div>
         </div>
 
         <div class="row g-3 user-types">
             <div class="col-md-4">
-                <a href="/Patient/Index" class="user-type-card user-type-card-link">
+                <a asp-controller="Patient" asp-action="Index" class="user-type-card user-type-card-link">
                     <h3>I'm a patient</h3>
                     <p>Book visits, get SMS and email reminders, and download your prescriptions and test results.</p>
                     <span class="user-type-action">Open patient profile →</span>
                 </a>
             </div>
             <div class="col-md-4" id="for-doctors">
-                <div class="user-type-card">
+                <a asp-controller="DoctorDashboard" asp-action="Index" class="user-type-card user-type-card-link">
                     <h3>I'm a doctor</h3>
                     <p>Manage working hours and vacations, confirm requests, and write digital prescriptions.</p>
-                    <a href="/Doctor/Index">Open doctor dashboard →</a>
-                </div>
+                    <span class="user-type-action">Open doctor dashboard →</span>
+                </a>
             </div>
             <div class="col-md-4" id="admin">
-                <div class="user-type-card">
+                <a asp-controller="AdminDashboard" asp-action="Index" class="user-type-card user-type-card-link">
                     <h3>Clinic admin</h3>
-                    <p>Approve doctors, manage specializations and settings, and track revenue and trends.</p>
-                    <a href="/Admin/Index">Open admin panel →</a>
-                </div>
+                    <p>Approve doctors, manage specializations and branches, and track revenue and trends.</p>
+                    <span class="user-type-action">Open admin panel →</span>
+                </a>
             </div>
         </div>
     </div>
 </section>
 
-<style>
-    /* Match the patient action to the teal link treatment in the supplied UI. */
-    .user-types .user-type-card-link {
-        display: block;
-        height: 100%;
-        color: inherit !important;
-        text-decoration: none !important;
-        cursor: pointer;
-        transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
-    }
-
-        .user-types .user-type-card-link:hover {
-            color: inherit !important;
-            text-decoration: none !important;
-            transform: translateY(-3px);
-            border-color: #d9e8e6;
-            box-shadow: 0 8px 22px rgba(16, 35, 48, .08);
-        }
-
-        .user-types .user-type-card-link:focus-visible {
-            outline: 3px solid rgba(8, 123, 120, .2);
-            outline-offset: 3px;
-        }
-
-    .user-types .user-type-action {
-        display: inline-block;
-        margin-top: 2px;
-        color: #087b78 !important;
-        font-size: 12px;
-        font-weight: 700;
-        text-decoration: none !important;
-        transition: color .2s ease;
-    }
-
-    .user-types .user-type-card-link:hover .user-type-action {
-        color: #066966 !important;
-        text-decoration: underline !important;
-        text-underline-offset: 3px;
-    }
-</style>
-
 @section Scripts {
     <script>
+        // Filters run in the browser over the real doctors rendered above (data-* attributes).
         document.addEventListener("DOMContentLoaded", function () {
+            const today = "@today.ToString("yyyy-MM-dd")";
+            const weekEnd = "@today.AddDays(6).ToString("yyyy-MM-dd")";
+
             const specializationSelect = document.getElementById("specialization");
-            const locationInput = document.getElementById("location");
+            const searchInput = document.getElementById("location");
             const dateInput = document.getElementById("date");
-            const searchForm = document.getElementById("doctorSearchForm");
+            const feeRange = document.getElementById("feeRange");
+            const feeLabel = document.getElementById("feeLabel");
             const buttons = [...document.querySelectorAll(".specialization-btn")];
             const doctors = [...document.querySelectorAll(".doctor-item")];
             const countTitle = document.getElementById("doctorsCount");
@@ -285,45 +219,35 @@
             let activeSpecialization = "All";
 
             function applyFilters(scrollToResults) {
-                const selectedSpecialization = activeSpecialization;
-                const locationTerm = (locationInput.value || "").trim().toLowerCase();
-                const selectedBranches = [...document.querySelectorAll(".branch-filter:checked")].map(x => x.value);
+                const term = (searchInput.value || "").trim().toLowerCase();
+                const branches = [...document.querySelectorAll(".branch-filter:checked")].map(x => x.value);
                 const todayOnly = document.getElementById("availableToday").checked;
                 const weekOnly = document.getElementById("availableWeek").checked;
-                const weekendOnly = document.getElementById("weekendSlots").checked;
-                const requestedDate = dateInput.value;
-                let visibleCount = 0;
+                const date = dateInput.value;
+                const maxFee = Number(feeRange.value);
+                let visible = 0;
 
-                doctors.forEach(doctor => {
-                    const specializationMatch = selectedSpecialization === "All" ||
-                        doctor.dataset.specialization === selectedSpecialization;
-                    const locationMatch = !locationTerm ||
-                        doctor.dataset.location.toLowerCase().includes(locationTerm) ||
-                        doctor.dataset.name.toLowerCase().includes(locationTerm);
-                    const branchMatch = selectedBranches.length === 0 ||
-                        selectedBranches.includes(doctor.dataset.location);
-                    let dateMatch = true;
+                doctors.forEach(d => {
+                    const days = d.dataset.days ? d.dataset.days.split(",") : [];
+                    const show =
+                        (activeSpecialization === "All" || d.dataset.specialization === activeSpecialization) &&
+                        (!term || d.dataset.search.includes(term)) &&
+                        (branches.length === 0 || branches.includes(d.dataset.branch)) &&
+                        (!todayOnly || days.includes(today)) &&
+                        (!weekOnly || days.some(x => x <= weekEnd)) &&
+                        (!date || days.includes(date)) &&
+                        Number(d.dataset.fee) <= maxFee;
 
-                    if (todayOnly) dateMatch = dateMatch && doctor.dataset.day === "today";
-                    if (weekOnly) dateMatch = dateMatch && ["today", "tomorrow", "weekend"].includes(doctor.dataset.day);
-                    if (weekendOnly) dateMatch = dateMatch && doctor.dataset.day === "weekend";
-
-                    // The displayed demo schedule has relative labels, not real appointment dates.
-                    // A selected date is therefore not used to claim live availability.
-                    const show = specializationMatch && locationMatch && branchMatch && dateMatch;
-                    doctor.style.display = show ? "" : "none";
-                    if (show) visibleCount++;
+                    d.hidden = !show;
+                    if (show) visible++;
                 });
 
-                const label = selectedSpecialization === "All" ? "All doctors" : selectedSpecialization;
-                countTitle.textContent = `${label} · ${visibleCount} available`;
-                noDoctorsMessage.style.display = visibleCount === 0 ? "block" : "none";
-
-                if (requestedDate) {
-                    searchMessage.textContent = "Date selected. The displayed doctor slots are sample data; live date availability is not connected yet.";
-                } else {
-                    searchMessage.textContent = visibleCount ? `${visibleCount} doctor(s) found.` : "No matching doctors found.";
-                }
+                const label = activeSpecialization === "All" ? "All doctors" : activeSpecialization;
+                countTitle.textContent = `${label} · ${visible} available`;
+                noDoctorsMessage.hidden = visible > 0;
+                searchMessage.textContent = date
+                    ? `${visible} doctor(s) with free times on ${new Date(date + "T00:00:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}.`
+                    : `${visible} doctor(s) found.`;
 
                 if (scrollToResults) document.getElementById("doctors").scrollIntoView({ behavior: "smooth" });
             }
@@ -331,33 +255,35 @@
             function setSpecialization(value) {
                 activeSpecialization = value;
                 specializationSelect.value = value;
-                buttons.forEach(button => button.classList.toggle("active", button.dataset.specialization === value));
+                buttons.forEach(b => b.classList.toggle("active", b.dataset.specialization === value));
                 applyFilters(false);
             }
 
-            buttons.forEach(button => {
-                button.addEventListener("click", () => {
-                    setSpecialization(button.dataset.specialization);
-                });
-            });
+            buttons.forEach(b => b.addEventListener("click", () => setSpecialization(b.dataset.specialization)));
 
-            searchForm.addEventListener("submit", function (event) {
+            document.getElementById("doctorSearchForm").addEventListener("submit", function (event) {
                 event.preventDefault();
-                setSpecialization(specializationSelect.value || "All");
+                activeSpecialization = specializationSelect.value || "All";
+                buttons.forEach(b => b.classList.toggle("active", b.dataset.specialization === activeSpecialization));
                 applyFilters(true);
             });
 
-            document.querySelectorAll(".branch-filter, #availableToday, #availableWeek, #weekendSlots")
+            document.querySelectorAll(".branch-filter, #availableToday, #availableWeek")
                 .forEach(input => input.addEventListener("change", () => applyFilters(false)));
 
-            sortSelect.addEventListener("change", function () {
-                if (this.value === "rating") {
-                    const sorted = [...doctors].sort((a, b) => Number(b.dataset.rating) - Number(a.dataset.rating));
-                    sorted.forEach(item => doctorList.appendChild(item));
-                }
+            feeRange.addEventListener("input", function () {
+                feeLabel.textContent = `Up to ${this.value} EGP`;
+                applyFilters(false);
             });
 
-            setSpecialization("All");
+            sortSelect.addEventListener("change", function () {
+                const key = this.value;
+                const value = d => key === "fee" ? Number(d.dataset.fee)
+                    : key === "years" ? -Number(d.dataset.years)
+                    : d.dataset.next;
+                [...doctors].sort((a, b) => value(a) < value(b) ? -1 : value(a) > value(b) ? 1 : 0)
+                    .forEach(item => doctorList.appendChild(item));
+            });
         });
     </script>
 }
