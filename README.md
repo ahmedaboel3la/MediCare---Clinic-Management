@@ -6,6 +6,7 @@ A comprehensive Clinic Management System built with ASP.NET Core MVC &amp; N-Tie
 - [Setup guide](docs/SETUP.md) – install, configure the database, first admin account, run and test.
 - [Architecture](docs/ARCHITECTURE.md) – projects and layers, request flow, roles and pages, data model, conventions, security.
 - [User manual](docs/user-manual/USER_MANUAL.md) – how patients, doctors and the admin use the app, with screenshots.
+- [Project infographic](docs/infographic/MediCare-Infographic.png) – the whole project on one slide ([PDF](docs/infographic/MediCare-Infographic.pdf)).
 
 ## Run it (local)
 
